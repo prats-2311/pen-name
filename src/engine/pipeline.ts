@@ -6,6 +6,8 @@ import { findByRules } from './rules';
 import { mergeDetections } from './merge';
 import { tokenize, restore, findLeaks, type TokenMap } from './tokens';
 import { checkBill, mergeFindings } from './billChecks';
+import { deriveContext, contextLine, outgoingText, numericAge, type PatientContext, type ContextChoices } from './context';
+import { checkPreventive } from './preventive';
 import type { AuditResult, Detection, Finding } from './types';
 
 export interface ScanDeps {
@@ -22,6 +24,8 @@ export interface Prepared {
   localEngine: 'rules+nano' | 'rules';
   localError?: string;
   deviceFindings: Finding[];
+  context: PatientContext;
+  contextOn: ContextChoices;
   localMs: number;
 }
 
@@ -52,15 +56,32 @@ async function prepare(rawText: string, deps: ScanDeps): Promise<Prepared> {
   }
   const detections = mergeDetections(rawText, rules, nano);
   const { safeText, tokenMap } = tokenize(rawText, detections);
-  const deviceFindings = checkBill(safeText);
-  return { rawText, safeText, tokenMap, detections, localEngine, localError, deviceFindings, localMs: performance.now() - t0 };
+  const context = deriveContext(rawText, detections);
+  const base = { rawText, safeText, tokenMap, detections, localEngine, localError, context, contextOn: {}, deviceFindings: [] as Finding[] };
+  return { ...base, deviceFindings: deviceChecks(base), localMs: performance.now() - t0 };
+}
+
+function deviceChecks(p: Pick<Prepared, 'safeText' | 'context' | 'contextOn'>): Finding[] {
+  return [...checkBill(p.safeText), ...(p.contextOn.age ? checkPreventive(p.safeText, numericAge(p.context.age)) : [])];
+}
+
+/** Exactly what the cloud receives: the person's chosen context line, then the covered bill. */
+export function outgoing(p: Prepared): string {
+  return outgoingText(p.safeText, contextLine(p.context, p.contextOn));
+}
+
+/** The person switches age, state or sex on or off; the device checks follow. */
+export function setContext(p: Prepared, on: ContextChoices, sex?: PatientContext['sex']): Prepared {
+  const next = { ...p, contextOn: { ...on }, context: { ...p.context, sex } };
+  return { ...next, deviceFindings: deviceChecks(next) };
 }
 
 async function send(prepared: Prepared, deps: ScanDeps): Promise<ScanResult> {
-  const leaks = findLeaks(prepared.safeText, Object.values(prepared.tokenMap));
+  const text = outgoing(prepared);
+  const leaks = findLeaks(text, Object.values(prepared.tokenMap));
   if (leaks.length) throw new Error(`Blocked: ${leaks.length} personal detail(s) would leak to the cloud`);
   const t0 = performance.now();
-  const audit = await deps.cloudAudit(prepared.safeText);
+  const audit = await deps.cloudAudit(text);
   return {
     findings: mergeFindings(prepared.deviceFindings, audit.findings).map((f) => ({ ...f, line: restore(f.line, prepared.tokenMap) })),
     letter: restore(audit.letter, prepared.tokenMap),
@@ -79,7 +100,8 @@ export function addCover(prepared: Prepared, value: string): Prepared {
   if (!v || !prepared.rawText.includes(v) || prepared.detections.some((d) => d.value === v)) return prepared;
   const detections = [...prepared.detections, { type: 'OTHER' as const, value: v, source: 'person' as const }];
   const { safeText, tokenMap } = tokenize(prepared.rawText, detections);
-  return { ...prepared, detections, safeText, tokenMap, deviceFindings: checkBill(safeText) };
+  const next = { ...prepared, detections, safeText, tokenMap };
+  return { ...next, deviceFindings: deviceChecks(next) };
 }
 
 export const runScan = { prepare, send };
