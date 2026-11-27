@@ -4,6 +4,8 @@ options:
   deploymentTarget:
     iOS: "27.0"
 packages:
+  VaultScanEngine:
+    path: VaultScanEngine
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
     from: 13.2.0
@@ -27,6 +29,7 @@ targets:
         SWIFT_VERSION: "6.0"
         CODE_SIGNING_ALLOWED: NO
     dependencies:
+      - package: VaultScanEngine
       - package: Firebase
         product: FirebaseAILogic
       - package: Firebase

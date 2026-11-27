@@ -156,3 +156,18 @@ enum FakeError: Error { case boom }
     #expect(addCover(c, "not in the bill").safeText == c.safeText)
   }
 }
+
+@Suite struct OCRRows {
+  @Test func joinsWordsOnTheSameRowLeftToRight() {
+    // Vision returns separate boxes for the description and the amount; y grows downward here.
+    let boxes: [OCRBox] = [
+      OCRBox(text: "$2,450.00", x: 0.70, y: 0.300, height: 0.03),
+      OCRBox(text: "CPT 99285 Emergency Dept Visit, Level 5", x: 0.05, y: 0.302, height: 0.03),
+      OCRBox(text: "MEMORIAL REGIONAL HEALTH SYSTEM", x: 0.05, y: 0.10, height: 0.03),
+      OCRBox(text: "TOTAL BALANCE DUE", x: 0.05, y: 0.40, height: 0.03),
+      OCRBox(text: "$2,630.00", x: 0.70, y: 0.399, height: 0.03),
+    ]
+    #expect(joinOCRRows(boxes) == "MEMORIAL REGIONAL HEALTH SYSTEM\nCPT 99285 Emergency Dept Visit, Level 5  $2,450.00\nTOTAL BALANCE DUE  $2,630.00")
+    #expect(parseCharges(joinOCRRows(boxes)).first?.amount == 2450)
+  }
+}

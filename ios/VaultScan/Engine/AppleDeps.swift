@@ -1,0 +1,122 @@
+// Real adapters for the iPhone app. Same split as the web app:
+//  - covering personal details: Apple's on-device model only (never the cloud), plus the rules
+//  - bill review and letter: Gemini through Firebase AI Logic, tokens only
+//  - "What is this charge?": Apple's model when available, Gemini when not
+import Foundation
+import UIKit
+import Vision
+import FoundationModels
+import FirebaseCore
+import FirebaseAILogic
+import VaultScanEngine
+
+@Generable struct PiiItem {
+  @Guide(description: "One of: PERSON_NAME, DATE_OF_BIRTH, SSN, INSURANCE_ID, ADDRESS, ACCOUNT_NUMBER, PHONE, EMAIL")
+  var type: String
+  @Guide(description: "The value copied exactly as written in the bill")
+  var value: String
+}
+@Generable struct PiiList { var items: [PiiItem] }
+
+@Generable struct AuditFinding {
+  @Guide(description: "The bill line, copied as written") var line: String
+  @Guide(description: "Short plain-words name of the possible issue") var issue: String
+  @Guide(description: "One or two plain sentences a patient understands") var reason: String
+  @Guide(description: "Dollars possibly overcharged on this line") var amount: Double
+  @Guide(description: "low, medium or high") var confidence: String
+}
+@Generable struct AuditOutput {
+  var findings: [AuditFinding]
+  @Guide(description: "A short, polite dispute letter to the billing office") var letter: String
+}
+
+enum Models {
+  static let audit = "gemini-3.5-flash"
+  static let auditFallback = "gemini-3.5-flash-lite"
+  static let explain = "gemini-3.5-flash-lite"
+}
+
+private let auditInstructions = """
+You help US patients check itemized medical bills for possible billing errors: duplicate charges, services that are \
+normally bundled into another charge, quantities or totals that do not add up, unusually high prices for routine items, \
+and codes billed at a higher level than the bill supports. Only flag what the bill text supports. Call each one a \
+"possible issue", never an accusation, and do not cite laws or regulations. The text contains placeholder tokens like \
+[PERSON_NAME_1]; copy them exactly wherever the letter needs the patient name, account number or insurance ID. Never \
+guess the real values. The letter asks for an itemized review of the flagged lines and a corrected bill.
+"""
+
+struct AppleDeps: ScanDeps {
+  private var ai: FirebaseAI? { FirebaseApp.app() == nil ? nil : FirebaseAI.firebaseAI(backend: .googleAI()) }
+
+  func onDeviceAvailable() async -> Bool { SystemLanguageModel.default.isAvailable }
+
+  func onDeviceFindPii(_ text: String) async throws -> [Detection] {
+    let session = LanguageModelSession(model: SystemLanguageModel.default, instructions:
+      "You find personal details in medical bills. Never list provider names, billing dates, codes or prices.")
+    let r = try await session.respond(to: "List every personal detail that identifies the patient or their accounts in this bill.\n\n\(text)",
+                                      generating: PiiList.self)
+    return r.content.items.compactMap { item in PiiType(modelLabel: item.type).map { Detection(type: $0, value: item.value, source: .model) } }
+  }
+
+  func cloudAudit(_ safeText: String) async throws -> AuditResult {
+    guard let ai else { throw CloudError.notConfigured }
+    var attempts = 0
+    var last: Error = CloudError.notConfigured
+    for name in [Models.audit, Models.auditFallback] {
+      for retry in 0...1 {
+        attempts += 1
+        do {
+          let session = LanguageModelSession(model: ai.geminiLanguageModel(name: name), instructions: auditInstructions)
+          let out = try await session.respond(to: safeText, generating: AuditOutput.self).content
+          return AuditResult(findings: out.findings.map {
+            Finding(line: $0.line, issue: $0.issue, reason: $0.reason, amount: $0.amount, confidence: Confidence(rawValue: $0.confidence.lowercased()) ?? .medium, source: .cloud)
+          }, letter: out.letter, model: name, attempts: attempts, sentChars: safeText.count)
+        } catch {
+          last = error
+          if retry == 0 { try? await Task.sleep(for: .milliseconds(800)) }
+        }
+      }
+    }
+    throw last
+  }
+
+  /// Prefer on-device, fall back to the cloud. Only charge lines are accepted, so personal text never reaches the fallback.
+  func explainCharge(_ line: String) async throws -> (text: String, onDevice: Bool) {
+    guard let charge = parseCharges(line).first else { throw CloudError.notAChargeLine }
+    let prompt = "In two short, plain sentences for a patient, explain what this medical bill item usually is and when it is normally charged. Do not give legal or medical advice.\n\n\(charge.code) \(charge.description)"
+    if SystemLanguageModel.default.isAvailable {
+      return (try await LanguageModelSession(model: SystemLanguageModel.default).respond(to: prompt).content, true)
+    }
+    guard let ai else { throw CloudError.notConfigured }
+    return (try await LanguageModelSession(model: ai.geminiLanguageModel(name: Models.explain)).respond(to: prompt).content, false)
+  }
+}
+
+enum CloudError: LocalizedError {
+  case notConfigured, notAChargeLine
+  var errorDescription: String? {
+    switch self {
+    case .notConfigured: "Firebase isn't set up in this build."
+    case .notAChargeLine: "Only a charge line can be explained."
+    }
+  }
+}
+
+/// Reads a bill photo on the device with Apple's Vision text recognition, rebuilding rows.
+func readBill(_ image: UIImage) async throws -> String {
+  guard let cg = image.cgImage else { throw CocoaError(.fileReadCorruptFile) }
+  return try await withCheckedThrowingContinuation { cont in
+    let request = VNRecognizeTextRequest { req, err in
+      if let err { return cont.resume(throwing: err) }
+      let boxes = (req.results as? [VNRecognizedTextObservation] ?? []).compactMap { o -> OCRBox? in
+        guard let s = o.topCandidates(1).first?.string else { return nil }
+        let b = o.boundingBox
+        return OCRBox(text: s, x: b.minX, y: 1 - b.midY, height: b.height)
+      }
+      cont.resume(returning: joinOCRRows(boxes))
+    }
+    request.recognitionLevel = .accurate
+    request.usesLanguageCorrection = false
+    do { try VNImageRequestHandler(cgImage: cg, orientation: .up).perform([request]) } catch { cont.resume(throwing: error) }
+  }
+}

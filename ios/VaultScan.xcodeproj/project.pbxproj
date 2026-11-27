@@ -7,16 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		523CEFECA3594E606320A8C2 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 8DF6D6061B7EA3AA71554EB9 /* FirebaseAppCheck */; };
 		6D13F71DB7654D96BA3C2B6C /* SpikeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485C1A70F29971634DFC1631 /* SpikeView.swift */; };
-		91CCC9B3448D9AB1EE8D7871 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = A96B7F3B2A10BF7AB10F714D /* FirebaseAILogic */; };
+		91CCC9B3448D9AB1EE8D7871 /* VaultScanEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 51954133C13B8AC189604BEA /* VaultScanEngine */; };
 		C8922288B60BF5016E2F2A93 /* VaultScanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF2838E10E767D810EEEE63 /* VaultScanApp.swift */; };
-		CBAFF7D570189B39C3216E34 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 8DF6D6061B7EA3AA71554EB9 /* FirebaseAppCheck */; };
+		CBAFF7D570189B39C3216E34 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = A96B7F3B2A10BF7AB10F714D /* FirebaseAILogic */; };
+		E4CFB4D5E3B0312A9C5A788B /* AppleDeps.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5C0E78B7AB1D4DA004225D5 /* AppleDeps.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		485C1A70F29971634DFC1631 /* SpikeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpikeView.swift; sourceTree = "<group>"; };
 		BBF2838E10E767D810EEEE63 /* VaultScanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultScanApp.swift; sourceTree = "<group>"; };
+		C4316017E5DCFDBA47CAA2A1 /* VaultScanEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = VaultScanEngine; path = VaultScanEngine; sourceTree = SOURCE_ROOT; };
 		C7286BB1DCDC8FD667D6A3B0 /* VaultScan.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VaultScan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D5C0E78B7AB1D4DA004225D5 /* AppleDeps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleDeps.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -24,17 +28,35 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				91CCC9B3448D9AB1EE8D7871 /* FirebaseAILogic in Frameworks */,
-				CBAFF7D570189B39C3216E34 /* FirebaseAppCheck in Frameworks */,
+				91CCC9B3448D9AB1EE8D7871 /* VaultScanEngine in Frameworks */,
+				CBAFF7D570189B39C3216E34 /* FirebaseAILogic in Frameworks */,
+				523CEFECA3594E606320A8C2 /* FirebaseAppCheck in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		322158FF8FA9594EFAAB355A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C4316017E5DCFDBA47CAA2A1 /* VaultScanEngine */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		400BFA29090E6857EFE364AC /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				D5C0E78B7AB1D4DA004225D5 /* AppleDeps.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
 		42E4EB1F7688C1FAC1A5F948 = {
 			isa = PBXGroup;
 			children = (
+				322158FF8FA9594EFAAB355A /* Packages */,
 				CE8795966E5CDAA1A2FB55A5 /* VaultScan */,
 				FC74EEFEA0A36B8720A545D5 /* Products */,
 			);
@@ -45,6 +67,7 @@
 			children = (
 				485C1A70F29971634DFC1631 /* SpikeView.swift */,
 				BBF2838E10E767D810EEEE63 /* VaultScanApp.swift */,
+				400BFA29090E6857EFE364AC /* Engine */,
 			);
 			path = VaultScan;
 			sourceTree = "<group>";
@@ -73,6 +96,7 @@
 			);
 			name = VaultScan;
 			packageProductDependencies = (
+				51954133C13B8AC189604BEA /* VaultScanEngine */,
 				A96B7F3B2A10BF7AB10F714D /* FirebaseAILogic */,
 				8DF6D6061B7EA3AA71554EB9 /* FirebaseAppCheck */,
 			);
@@ -102,6 +126,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				20929315FEC76E3E641BE0E1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				C5985C0C131A38E9BB2F5CFE /* XCLocalSwiftPackageReference "VaultScanEngine" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = FC74EEFEA0A36B8720A545D5 /* Products */;
@@ -118,6 +143,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E4CFB4D5E3B0312A9C5A788B /* AppleDeps.swift in Sources */,
 				6D13F71DB7654D96BA3C2B6C /* SpikeView.swift in Sources */,
 				C8922288B60BF5016E2F2A93 /* VaultScanApp.swift in Sources */,
 			);
@@ -312,6 +338,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		C5985C0C131A38E9BB2F5CFE /* XCLocalSwiftPackageReference "VaultScanEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = VaultScanEngine;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		20929315FEC76E3E641BE0E1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -324,6 +357,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		51954133C13B8AC189604BEA /* VaultScanEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VaultScanEngine;
+		};
 		8DF6D6061B7EA3AA71554EB9 /* FirebaseAppCheck */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 20929315FEC76E3E641BE0E1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
