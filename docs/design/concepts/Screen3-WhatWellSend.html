@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What we'll send — VaultScan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="./vaultscan-concepts.css">
+  <style>
+    .bill-sheet {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-panel);
+      padding: 20px;
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+    .cover-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .cover-input {
+      flex: 1;
+      min-width: 180px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: var(--r-control);
+      border: 1px solid var(--line-strong);
+      font-size: 16px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .cover-btn {
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: var(--r-control);
+      border: 2px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <div class="topbar">
+      <div class="topbar-left">
+        <a href="./Screen2-OnDevice.html" class="back-btn" aria-label="Back">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </a>
+        <span class="screen-brand">VaultScan</span>
+      </div>
+      <span class="step-label">Step 3 of 5</span>
+    </div>
+
+    <h1 class="screen-title">What we'll send to Google</h1>
+    <p class="lead">Read every word below. Nothing leaves your device until you tap Send for review.</p>
+
+    <!-- Verbatim safeText in readable bill layout -->
+    <section class="bill-sheet" style="margin-top: 20px;" aria-label="Exact text that will be sent">
+      <div style="font-weight: 800;">MEMORIAL REGIONAL HEALTH SYSTEM</div>
+      <div>Patient: <span class="token-pill">Name 1</span> &nbsp; DOB: <span class="token-pill">Date of birth 1</span></div>
+      <div>SSN: <span class="token-pill">SSN 1</span> &nbsp; Insurance ID: <span class="token-pill">Insurance ID 1</span></div>
+      <div>Address: <span class="token-pill">Address 1</span></div>
+      <div>Account #: <span class="token-pill">Account # 1</span> &nbsp; Attending: <span class="token-pill token-pill-person">Covered by you 1</span></div>
+      <hr style="border: 0; border-top: 1px solid var(--line); margin: 14px 0;">
+      <div class="tabular">CPT 99285 Emergency Dept Visit, Level 5 — $2,450.00</div>
+      <div class="tabular">CPT 99285 Emergency Dept Physician Review — $1,850.00</div>
+      <div class="tabular">CPT 80053 Comprehensive Metabolic Panel — $420.00</div>
+      <div class="tabular">RX 00045 Acetaminophen 500mg — $92.00</div>
+      <div class="tabular" style="margin-top: 10px; font-weight: 800;">TOTAL BALANCE DUE — $4,812.00</div>
+    </section>
+
+    <!-- Tap-to-cover section -->
+    <section class="card" style="margin-top: 16px;">
+      <h2 style="margin: 0; font-size: 19px; font-weight: 700;">Is anything else private?</h2>
+      <p style="margin: 4px 0 0; font-size: 16px; color: var(--ink-2);">Tap or type any word or name above (like a doctor's name) to cover it before sending.</p>
+      <div class="cover-bar">
+        <input type="text" class="cover-input" value="Dr. Patel" aria-label="Word or phrase to cover">
+        <button type="button" class="cover-btn">Cover this</button>
+      </div>
+      <div style="margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span class="token-pill token-pill-person">Dr. Patel</span>
+        <button type="button" class="btn-quiet" style="border: 0; min-height: 44px; padding: 0 8px; font-size: 16px;">Undo</button>
+      </div>
+    </section>
+
+    <!-- Plain summary of what goes out -->
+    <div class="notice notice-covered" style="margin-top: 16px;">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" style="flex:none; margin-top:2px;"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Zm32-84H96V56a32,32,0,0,1,64,0Z"/></svg>
+      <span>We will send <strong class="tabular">462</strong> characters to Google Gemini. Your name, SSN, address and IDs are not in it.</span>
+    </div>
+
+    <div class="actions-footer">
+      <a href="./Screen4-WhatWeFound.html" class="btn btn-primary">Send for review</a>
+      <a href="./Screen2-OnDevice.html" class="btn btn-secondary">Back</a>
+    </div>
+  </main>
+</body>
+</html>

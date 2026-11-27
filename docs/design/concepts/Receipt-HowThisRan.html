@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How this ran — VaultScan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="./vaultscan-concepts.css">
+  <style>
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 17px;
+    }
+    .receipt-row:last-child { border-bottom: 0; }
+    .receipt-label {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .receipt-val {
+      text-align: right;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <main class="screen screen-narrow">
+    <div class="topbar">
+      <div class="topbar-left">
+        <a href="./Screen5-YourLetter.html" class="back-btn" aria-label="Back">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </a>
+        <span class="screen-brand">VaultScan</span>
+      </div>
+      <span class="chip chip-covered">App Check: protected</span>
+    </div>
+
+    <h1 class="screen-title">How this ran</h1>
+    <p class="lead">Every step below is recorded from your actual check, not estimated.</p>
+
+    <section class="card" style="margin-top: 22px;" aria-label="Execution receipt">
+      <div class="receipt-row">
+        <span class="receipt-label">Reading the photo</span>
+        <span class="receipt-val">Gemini Nano, on this device<br><span style="color: var(--ink-3);">Real time from run (s)</span></span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Covering details</span>
+        <span class="receipt-val">Rules + Gemini Nano, on this device<br><span style="color: var(--ink-3);">N s • N details covered</span></span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Bill checks</span>
+        <span class="receipt-val">On this device<br><span style="color: var(--ink-3);">N findings</span></span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Review</span>
+        <span class="receipt-val"><code>result.model</code>, in the cloud<br><span style="color: var(--ink-3);">N s • N chars sent • attempt N</span></span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">Letter filled in</span>
+        <span class="receipt-val">On this device</span>
+      </div>
+
+      <div class="receipt-row">
+        <span class="receipt-label">App Check</span>
+        <span class="receipt-val" style="color: var(--covered-ink); font-weight: 700;">Protected</span>
+      </div>
+    </section>
+
+    <div class="actions-footer">
+      <a href="./Screen5-YourLetter.html" class="btn btn-secondary">Back to your letter</a>
+    </div>
+  </main>
+</body>
+</html>

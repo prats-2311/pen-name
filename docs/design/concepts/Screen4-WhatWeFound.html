@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What we found — VaultScan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="./vaultscan-concepts.css">
+  <style>
+    .finding-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-panel);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .finding-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .finding-line {
+      background: var(--ground);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <div class="topbar">
+      <div class="topbar-left">
+        <a href="./Screen3-WhatWellSend.html" class="back-btn" aria-label="Back">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </a>
+        <span class="screen-brand">VaultScan</span>
+      </div>
+      <span class="step-label">Step 4 of 5</span>
+    </div>
+
+    <div style="margin-top: 14px;">
+      <span class="chip chip-caution">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z"/></svg>
+        Review complete
+      </span>
+    </div>
+
+    <h1 class="screen-title">We found 3 charges worth asking about</h1>
+    <p class="lead">Total of distinct flagged lines: <strong class="tabular" style="color: var(--ink);">$1,942.00</strong> in charges worth asking about.</p>
+
+    <!-- Findings list: device findings first -->
+    <section style="margin-top: 22px; display: flex; flex-direction: column; gap: 14px;">
+      <article class="finding-card">
+        <div class="finding-top">
+          <span class="chip chip-covered">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Z"/></svg>
+            Checked on your device
+          </span>
+          <span class="tabular" style="font-size: 20px; font-weight: 800;">$1,850.00</span>
+        </div>
+        <h2 style="margin: 0; font-size: 19px; font-weight: 700;">Duplicate emergency room code (CPT 99285)</h2>
+        <div class="finding-line tabular">CPT 99285 Emergency Dept Physician Review — $1,850.00</div>
+        <p style="margin: 0; font-size: 17px; color: var(--ink-2);">CPT 99285 appears twice on the same visit date. Ask the billing office if one is a duplicate entry.</p>
+        <div style="font-size: 16px; color: var(--ink-3);">Confidence: <strong>High</strong></div>
+      </article>
+
+      <article class="finding-card">
+        <div class="finding-top">
+          <span class="chip chip-vault">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 256 256" fill="currentColor"><path d="M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Z"/></svg>
+            Reviewed by Gemini
+          </span>
+          <span class="tabular" style="font-size: 20px; font-weight: 800;">$92.00</span>
+        </div>
+        <h2 style="margin: 0; font-size: 19px; font-weight: 700;">High charge for common pain reliever</h2>
+        <div class="finding-line tabular">RX 00045 Acetaminophen 500mg — $92.00</div>
+        <p style="margin: 0; font-size: 17px; color: var(--ink-2);">Hospital pharmacy charges for standard oral acetaminophen are often billed above typical facility rates. Worth asking for an itemized breakdown.</p>
+        <div style="font-size: 16px; color: var(--ink-3);">Confidence: <strong>Medium</strong></div>
+      </article>
+    </section>
+
+    <div class="actions-footer">
+      <a href="./Screen5-YourLetter.html" class="btn btn-primary">See your letter</a>
+      <a href="./Receipt-HowThisRan.html" class="btn btn-quiet">How this ran</a>
+    </div>
+  </main>
+</body>
+</html>

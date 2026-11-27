@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add your bill — VaultScan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="./vaultscan-concepts.css">
+  <style>
+    .sample-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-panel);
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+    }
+    .sample-card:hover {
+      border-color: var(--vault);
+    }
+    .bill-textarea {
+      width: 100%;
+      min-height: 128px;
+      padding: 14px 16px;
+      border-radius: var(--r-control);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <main class="screen screen-narrow">
+    <div class="topbar">
+      <div class="topbar-left">
+        <a href="./Landing.html" class="back-btn" aria-label="Back to home">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </a>
+        <span class="screen-brand">VaultScan</span>
+      </div>
+      <span class="step-label">Step 1 of 5</span>
+    </div>
+
+    <h1 class="screen-title">Add your medical bill</h1>
+    <p class="lead">Everything starts on this device. Nothing is sent to Google yet.</p>
+
+    <!-- Primary photo action -->
+    <div style="margin-top: 22px; display: flex; flex-direction: column; gap: 12px;">
+      <label class="btn btn-primary" style="cursor: pointer;">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></svg>
+        <span>Take or choose a photo</span>
+        <input type="file" accept="image/jpeg,image/png" capture="environment" style="position: absolute; width: 1px; height: 1px; opacity: 0;">
+      </label>
+
+      <div class="notice notice-info">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" style="flex:none; margin-top:2px;"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
+        <span>JPEG or PNG photos only. On-device AI can't read PDFs yet — take a screenshot or phone photo of your bill instead.</span>
+      </div>
+    </div>
+
+    <!-- Three sample bills -->
+    <section style="margin-top: 28px;">
+      <h2 style="margin: 0 0 12px; font-size: 19px; font-weight: 700;">Or try a sample bill</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <a href="./Screen2-OnDevice.html" class="sample-card" style="text-decoration: none;">
+          <div>
+            <div style="font-weight: 700; font-size: 18px;">Emergency room visit</div>
+            <div style="font-size: 16px; color: var(--ink-2);">Memorial Regional • Maria Alvarez</div>
+          </div>
+          <span class="tabular" style="font-weight: 800; font-size: 18px; color: var(--vault);">$4,812.00</span>
+        </a>
+
+        <a href="./Screen2-OnDevice.html" class="sample-card" style="text-decoration: none;">
+          <div>
+            <div style="font-weight: 700; font-size: 18px;">Outpatient lab &amp; imaging</div>
+            <div style="font-size: 16px; color: var(--ink-2);">Valley Diagnostics • David Chen</div>
+          </div>
+          <span class="tabular" style="font-weight: 800; font-size: 18px; color: var(--vault);">$1,940.00</span>
+        </a>
+
+        <a href="./Screen2-OnDevice.html" class="sample-card" style="text-decoration: none;">
+          <div>
+            <div style="font-weight: 700; font-size: 18px;">Urgent care &amp; pharmacy</div>
+            <div style="font-size: 16px; color: var(--ink-2);">Oakridge Clinic • Priya Nair</div>
+          </div>
+          <span class="tabular" style="font-weight: 800; font-size: 18px; color: var(--vault);">$865.00</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Paste text -->
+    <section style="margin-top: 28px;">
+      <label for="paste-bill" style="display: block; font-size: 19px; font-weight: 700; margin-bottom: 10px;">Or paste bill text</label>
+      <textarea id="paste-bill" class="bill-textarea" placeholder="Paste the text of your hospital or clinic bill here..."></textarea>
+    </section>
+
+    <div class="actions-footer">
+      <a href="./Screen2-OnDevice.html" class="btn btn-secondary">Continue with pasted text</a>
+    </div>
+  </main>
+</body>
+</html>

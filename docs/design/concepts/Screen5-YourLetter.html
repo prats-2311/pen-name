@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your letter — VaultScan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="./vaultscan-concepts.css">
+  <style>
+    .letter-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-panel);
+      padding: 22px;
+      font-size: 17px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .filled-detail {
+      background: var(--covered-tint);
+      color: var(--covered-ink);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      transition: background 0.7s ease-out;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--neutral-tint);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+    .mode-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .mode-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <div class="topbar">
+      <div class="topbar-left">
+        <a href="./Screen4-WhatWeFound.html" class="back-btn" aria-label="Back">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </a>
+        <span class="screen-brand">VaultScan</span>
+      </div>
+      <span class="step-label">Step 5 of 5</span>
+    </div>
+
+    <h1 class="screen-title">Your letter is ready</h1>
+    <p class="lead">Google wrote this without knowing your name. Your device filled it in.</p>
+
+    <!-- Toggle between what cloud wrote and what device filled in -->
+    <div style="margin-top: 18px;">
+      <div class="mode-switch" role="group" aria-label="Letter view">
+        <button type="button" class="mode-btn" aria-pressed="true">Filled in on your device</button>
+        <button type="button" class="mode-btn" aria-pressed="false">As Google wrote it</button>
+      </div>
+    </div>
+
+    <article class="letter-box" style="margin-top: 14px;">To: Billing Department, Memorial Regional Health System
+From: <span class="filled-detail">Maria Alvarez</span>
+Account #: <span class="filled-detail">MRH-882019</span>  |  Insurance ID: <span class="filled-detail">AET-441092</span>
+
+I am writing to request an itemized review of my visit statement totaling $4,812.00.
+
+Please review the following charges:
+1. CPT 99285 ($1,850.00): Appears alongside a second CPT 99285 charge on the same date.
+2. RX 00045 ($92.00): Please provide the itemized pharmacy breakdown.
+
+Please place this balance on hold while the billing team reviews these items.
+
+Sincerely,
+<span class="filled-detail">Maria Alvarez</span>
+<span class="filled-detail">742 Oak St, Austin TX</span></article>
+
+    <div class="btn-row" style="margin-top: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <button type="button" class="btn btn-primary">Copy letter</button>
+      <button type="button" class="btn btn-secondary">Download (.txt)</button>
+      <button type="button" class="btn btn-secondary">Print</button>
+    </div>
+
+    <section class="card" style="margin-top: 22px;">
+      <h2 style="margin: 0 0 10px; font-size: 19px; font-weight: 700;">What to do next</h2>
+      <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; color: var(--ink-2);">
+        <li>Ask the hospital for a full itemized bill with CPT and revenue codes.</li>
+        <li>Ask your insurer for the Explanation of Benefits (EOB) for this visit.</li>
+        <li>Call the billing office and reference the flagged lines above.</li>
+      </ol>
+    </section>
+
+    <div class="actions-footer">
+      <a href="./Receipt-HowThisRan.html" class="btn btn-quiet">How this ran</a>
+      <a href="./Screen1-AddBill.html" class="btn btn-quiet">Check another bill</a>
+    </div>
+  </main>
+</body>
+</html>
