@@ -25,6 +25,10 @@ const PATTERNS: [PiiType, RegExp][] = [
   ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
   ['EMAIL', /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g],
   ['PHONE', /(?:\(\d{3}\)\s?|\b\d{3}[-. ])\d{3}[-. ]\d{4}\b/g],
+  // US street line: house number, 1-4 capitalised words, a street suffix.
+  ['ADDRESS', /\b\d{1,6}(?: [A-Z][a-z]+\.?){1,4} (?:Street|St|Avenue|Ave|Road|Rd|Lane|Ln|Drive|Dr|Boulevard|Blvd|Court|Ct|Way|Place|Pl|Parkway|Pkwy|Hill|Row|Terrace|Ter|Circle|Cir|Highway|Hwy|Square|Sq|Trail|Trl)\b\.?(?:,? (?:Apt|Unit|Suite|Ste|#)\.? ?\w+)?/g],
+  // City, ST 12345
+  ['ADDRESS', /\b[A-Z][a-zA-Z.]+(?: [A-Z][a-zA-Z.]+){0,3}, [A-Z]{2} \d{5}(?:-\d{4})?\b/g],
 ];
 
 export function findByRules(text: string): Detection[] {

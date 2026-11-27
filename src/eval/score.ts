@@ -45,7 +45,7 @@ export function summarize(engine: string, bills: EvalBill[], scores: BillScore[]
   const piiTotal = scores.reduce((s, x) => s + x.piiTotal, 0);
   const piiCovered = scores.reduce((s, x) => s + x.piiCovered, 0);
   const byLayout = Object.fromEntries(
-    ['A', 'B', 'C', 'D', 'E'].map((L) => {
+    [...new Set(scores.map((x) => x.layout))].map((L) => {
       const s = scores.filter((x) => x.layout === L);
       const t = s.reduce((a, x) => a + x.piiTotal, 0);
       return [L, { piiRecallPct: pct(s.reduce((a, x) => a + x.piiCovered, 0), t), billsFullyProtected: s.filter((x) => x.piiCovered === x.piiTotal).length, bills: s.length }];

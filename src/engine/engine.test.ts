@@ -33,6 +33,12 @@ describe('rules', () => {
     expect(values).toEqual(expect.arrayContaining(['Sarah Jenkins', '04/12/1989', '942-01-8492', 'BCBS-A89210492', 'MRH-901842-A']));
     expect(values.some((v) => v.includes('DOB') || v.includes('Billing') || v.includes('Insurance'))).toBe(false);
   });
+  it('finds unlabelled US street and city/state/ZIP lines, but not charge lines', () => {
+    const t = 'Daniel Kowalski\n9 Birch Lane\nAlbany, NY 12203\nCPT 71046 Chest X-Ray, 2 Views $540.00\nCPT 99285 Emergency Dept Visit, Level 5 $2,450.00';
+    const values = findByRules(t).map((d) => d.value);
+    expect(values).toEqual(expect.arrayContaining(['9 Birch Lane', 'Albany, NY 12203']));
+    expect(values.some((v) => v.includes('CPT') || v.includes('Views') || v.includes('Level'))).toBe(false);
+  });
   it('finds an unlabelled SSN and email in free text', () => {
     const values = findByRules('call me re 123-45-6789 or a.b@c.org').map((d) => d.value);
     expect(values).toEqual(expect.arrayContaining(['123-45-6789', 'a.b@c.org']));

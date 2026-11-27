@@ -3,7 +3,7 @@
     "engine": "rules",
     "bills": 25,
     "piiValues": 170,
-    "piiRecallPct": 91.2,
+    "piiRecallPct": 97.1,
     "billsFullyProtected": 20,
     "chargeLinesIntactPct": 100,
     "deviceChecks": {
@@ -28,7 +28,7 @@
         "bills": 5
       },
       "D": {
-        "piiRecallPct": 57.1,
+        "piiRecallPct": 85.7,
         "billsFullyProtected": 0,
         "bills": 5
       },
@@ -43,14 +43,14 @@
       "DATE_OF_BIRTH": "25/25",
       "SSN": "25/25",
       "INSURANCE_ID": "25/25",
-      "ADDRESS": "20/30",
+      "ADDRESS": "30/30",
       "ACCOUNT_NUMBER": "25/25",
       "PHONE": "10/10",
       "EMAIL": "5/5"
     },
     "nanoErrors": 0,
     "medianLocalMs": 0,
-    "generatedAt": "2026-11-27T14:02:12.645Z"
+    "generatedAt": "2026-11-27T14:24:27.542Z"
   },
   "scores": [
     {
@@ -64,7 +64,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules",
-      "localMs": 4
+      "localMs": 6
     },
     {
       "id": "BILL-02",
@@ -96,19 +96,11 @@
       "id": "BILL-04",
       "layout": "D",
       "piiTotal": 7,
-      "piiCovered": 4,
+      "piiCovered": 6,
       "missed": [
         {
           "type": "PERSON_NAME",
           "value": "Daniel Kowalski"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "9 Birch Lane"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "Albany, NY 12203"
         }
       ],
       "chargeLinesIntact": true,
@@ -174,19 +166,11 @@
       "id": "BILL-09",
       "layout": "D",
       "piiTotal": 7,
-      "piiCovered": 4,
+      "piiCovered": 6,
       "missed": [
         {
           "type": "PERSON_NAME",
           "value": "Grace Liu"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "15 Maple Row"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "Raleigh, NC 27601"
         }
       ],
       "chargeLinesIntact": true,
@@ -252,19 +236,11 @@
       "id": "BILL-14",
       "layout": "D",
       "piiTotal": 7,
-      "piiCovered": 4,
+      "piiCovered": 6,
       "missed": [
         {
           "type": "PERSON_NAME",
           "value": "Samuel Adeyemi"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "742 Grant Ave"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "Omaha, NE 68102"
         }
       ],
       "chargeLinesIntact": true,
@@ -330,19 +306,11 @@
       "id": "BILL-19",
       "layout": "D",
       "piiTotal": 7,
-      "piiCovered": 4,
+      "piiCovered": 6,
       "missed": [
         {
           "type": "PERSON_NAME",
           "value": "Claire Dubois"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "5 Chestnut Hill"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "Burlington, VT 05401"
         }
       ],
       "chargeLinesIntact": true,
@@ -408,19 +376,11 @@
       "id": "BILL-24",
       "layout": "D",
       "piiTotal": 7,
-      "piiCovered": 4,
+      "piiCovered": 6,
       "missed": [
         {
           "type": "PERSON_NAME",
           "value": "Ravi Iyer"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "2600 Tech Pkwy"
-        },
-        {
-          "type": "ADDRESS",
-          "value": "San Jose, CA 95134"
         }
       ],
       "chargeLinesIntact": true,
