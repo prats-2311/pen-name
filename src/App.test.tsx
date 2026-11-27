@@ -397,4 +397,78 @@ describe('VaultScan five-screen flow', () => {
     await user.click(screen.getByRole('button', { name: /Copy letter/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Could not copy automatically/i);
   });
+
+  it('Screen 3 shows "Shared to improve the review" for 4th mammo bill, updates outgoing() & char count, and Screen 4 surfaces "Possibly free preventive care"', async () => {
+    const user = userEvent.setup();
+    const deps = makeDeps({
+      cloudAudit: vi.fn(async (sentText: string): Promise<AuditResult> => ({
+        findings: [],
+        letter: 'To: Billing Office\nAccount #: [ACCOUNT_NUMBER_1]\nPlease check preventive coverage.',
+        inferenceSource: 'in_cloud',
+        sentChars: sentText.length,
+        model: 'gemini-3.5-flash',
+        attempts: 1,
+      })),
+    });
+
+    render(<App deps={deps} />);
+    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('button', { name: /Screening mammogram/i }));
+    await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
+
+    // Panel appears with all options off by default
+    expect(screen.getByRole('heading', { name: /Shared to improve the review/i })).toBeInTheDocument();
+    const ageCheckbox = screen.getByRole('checkbox', { name: /Age:\s*54/i });
+    const stateCheckbox = screen.getByRole('checkbox', { name: /State:\s*NC/i });
+    const sexSelect = screen.getByLabelText(/Sex \(optional\)/i) as HTMLSelectElement;
+    expect(ageCheckbox).not.toBeChecked();
+    expect(stateCheckbox).not.toBeChecked();
+    expect(sexSelect.value).toBe('');
+
+    const beforeCharsMatch = screen.getByText(/We will send/i).textContent?.match(/(\d+)\s+characters/);
+    const beforeChars = Number(beforeCharsMatch?.[1] ?? 0);
+    expect(screen.queryByTestId('context-accent-line')).not.toBeInTheDocument();
+
+    // Toggle Age, State, and pick Female
+    await user.click(ageCheckbox);
+    await user.click(stateCheckbox);
+    await user.selectOptions(sexSelect, 'female');
+
+    const expectedLine = "Shared with the patient's OK: age 54; state NC; sex female";
+    expect(screen.getByTestId('context-accent-line')).toHaveTextContent(expectedLine);
+
+    const afterCharsMatch = screen.getByText(/We will send/i).textContent?.match(/(\d+)\s+characters/);
+    const afterChars = Number(afterCharsMatch?.[1] ?? 0);
+    expect(afterChars).toBeGreaterThan(beforeChars);
+
+    // Show exact text shows outgoing(prepared)
+    await user.click(screen.getByRole('button', { name: /Show exact text/i }));
+    expect(screen.getByTestId('exact-safe-text')).toHaveTextContent(expectedLine);
+
+    // Cloud receives outgoing(prepared) and Screen 4 surfaces device preventive finding
+    await user.click(screen.getByRole('button', { name: /Send for review/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/We found 1 charge worth asking about/i);
+    });
+    expect(deps.cloudAudit).toHaveBeenCalledWith(expect.stringContaining(expectedLine));
+    const card = screen.getByTestId('finding-card');
+    expect(card).toHaveTextContent('Checked on your device');
+    expect(card).toHaveTextContent('Possibly free preventive care');
+    expect(card).toHaveTextContent(/screening mammogram/i);
+    expect(card).toHaveTextContent(/HealthCare\.gov; USPSTF 2024/i);
+  });
+
+  it('Screen 3 hides "Shared to improve the review" when pasted bill has neither age nor state', async () => {
+    const user = userEvent.setup();
+    render(<App deps={makeDeps()} />);
+    await user.click(screen.getByRole('button', { name: /Check a bill/i }));
+    await user.type(
+      screen.getByLabelText(/Or paste bill text/i),
+      'RIVER CLINIC\nCPT 80053 Comprehensive Metabolic Panel $420.00'
+    );
+    await user.click(screen.getByRole('button', { name: /Continue with pasted text/i }));
+    await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
+
+    expect(screen.queryByRole('heading', { name: /Shared to improve the review/i })).not.toBeInTheDocument();
+  });
 });

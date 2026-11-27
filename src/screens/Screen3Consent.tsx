@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import type { Prepared, ScanResult } from '../engine/pipeline';
+import { outgoing, setContext, type Prepared, type ScanResult } from '../engine/pipeline';
+import { contextLine, type Sex } from '../engine/context';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Notice } from '../ui/Notice';
@@ -14,6 +15,7 @@ export function Screen3Consent({
   result,
   onAddCover,
   onUndoCover,
+  onUpdateContext,
   onBack,
   onSend,
   onOpenReceipt,
@@ -23,6 +25,7 @@ export function Screen3Consent({
   result?: ScanResult | null;
   onAddCover: (value: string) => void;
   onUndoCover: (value: string) => void;
+  onUpdateContext: (next: Prepared) => void;
   onBack: () => void;
   onSend: () => void;
   onOpenReceipt: () => void;
@@ -46,6 +49,14 @@ export function Screen3Consent({
   }, []);
 
   const personCovered = prepared.detections.filter((d) => d.source === 'person');
+  const exactOutgoing = outgoing(prepared);
+  const sharedContextLine = contextLine(prepared.context, prepared.contextOn);
+  const hasContext = prepared.context.age !== undefined || Boolean(prepared.context.state);
+
+  const updateContextChoices = (nextAge: boolean, nextState: boolean, nextSex?: Sex) => {
+    const next = setContext(prepared, { age: nextAge, state: nextState, sex: !!nextSex }, nextSex);
+    onUpdateContext(next);
+  };
 
   const handleMouseOrTouchEnd = () => {
     const sel = window.getSelection()?.toString().trim() ?? '';
@@ -110,7 +121,7 @@ export function Screen3Consent({
             data-testid="exact-safe-text"
             className="m-0 whitespace-pre-wrap break-words font-sans text-[16px] leading-[1.65] text-ink"
           >
-            {prepared.safeText}
+            {exactOutgoing}
           </pre>
         ) : (
           <div
@@ -120,6 +131,14 @@ export function Screen3Consent({
             className="whitespace-pre-wrap break-words text-[16px] leading-[1.75] text-ink"
             aria-label="Exact text that will be sent, tap any word to cover it"
           >
+            {sharedContextLine && (
+              <div
+                data-testid="context-accent-line"
+                className="mb-3 rounded-control border-l-4 border-vault bg-vault-tint px-3.5 py-2 text-[16px] font-bold text-vault-ink"
+              >
+                {sharedContextLine}
+              </div>
+            )}
             <TokenText
               text={prepared.safeText}
               tokenMap={prepared.tokenMap}
@@ -160,6 +179,82 @@ export function Screen3Consent({
           </div>
         )}
       </Card>
+
+      {hasContext && (
+        <Card className="mt-4">
+          <h2 className="m-0 text-[19px] font-bold text-ink">Shared to improve the review</h2>
+          <div className="mt-3 flex flex-col gap-3.5">
+            {prepared.context.age !== undefined && (
+              <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={Boolean(prepared.contextOn.age)}
+                  onChange={(e) =>
+                    updateContextChoices(e.target.checked, Boolean(prepared.contextOn.state), prepared.context.sex)
+                  }
+                  className="mt-1 h-5 w-5 flex-none accent-vault"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[17px] font-bold text-ink">
+                    Age: {prepared.context.age}
+                  </span>
+                  <span className="block text-[16px] text-ink-2">
+                    Worked out on your device. Helps spot screenings that are usually free at your age.
+                  </span>
+                </span>
+              </label>
+            )}
+
+            {prepared.context.state && (
+              <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={Boolean(prepared.contextOn.state)}
+                  onChange={(e) =>
+                    updateContextChoices(Boolean(prepared.contextOn.age), e.target.checked, prepared.context.sex)
+                  }
+                  className="mt-1 h-5 w-5 flex-none accent-vault"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[17px] font-bold text-ink">
+                    State: {prepared.context.state}
+                  </span>
+                  <span className="block text-[16px] text-ink-2">
+                    Some billing rules differ by state.
+                  </span>
+                </span>
+              </label>
+            )}
+
+            <div className="flex flex-col gap-1.5 pt-1">
+              <label htmlFor="context-sex-select" className="text-[17px] font-bold text-ink">
+                Sex (optional)
+              </label>
+              <select
+                id="context-sex-select"
+                value={prepared.context.sex ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value as Sex | '';
+                  updateContextChoices(
+                    Boolean(prepared.contextOn.age),
+                    Boolean(prepared.contextOn.state),
+                    val === '' ? undefined : val
+                  );
+                }}
+                className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
+              >
+                <option value="">Don&apos;t share</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="intersex">Intersex</option>
+              </select>
+              <p className="m-0 text-[16px] text-ink-2">
+                Only used for codes that usually apply to one sex. Findings never assume it.
+              </p>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {/* Fallback type-in box + Undo for covered-by-person items */}
       <Card className="mt-4">
@@ -220,7 +315,7 @@ export function Screen3Consent({
 
       <Notice tone="covered" className="mt-4">
         <span>
-          We will send <strong className="tabular">{prepared.safeText.length}</strong> characters to Google Gemini. Your name, SSN, address and IDs are not in it.
+          We will send <strong className="tabular">{exactOutgoing.length}</strong> characters to Google Gemini. Your name, SSN, address and IDs are not in it.
         </span>
       </Notice>
 

@@ -77,6 +77,25 @@ export const SAMPLE_BILLS: SampleBill[] = [
     ],
     text: '',
   },
+  {
+    id: 'mammo',
+    title: 'Screening mammogram',
+    facility: 'Riverbend Imaging',
+    patientLabel: 'Grace Liu',
+    printedTotal: '$250.00',
+    lines: [
+      'RIVERBEND IMAGING CENTER',
+      'Patient: Grace Liu   DOB: 03/19/1972',
+      'Member ID: AET-5531902   Account #: RIC-44120',
+      'Address: 15 Maple Row, Raleigh, NC 27601',
+      'Service Date: 11/02/2026',
+      '',
+      'CPT 77067  Screening Mammography, Bilateral       $250.00',
+      '',
+      'TOTAL BALANCE DUE                                 $250.00',
+    ],
+    text: '',
+  },
 ].map((b) => ({ ...b, text: b.lines.join('\n') }));
 
 /** Renders a realistic synthetic medical bill PNG image from text lines, mirroring src/spike/spike.ts. */

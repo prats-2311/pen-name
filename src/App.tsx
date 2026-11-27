@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { addCover, runScan, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
+import { addCover, runScan, setContext, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
+import type { ContextChoices, Sex } from './engine/context';
 import type { ModelConfig } from './engine/config';
 import { SAMPLE_BILLS, drawBillImage, type SampleBill } from './samples/bills';
 import { Landing } from './screens/Landing';
@@ -72,6 +73,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [preparing, setPreparing] = useState(false);
   const [basePrepared, setBasePrepared] = useState<Prepared | null>(null);
   const [personCovers, setPersonCovers] = useState<string[]>([]);
+  const [contextOn, setContextOn] = useState<ContextChoices>({});
+  const [contextSex, setContextSex] = useState<Sex | undefined>(undefined);
 
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -117,9 +120,12 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     };
   }, [injectedDeps]);
 
-  // Recompute Prepared dynamically from basePrepared + active personCovers
-  const prepared: Prepared | null = basePrepared
+  // Recompute Prepared dynamically from basePrepared + active personCovers + user context choices
+  const coveredPrepared: Prepared | null = basePrepared
     ? personCovers.reduce((acc, phrase) => addCover(acc, phrase), basePrepared)
+    : null;
+  const prepared: Prepared | null = coveredPrepared
+    ? setContext(coveredPrepared, contextOn, contextSex)
     : null;
 
   const telemetry: RunTelemetry = {
@@ -142,6 +148,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setPreparing(false);
     setBasePrepared(null);
     setPersonCovers([]);
+    setContextOn({});
+    setContextSex(undefined);
     setSending(false);
     setSendError(null);
     setResult(null);
@@ -319,6 +327,10 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         }}
         onUndoCover={(phrase) => {
           setPersonCovers((prev) => prev.filter((p) => p !== phrase));
+        }}
+        onUpdateContext={(nextPrepared) => {
+          setContextOn(nextPrepared.contextOn);
+          setContextSex(nextPrepared.context.sex);
         }}
         onBack={() => setScreen('device')}
         onSend={runCloudSend}
