@@ -43,7 +43,14 @@ export function ScreenShell({
 }) {
   return (
     <div className="min-h-screen bg-ground text-ink">
-      <header className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-3 px-6 pt-4 pb-2">
+      <a
+        href="#main"
+        data-print-hide
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-vault focus:px-4 focus:py-2 focus:text-[16px] focus:font-bold focus:text-white"
+      >
+        Skip to main content
+      </a>
+      <header data-print-hide className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-3 px-6 pt-4 pb-2">
         <div className="flex min-w-0 items-center gap-2">
           {onBack && (
             <button
@@ -71,7 +78,7 @@ export function ScreenShell({
         <main id="main" tabIndex={-1} className="min-w-0 focus:outline-none">
           {children}
           {showReceiptSidebar && onOpenReceipt && (
-            <div className="mt-4 lg:hidden">
+            <div data-print-hide className="mt-4 lg:hidden">
               <button
                 type="button"
                 onClick={onOpenReceipt}
@@ -84,7 +91,7 @@ export function ScreenShell({
         </main>
 
         {showReceiptSidebar && telemetry && (
-          <aside aria-label="How this ran" className="hidden lg:sticky lg:top-6 lg:block">
+          <aside data-print-hide aria-label="How this ran" className="hidden lg:sticky lg:top-6 lg:block">
             <ReceiptPanel telemetry={telemetry} compact />
           </aside>
         )}

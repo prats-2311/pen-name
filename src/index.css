@@ -54,3 +54,12 @@ textarea {
     transform: translateY(0);
   }
 }
+
+@media print {
+  body {
+    background: #FFFFFF;
+  }
+  [data-print-hide] {
+    display: none !important;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { addCover, runScan, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
 import type { ModelConfig } from './engine/config';
 import { SAMPLE_BILLS, drawBillImage, type SampleBill } from './samples/bills';
@@ -45,7 +45,18 @@ function fileToBase64(file: File): Promise<{ base64: string; mimeType: 'image/pn
 
 export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [screen, setScreen] = useState<ScreenId>('landing');
+  const didMountRef = useRef(false);
   const [prevScreen, setPrevScreen] = useState<ScreenId>('findings');
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    window.scrollTo?.({ top: 0, behavior: 'auto' });
+    const main = document.getElementById('main');
+    main?.focus({ preventScroll: true });
+  }, [screen]);
   const [nanoReady, setNanoReady] = useState<boolean | null>(null);
   const [modelConfig, setModelConfig] = useState<ModelConfig | null>(null);
   const [explanations, setExplanations] = useState<

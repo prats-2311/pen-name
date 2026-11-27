@@ -173,6 +173,12 @@ export function Screen3Consent({
             type="text"
             value={manualInput}
             onChange={(e) => setManualInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                applyCover(manualInput);
+              }
+            }}
             placeholder="Example: Dr. Patel"
             aria-label="Word or phrase to cover"
             className="min-h-[48px] min-w-[180px] flex-1 rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Prepared, ScanResult } from '../engine/pipeline';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { Notice } from '../ui/Notice';
 import type { RunTelemetry } from '../ui/ReceiptPanel';
 import { ScreenShell } from '../ui/ScreenShell';
 import { CopyIcon, DownloadSimpleIcon, PrinterIcon } from '../ui/icons';
@@ -57,6 +58,7 @@ export function Screen5Letter({
   const [settled, setSettled] = useState<boolean>(reducedMotion);
   const [viewMode, setViewMode] = useState<'filled' | 'cloud'>(reducedMotion ? 'filled' : 'cloud');
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -76,12 +78,16 @@ export function Screen5Letter({
   const restoredValues = Object.values(prepared.tokenMap);
 
   const handleCopy = async () => {
+    setCopyError(null);
     try {
-      await navigator.clipboard?.writeText(result.letter);
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable');
+      }
+      await navigator.clipboard.writeText(result.letter);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard blocked in some headless/non-HTTPS contexts
+      setCopyError('Could not copy automatically — select the letter above to copy.');
     }
   };
 
@@ -120,7 +126,7 @@ export function Screen5Letter({
       </p>
 
       {settled && (
-        <div className="mt-4">
+        <div data-print-hide className="mt-4">
           <div className="inline-flex rounded-control bg-neutral-tint p-1" role="group" aria-label="Letter view">
             <button
               type="button"
@@ -156,10 +162,10 @@ export function Screen5Letter({
           : renderHighlightedLetter(result.letter, restoredValues, !reducedMotion)}
       </article>
 
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+      <div data-print-hide className="mt-5 flex flex-col gap-3 sm:flex-row">
         <Button variant="primary" onClick={handleCopy} className="sm:flex-1">
           <CopyIcon aria-hidden="true" size={20} weight="bold" />
-          <span>{copied ? 'Copied' : 'Copy letter'}</span>
+          <span role="status" aria-live="polite">{copied ? 'Copied' : 'Copy letter'}</span>
         </Button>
         <Button variant="secondary" onClick={handleDownload} className="sm:flex-1">
           <DownloadSimpleIcon aria-hidden="true" size={20} weight="bold" />
@@ -171,7 +177,11 @@ export function Screen5Letter({
         </Button>
       </div>
 
-      <Card className="mt-6">
+      <Notice tone="error" className="mt-3">
+        {copyError}
+      </Notice>
+
+      <Card data-print-hide className="mt-6">
         <h2 className="m-0 mb-2.5 text-[19px] font-bold text-ink">What to do next</h2>
         <ol className="m-0 list-decimal space-y-2 pl-5 text-[17px] leading-relaxed text-ink-2">
           <li>Ask the hospital for a full itemized bill with CPT and revenue codes.</li>
@@ -180,7 +190,7 @@ export function Screen5Letter({
         </ol>
       </Card>
 
-      <div className="mt-5">
+      <div data-print-hide className="mt-5">
         <Button variant="quiet" onClick={onStartOver}>
           Check another bill
         </Button>

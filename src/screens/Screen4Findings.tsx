@@ -188,7 +188,7 @@ export function Screen4Findings({
                     Confidence: <strong className="text-ink">{f.confidence}</strong>
                   </div>
 
-                  <div className="mt-1 border-t border-line/60 pt-2.5">
+                  <div aria-live="polite" className="mt-1 border-t border-line/60 pt-2.5">
                     {!explainStates[f.line] && onExplainCharge && (
                       <button
                         type="button"
@@ -202,9 +202,9 @@ export function Screen4Findings({
                       <span className="text-[16px] text-ink-3">Explaining this charge…</span>
                     )}
                     {explainStates[f.line]?.text && (
-                      <div className="rounded-control bg-vault-tint/40 p-3.5 border border-line">
+                      <div className="rounded-control border border-line bg-vault-tint/40 p-3.5">
                         <p className="m-0 text-[16px] leading-relaxed text-ink">{explainStates[f.line].text}</p>
-                        <div className="mt-2 text-[14px] font-bold text-vault-ink">
+                        <div className="mt-2 text-[16px] font-bold text-vault-ink">
                           {explainStates[f.line].inferenceSource === 'on_device'
                             ? 'Answered on your device'
                             : 'Answered by Gemini in the cloud (this browser has no on-device model)'}
@@ -212,8 +212,15 @@ export function Screen4Findings({
                       </div>
                     )}
                     {explainStates[f.line]?.error && (
-                      <div className="text-[15px] text-blocked-ink">
-                        Could not explain this charge ({explainStates[f.line].error}).
+                      <div className="flex flex-wrap items-center gap-3 text-[16px] text-blocked-ink">
+                        <span>Could not explain this charge ({explainStates[f.line].error}).</span>
+                        <button
+                          type="button"
+                          onClick={() => handleExplain(f.line)}
+                          className="min-h-[44px] font-bold text-vault underline underline-offset-4"
+                        >
+                          Try again
+                        </button>
                       </div>
                     )}
                   </div>

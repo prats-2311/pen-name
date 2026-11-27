@@ -73,18 +73,28 @@ function mockMatchMedia(reducedMotion: boolean) {
 describe('VaultScan five-screen flow', () => {
   beforeEach(() => {
     mockMatchMedia(true);
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   });
 
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it('Landing shows promise, honest proof, signature visual, and header status "Nothing sent yet"', async () => {
+  it('Landing shows promise, multi-platform line, honest proof, matching sample amounts ($420.00), and header status "Nothing sent yet"', async () => {
     render(<App deps={makeDeps()} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/without giving away who you are/i);
-    expect(screen.getByText(/120 of 120 personal details/i)).toBeInTheDocument();
+    expect(screen.getByText(/On Chrome with Gemini Nano, and on iPhone with Apple's on-device model\./i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/On 15 bill layouts it had never seen, the on-device step covered 120 of 120 personal details, on both Chrome \(Gemini Nano\) and iPhone \(Apple Foundation Models\)\./i)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open the eval/i })).toHaveAttribute('href', '/eval.html');
+    expect(
+      screen.getByText(/Gemini Nano \(Chrome\) or Apple's model \(iPhone\) reads your bill on your device/i)
+    ).toBeInTheDocument();
     expect(screen.getByText(/Your bill \(stays here\)/i)).toBeInTheDocument();
     expect(screen.getByText(/What Google sees/i)).toBeInTheDocument();
+    expect(screen.getAllByText('$420.00')).toHaveLength(2);
+    expect(screen.queryByText('$512')).not.toBeInTheDocument();
     expect(screen.getByText(/Nothing sent yet/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Check a bill/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Try a sample bill/i })).toBeInTheDocument();
@@ -351,5 +361,40 @@ describe('VaultScan five-screen flow', () => {
 
     expect(screen.getByText('Cloud model')).toBeInTheDocument();
     expect(screen.getByText(/gemini-3.5-flash-custom\s*\(set by Remote Config\)/i)).toBeInTheDocument();
+  });
+
+  it('Accessibility & polish: moves focus to #main on screen navigation and supports Enter-to-cover & copy fallback', async () => {
+    mockMatchMedia(true);
+    const user = userEvent.setup();
+    render(<App deps={makeDeps()} />);
+
+    // Skip link present
+    expect(screen.getByRole('link', { name: /Skip to main content/i })).toHaveAttribute('href', '#main');
+
+    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe('main');
+    });
+
+    await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
+    await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
+
+    // Enter key submits manual cover phrase
+    const input = screen.getByLabelText(/Word or phrase to cover/i);
+    await user.type(input, 'Dr. Patel{Enter}');
+    expect(screen.getByText('Covered by you 1')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Show exact text/i }));
+    expect(screen.getByTestId('exact-safe-text')).toHaveTextContent(/\[OTHER_1\]/);
+
+    await user.click(screen.getByRole('button', { name: /Send for review/i }));
+    await user.click(await screen.findByRole('button', { name: /See your letter/i }));
+
+    // Mock clipboard rejection to verify calm fallback notice instead of silent failure
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    });
+    await user.click(screen.getByRole('button', { name: /Copy letter/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Could not copy automatically/i);
   });
 });

@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'quiet';
 
 const BASE =
-  'inline-flex w-full items-center justify-center gap-2 rounded-control text-[19px] font-bold transition-transform active:scale-[0.98] disabled:opacity-60';
+  'inline-flex w-full items-center justify-center gap-2 rounded-control text-[19px] font-bold motion-safe:transition-transform motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'min-h-[58px] bg-vault px-5 text-white hover:bg-vault-dark',

@@ -15,6 +15,12 @@ export function Landing({
 }) {
   return (
     <div className="min-h-screen bg-ground text-ink">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-vault focus:px-4 focus:py-2 focus:text-[16px] focus:font-bold focus:text-white"
+      >
+        Skip to main content
+      </a>
       <header className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 pt-6">
         <div className="flex items-center gap-2.5 text-[20px] font-extrabold text-vault">
           <ShieldCheckIcon aria-hidden="true" size={26} weight="bold" />
@@ -35,6 +41,9 @@ export function Landing({
             <p className="m-0 max-w-[34rem] text-[20px] leading-[1.48] text-ink-2">
               Your device covers your personal details. Google only sees the charges.
             </p>
+            <p className="m-0 -mt-2 max-w-[34rem] text-[17px] font-medium leading-[1.45] text-ink-3">
+              On Chrome with Gemini Nano, and on iPhone with Apple&apos;s on-device model.
+            </p>
             <div className="mt-1 flex flex-col gap-3 sm:flex-row">
               <Button variant="primary" onClick={onCheckBill} className="sm:flex-1">
                 Check a bill
@@ -45,7 +54,7 @@ export function Landing({
             </div>
             <Notice tone="safe" className="mt-1">
               <span>
-                On 15 bill layouts it had never seen, on-device Gemini Nano covered 120 of 120 personal details.{' '}
+                On 15 bill layouts it had never seen, the on-device step covered 120 of 120 personal details, on both Chrome (Gemini Nano) and iPhone (Apple Foundation Models).{' '}
                 <a href="/eval.html" className="font-bold text-covered-ink underline underline-offset-4">
                   Open the eval
                 </a>
@@ -92,15 +101,15 @@ export function Landing({
               <div className="mt-3.5 space-y-1.5 border-t border-dashed border-line pt-3">
                 <div className="tabular flex justify-between gap-2">
                   <span>CPT 99285 ER Visit</span>
-                  <strong>$2,450</strong>
+                  <strong>$2,450.00</strong>
                 </div>
                 <div className="tabular flex justify-between gap-2">
                   <span>CPT 99285 ER Review</span>
-                  <strong>$1,850</strong>
+                  <strong>$1,850.00</strong>
                 </div>
                 <div className="tabular flex justify-between gap-2">
                   <span>CPT 80053 Blood Panel</span>
-                  <strong>$512</strong>
+                  <strong>$420.00</strong>
                 </div>
               </div>
             </div>
@@ -139,15 +148,15 @@ export function Landing({
               <div className="mt-3.5 space-y-1.5 border-t border-dashed border-line pt-3">
                 <div className="tabular flex justify-between gap-2">
                   <span>CPT 99285 ER Visit</span>
-                  <strong>$2,450</strong>
+                  <strong>$2,450.00</strong>
                 </div>
                 <div className="tabular flex justify-between gap-2">
                   <span>CPT 99285 ER Review</span>
-                  <strong>$1,850</strong>
+                  <strong>$1,850.00</strong>
                 </div>
                 <div className="tabular flex justify-between gap-2">
                   <span>CPT 80053 Blood Panel</span>
-                  <strong>$512</strong>
+                  <strong>$420.00</strong>
                 </div>
               </div>
             </div>
@@ -164,7 +173,7 @@ export function Landing({
                 <span className="text-[16px] font-extrabold text-covered-ink">1. On your device</span>
                 <span className="text-[20px] font-extrabold">Cover personal details</span>
                 <span className="text-[17px] text-ink-2">
-                  Gemini Nano reads your bill photo locally and replaces your name, SSN, address and IDs with tokens.
+                  Gemini Nano (Chrome) or Apple&apos;s model (iPhone) reads your bill on your device and replaces your name, SSN, address and IDs with tokens.
                 </span>
               </li>
               <li className="flex flex-col gap-2 border-t-[3px] border-covered pt-4">
@@ -187,7 +196,7 @@ export function Landing({
       </main>
 
       <footer className="mx-auto flex w-full max-w-[1200px] flex-wrap justify-between gap-4 px-6 pb-10 pt-7 text-[16px] text-ink-3">
-        <span>Built for #BuildHybridAI 2026 with Google Firebase AI Logic and Chrome Gemini Nano.</span>
+        <span>Built for #BuildHybridAI 2026 with Google Firebase AI Logic, Chrome Gemini Nano, and Apple Foundation Models.</span>
         <span>Medical bill checker — not legal or medical advice.</span>
       </footer>
     </div>
