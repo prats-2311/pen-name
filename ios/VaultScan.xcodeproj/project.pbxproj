@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		523CEFECA3594E606320A8C2 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 8DF6D6061B7EA3AA71554EB9 /* FirebaseAppCheck */; };
+		536DC5AD1AA2D72436F07971 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 760DE0908C4F598E1B1C3366 /* GoogleService-Info.plist */; };
 		6D13F71DB7654D96BA3C2B6C /* SpikeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485C1A70F29971634DFC1631 /* SpikeView.swift */; };
 		91CCC9B3448D9AB1EE8D7871 /* VaultScanEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 51954133C13B8AC189604BEA /* VaultScanEngine */; };
 		C8922288B60BF5016E2F2A93 /* VaultScanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF2838E10E767D810EEEE63 /* VaultScanApp.swift */; };
@@ -17,6 +18,7 @@
 
 /* Begin PBXFileReference section */
 		485C1A70F29971634DFC1631 /* SpikeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpikeView.swift; sourceTree = "<group>"; };
+		760DE0908C4F598E1B1C3366 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		BBF2838E10E767D810EEEE63 /* VaultScanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultScanApp.swift; sourceTree = "<group>"; };
 		C4316017E5DCFDBA47CAA2A1 /* VaultScanEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = VaultScanEngine; path = VaultScanEngine; sourceTree = SOURCE_ROOT; };
 		C7286BB1DCDC8FD667D6A3B0 /* VaultScan.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VaultScan.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -56,6 +58,7 @@
 		42E4EB1F7688C1FAC1A5F948 = {
 			isa = PBXGroup;
 			children = (
+				760DE0908C4F598E1B1C3366 /* GoogleService-Info.plist */,
 				322158FF8FA9594EFAAB355A /* Packages */,
 				CE8795966E5CDAA1A2FB55A5 /* VaultScan */,
 				FC74EEFEA0A36B8720A545D5 /* Products */,
@@ -88,6 +91,7 @@
 			buildConfigurationList = 6D4C9F0D1C861CFB51F21E11 /* Build configuration list for PBXNativeTarget "VaultScan" */;
 			buildPhases = (
 				49CBEFE737F4F1C9F48AF48E /* Sources */,
+				EED4C9094F2B8F6CD5F4B104 /* Resources */,
 				86DB570B032D84E8486E02D2 /* Frameworks */,
 			);
 			buildRules = (
@@ -137,6 +141,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		EED4C9094F2B8F6CD5F4B104 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				536DC5AD1AA2D72436F07971 /* GoogleService-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		49CBEFE737F4F1C9F48AF48E /* Sources */ = {
