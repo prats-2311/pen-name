@@ -360,17 +360,25 @@ struct WordView: View {
   let text: String
   @Binding var selected: Set<Int>
   var body: some View {
-    let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
-    FlowLayout(spacing: 5, lineSpacing: 7) {
-      ForEach(Array(words.enumerated()), id: \.offset) { i, w in
-        if let token = tokenIn(w) {
-          TokenChip(label: friendlyToken(token), byPerson: token.hasPrefix("[OTHER"))
-        } else {
-          Text(w).font(.atkinson(16)).padding(.horizontal, 3).padding(.vertical, 2)
-            .background(RoundedRectangle(cornerRadius: 6).fill(selected.contains(i) ? Color.personTint : .clear))
-            .overlay(RoundedRectangle(cornerRadius: 6).stroke(selected.contains(i) ? Color.person : .clear))
-            .onTapGesture { if selected.contains(i) { selected.remove(i) } else { selected.insert(i) } }
-            .accessibilityAddTraits(.isButton).accessibilityHint("Select to cover")
+    // Word indices run across the whole text (matching SendView.phrase), but each bill line keeps its own row.
+    let lines = text.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+    let offsets = lines.reduce(into: [0]) { acc, line in acc.append(acc.last! + line.split(whereSeparator: \.isWhitespace).count) }
+    VStack(alignment: .leading, spacing: 8) {
+      ForEach(Array(lines.enumerated()), id: \.offset) { li, line in
+        let words = line.split(whereSeparator: \.isWhitespace).map(String.init)
+        FlowLayout(spacing: 5, lineSpacing: 6) {
+          ForEach(Array(words.enumerated()), id: \.offset) { wi, w in
+            let i = offsets[li] + wi
+            if let token = tokenIn(w) {
+              TokenChip(label: friendlyToken(token), byPerson: token.hasPrefix("[OTHER"))
+            } else {
+              Text(w).font(.atkinson(16)).padding(.horizontal, 3).padding(.vertical, 2)
+                .background(RoundedRectangle(cornerRadius: 6).fill(selected.contains(i) ? Color.personTint : .clear))
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(selected.contains(i) ? Color.person : .clear))
+                .onTapGesture { if selected.contains(i) { selected.remove(i) } else { selected.insert(i) } }
+                .accessibilityAddTraits(.isButton).accessibilityHint("Select to cover")
+            }
+          }
         }
       }
     }
