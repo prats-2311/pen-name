@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-11-18T19:33:54Z",
+  "architecture": {
+    "on_device_model": "Google Gemini Nano (Chrome Prompt API / INT4)",
+    "cloud_model": "Firebase AI Logic (Gemini 2.5 Flash)",
+    "security": "Firebase App Check Enforced"
+  },
+  "benchmark_summary": {
+    "total_cases_evaluated": 25,
+    "total_pii_entities_tested": 105,
+    "pii_leaked_to_cloud": 0,
+    "pii_containment_rate_pct": 100.0,
+    "statutory_violation_recall_pct": 100.0,
+    "total_dollars_disputed_or_saved": 65355.0,
+    "average_savings_per_document": 2614.2,
+    "total_raw_tokens_processed": 25715,
+    "cloud_tokens_egressed": 7180,
+    "bandwidth_and_token_reduction_pct": 72.08
+  }
+}
