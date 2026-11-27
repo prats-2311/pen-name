@@ -6,9 +6,11 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-ch
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema } from 'firebase/ai';
 import { PII_TYPES, type AuditResult, type Detection, type Finding } from './types';
 import type { ScanDeps } from './pipeline';
+import { withFallback } from './retry';
 
 const env = import.meta.env;
 export const CLOUD_MODEL: string = env.VITE_CLOUD_MODEL || 'gemini-3.5-flash';
+export const CLOUD_FALLBACK_MODEL: string = env.VITE_CLOUD_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
 
 if (location.hostname === 'localhost') {
   (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
@@ -75,21 +77,22 @@ const auditSchema = Schema.object({
   },
 });
 
-const cloudAuditor = getGenerativeModel(ai, {
-  mode: InferenceMode.ONLY_IN_CLOUD,
-  inCloudParams: {
-    model: CLOUD_MODEL,
-    generationConfig: { responseMimeType: 'application/json', responseSchema: auditSchema, temperature: 0.2 },
-    systemInstruction:
-      'You help US patients check itemized medical bills for possible billing errors: duplicate charges, ' +
-      'services that are normally bundled into another charge, quantities or totals that do not add up, ' +
-      'unusually high prices for routine items, and codes billed at a higher level than the bill supports. ' +
-      'Only flag what the bill text supports. Call each one a "possible issue", never an accusation, and do not ' +
-      'cite laws or regulations. The text contains placeholder tokens like [PERSON_NAME_1]; copy them exactly ' +
-      'wherever the letter needs the patient name, account number or insurance ID. Never guess the real values. ' +
-      'The letter asks for an itemized review of the flagged lines and a corrected bill.',
-  },
-});
+const auditor = (model: string) =>
+  getGenerativeModel(ai, {
+    mode: InferenceMode.ONLY_IN_CLOUD,
+    inCloudParams: {
+      model,
+      generationConfig: { responseMimeType: 'application/json', responseSchema: auditSchema, temperature: 0.2 },
+      systemInstruction:
+        'You help US patients check itemized medical bills for possible billing errors: duplicate charges, ' +
+        'services that are normally bundled into another charge, quantities or totals that do not add up, ' +
+        'unusually high prices for routine items, and codes billed at a higher level than the bill supports. ' +
+        'Only flag what the bill text supports. Call each one a "possible issue", never an accusation, and do not ' +
+        'cite laws or regulations. The text contains placeholder tokens like [PERSON_NAME_1]; copy them exactly ' +
+        'wherever the letter needs the patient name, account number or insurance ID. Never guess the real values. ' +
+        'The letter asks for an itemized review of the flagged lines and a corrected bill.',
+    },
+  });
 
 export async function nanoAvailable(): Promise<boolean> {
   const LM = (globalThis as unknown as { LanguageModel?: { availability(o: object): Promise<string> } }).LanguageModel;
@@ -119,14 +122,21 @@ export async function nanoFindPii(text: string): Promise<Detection[]> {
   return parsed.items.map((d) => ({ ...d, source: 'nano' as const }));
 }
 
+const auditors = [CLOUD_MODEL, CLOUD_FALLBACK_MODEL].map((name) => ({ name, model: auditor(name) }));
+
 export async function cloudAudit(safeText: string): Promise<AuditResult> {
-  const res = await cloudAuditor.generateContent(safeText);
+  const { value: res, model, attempts } = await withFallback(
+    auditors.map((a) => ({ name: a.name, run: () => a.model.generateContent(safeText) })),
+    { retries: 1 },
+  );
   const parsed = JSON.parse(res.response.text()) as { findings: Finding[]; letter: string };
   return {
     findings: parsed.findings ?? [],
     letter: parsed.letter ?? '',
     inferenceSource: res.response.inferenceSource,
     sentChars: safeText.length,
+    model,
+    attempts,
   };
 }
 

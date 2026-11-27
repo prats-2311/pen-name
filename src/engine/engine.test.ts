@@ -88,6 +88,8 @@ function deps(overrides: Partial<ScanDeps> = {}): ScanDeps {
       letter: 'Dear billing office, re account [ACCOUNT_NUMBER_1] for [PERSON_NAME_1].',
       inferenceSource: 'in_cloud' as const,
       sentChars: safeText.length,
+      model: 'test-model',
+      attempts: 1,
     })),
     ...overrides,
   };
@@ -103,6 +105,7 @@ describe('pipeline', () => {
     expect(sent).toContain('CPT 99285');
     expect(result.letter).toContain('Sarah Jenkins');
     expect(result.letter).toContain('MRH-901842-A');
+    expect(result.model).toBe('test-model');
   });
   it('falls back to rules only when Nano is unavailable, and says so', async () => {
     const d = deps({ nanoAvailable: async () => false, nanoFindPii: vi.fn() });

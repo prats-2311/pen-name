@@ -22,4 +22,6 @@ export interface AuditResult {
   letter: string;
   inferenceSource: 'in_cloud' | 'on_device' | undefined;
   sentChars: number;
+  model: string;
+  attempts: number;
 }

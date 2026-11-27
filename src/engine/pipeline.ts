@@ -29,6 +29,8 @@ export interface ScanResult {
   safeLetter: string;
   inferenceSource: AuditResult['inferenceSource'];
   sentChars: number;
+  model: string;
+  attempts: number;
   cloudMs: number;
 }
 
@@ -62,6 +64,8 @@ async function send(prepared: Prepared, deps: ScanDeps): Promise<ScanResult> {
     safeLetter: audit.letter,
     inferenceSource: audit.inferenceSource,
     sentChars: audit.sentChars,
+    model: audit.model,
+    attempts: audit.attempts,
     cloudMs: performance.now() - t0,
   };
 }
