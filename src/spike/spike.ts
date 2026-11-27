@@ -1,28 +1,8 @@
-// Throwaway spike: proves the three real calls work before the engine is built.
-// 1) App Check token  2) Gemini Nano reads a bill IMAGE on-device (ONLY_ON_DEVICE)
-// 3) Cloud Gemini via Firebase AI Logic (ONLY_IN_CLOUD) sees only tokens.
-import { initializeApp } from 'firebase/app';
-import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from 'firebase/app-check';
-import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
-
-const env = import.meta.env;
-if (location.hostname === 'localhost') {
-  (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-}
-
-const app = initializeApp({
-  apiKey: env.VITE_FIREBASE_API_KEY,
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: env.VITE_FIREBASE_APP_ID,
-});
-const appCheck = initializeAppCheck(app, {
-  provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_SITE_KEY),
-  isTokenAutoRefreshEnabled: true,
-});
-const ai = getAI(app, { backend: new GoogleAIBackend() });
+// Live end-to-end check of the real engine: bill image -> Nano reads it on-device ->
+// rules + Nano cover personal details -> cloud audits tokens only -> letter filled back in locally.
+import { firebaseDeps, nanoAvailable, nanoReadImage, CLOUD_MODEL } from '../engine/firebase';
+import { runScan } from '../engine/pipeline';
+import { findLeaks } from '../engine/tokens';
 
 const BILL = [
   'MEMORIAL REGIONAL HEALTH SYSTEM',
@@ -39,6 +19,7 @@ const BILL = [
   '',
   'TOTAL BALANCE DUE                                 $4,975.00',
 ];
+const RAW = ['Sarah Jenkins', '04/12/1989', '942-01-8492', 'BCBS-A89210492', '1428 Elm Street, Springfield, IL 62704', 'MRH-901842-A'];
 
 const out = document.getElementById('out')!;
 function log(label: string, value: unknown) {
@@ -58,118 +39,29 @@ function drawBill(): string {
   return c.toDataURL('image/png').split(',')[1];
 }
 
-// Plain JSON Schema: the Prompt API's responseConstraint takes this directly.
-const piiSchema = {
-  type: 'object',
-  properties: {
-    items: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          type: {
-            type: 'string',
-            enum: ['PERSON_NAME', 'DATE_OF_BIRTH', 'SSN', 'INSURANCE_ID', 'ADDRESS', 'ACCOUNT_NUMBER', 'PHONE', 'EMAIL', 'OTHER'],
-          },
-          value: { type: 'string' },
-        },
-        required: ['type', 'value'],
-      },
-    },
-  },
-  required: ['items'],
-};
-
 async function run() {
   out.textContent = '';
-  // 1) App Check
   try {
-    const t = await getToken(appCheck, false);
-    log('1. App Check token', `ok, ${t.token.length} chars`);
-  } catch (e) {
-    log('1. App Check FAILED', String(e));
-  }
+    log('Nano available', await nanoAvailable());
+    let t0 = performance.now();
+    const text = await nanoReadImage(drawBill(), 'image/png');
+    log(`1. Read image on-device (${Math.round(performance.now() - t0)} ms)`, text);
 
-  // 2) On-device: read the bill image, list personal details. Must never fall back to cloud.
-  const local = getGenerativeModel(ai, {
-    mode: InferenceMode.ONLY_ON_DEVICE,
-    onDeviceParams: {
-      createOptions: {
-        expectedInputs: [{ type: 'text', languages: ['en'] }, { type: 'image' }],
-        expectedOutputs: [{ type: 'text', languages: ['en'] }],
-      },
-    },
-  });
-  try {
-    const t0 = performance.now();
-    const res = await local.generateContent([
-      {
-        type: 'text',
-        text:
-          'This is a photo of a medical bill. Transcribe every line of text exactly, ' +
-          'then list every personal detail that identifies the patient (name, date of birth, SSN, ' +
-          'insurance ID, address, account number, phone, email). ' +
-          'Reply as JSON: {"transcript": string, "items": [{"type": string, "value": string}]}',
-      },
-      { type: 'inlineData', inlineData: { mimeType: 'image/png', data: drawBill() } },
-    ]);
-    log('2. On-device image read', {
-      ms: Math.round(performance.now() - t0),
-      inferenceSource: res.response.inferenceSource,
-      text: res.response.text(),
+    const prepared = await runScan.prepare(text, firebaseDeps);
+    log(`2. Covered on-device (${Math.round(prepared.localMs)} ms, engine: ${prepared.localEngine})`, {
+      detections: prepared.detections,
+      localError: prepared.localError,
+      missedByEngine: findLeaks(prepared.safeText, RAW),
     });
-  } catch (e) {
-    log('2. On-device image read FAILED', String(e));
-  }
+    log('3. Exactly what the cloud will see', prepared.safeText);
 
-  // 2b) On-device structured output on text (the fallback path if image reading is weak)
-  const localJson = getGenerativeModel(ai, {
-    mode: InferenceMode.ONLY_ON_DEVICE,
-    onDeviceParams: {
-      createOptions: { expectedOutputs: [{ type: 'text', languages: ['en'] }] },
-      promptOptions: { responseConstraint: piiSchema },
-    },
-  });
-  try {
-    const t0 = performance.now();
-    const res = await localJson.generateContent(
-      'List every personal detail that identifies the patient in this bill.\n\n' + BILL.join('\n'),
-    );
-    log('2b. On-device text JSON', {
-      ms: Math.round(performance.now() - t0),
-      inferenceSource: res.response.inferenceSource,
-      text: res.response.text(),
-    });
+    t0 = performance.now();
+    const result = await runScan.send(prepared, firebaseDeps);
+    log(`4. Cloud audit (${CLOUD_MODEL}, ${result.inferenceSource}, ${Math.round(result.cloudMs)} ms, ${result.sentChars} chars sent)`, result.findings);
+    log('5. Letter as the cloud wrote it', result.safeLetter);
+    log('6. Letter filled back in on this device', result.letter);
   } catch (e) {
-    log('2b. On-device text JSON FAILED', String(e));
-  }
-
-  // 3) Cloud: only tokens, never raw details.
-  const cloudModel = env.VITE_CLOUD_MODEL || 'gemini-3.5-flash';
-  const cloud = getGenerativeModel(ai, { mode: InferenceMode.ONLY_IN_CLOUD, inCloudParams: { model: cloudModel } });
-  const tokenized = BILL.join('\n')
-    .replace('Sarah Jenkins', '[PATIENT_NAME_1]')
-    .replace('04/12/1989', '[DATE_OF_BIRTH_1]')
-    .replace('942-01-8492', '[SSN_1]')
-    .replace('BCBS-A89210492', '[INSURANCE_ID_1]')
-    .replace('1428 Elm Street, Springfield, IL 62704', '[ADDRESS_1]')
-    .replace('MRH-901842-A', '[ACCOUNT_NUMBER_1]');
-  try {
-    const t0 = performance.now();
-    const res = await cloud.generateContent(
-      'You review US medical bills for possible billing errors. List possible issues in plain words ' +
-        'with the line, the reason and the dollar amount. Keep placeholder tokens exactly as written.\n\n' +
-        tokenized,
-    );
-    log('3. Cloud audit', {
-      model: cloudModel,
-      ms: Math.round(performance.now() - t0),
-      inferenceSource: res.response.inferenceSource,
-      sent: tokenized,
-      text: res.response.text(),
-    });
-  } catch (e) {
-    log('3. Cloud audit FAILED', String(e));
+    log('FAILED', String(e));
   }
 }
 

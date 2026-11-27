@@ -1,0 +1,133 @@
+// Real Firebase AI Logic adapters for the pipeline. Two separate models on purpose:
+// the local one is ONLY_ON_DEVICE (throws rather than ever falling back to the cloud),
+// the cloud one is ONLY_IN_CLOUD and only ever receives tokenized text.
+import { initializeApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema } from 'firebase/ai';
+import { PII_TYPES, type AuditResult, type Detection, type Finding } from './types';
+import type { ScanDeps } from './pipeline';
+
+const env = import.meta.env;
+export const CLOUD_MODEL: string = env.VITE_CLOUD_MODEL || 'gemini-3.5-flash';
+
+if (location.hostname === 'localhost') {
+  (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+}
+
+const app = initializeApp({
+  apiKey: env.VITE_FIREBASE_API_KEY,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: env.VITE_FIREBASE_APP_ID,
+});
+initializeAppCheck(app, {
+  provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_SITE_KEY),
+  isTokenAutoRefreshEnabled: true,
+});
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+const EN = [{ type: 'text' as const, languages: ['en'] }];
+
+const piiSchema = {
+  type: 'object',
+  properties: {
+    items: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { type: { type: 'string', enum: [...PII_TYPES] }, value: { type: 'string' } },
+        required: ['type', 'value'],
+      },
+    },
+  },
+  required: ['items'],
+};
+
+const localReader = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_ON_DEVICE,
+  onDeviceParams: { createOptions: { expectedInputs: [...EN, { type: 'image' }], expectedOutputs: EN } },
+});
+
+const localPii = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_ON_DEVICE,
+  onDeviceParams: {
+    createOptions: { expectedInputs: EN, expectedOutputs: EN },
+    promptOptions: { responseConstraint: piiSchema },
+  },
+});
+
+const auditSchema = Schema.object({
+  properties: {
+    findings: Schema.array({
+      items: Schema.object({
+        properties: {
+          line: Schema.string({ description: 'The bill line, copied as written' }),
+          issue: Schema.string({ description: 'Short plain-words name of the possible issue' }),
+          reason: Schema.string({ description: 'One or two plain sentences a patient understands' }),
+          amount: Schema.number({ description: 'Dollars possibly overcharged on this line' }),
+          confidence: Schema.enumString({ enum: ['low', 'medium', 'high'] }),
+        },
+      }),
+    }),
+    letter: Schema.string({ description: 'A short, polite dispute letter to the billing office' }),
+  },
+});
+
+const cloudAuditor = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_IN_CLOUD,
+  inCloudParams: {
+    model: CLOUD_MODEL,
+    generationConfig: { responseMimeType: 'application/json', responseSchema: auditSchema, temperature: 0.2 },
+    systemInstruction:
+      'You help US patients check itemized medical bills for possible billing errors: duplicate charges, ' +
+      'services that are normally bundled into another charge, quantities or totals that do not add up, ' +
+      'unusually high prices for routine items, and codes billed at a higher level than the bill supports. ' +
+      'Only flag what the bill text supports. Call each one a "possible issue", never an accusation, and do not ' +
+      'cite laws or regulations. The text contains placeholder tokens like [PERSON_NAME_1]; copy them exactly ' +
+      'wherever the letter needs the patient name, account number or insurance ID. Never guess the real values. ' +
+      'The letter asks for an itemized review of the flagged lines and a corrected bill.',
+  },
+});
+
+export async function nanoAvailable(): Promise<boolean> {
+  const LM = (globalThis as unknown as { LanguageModel?: { availability(o: object): Promise<string> } }).LanguageModel;
+  if (!LM) return false;
+  try {
+    return (await LM.availability({ expectedInputs: EN, expectedOutputs: EN })) === 'available';
+  } catch {
+    return false;
+  }
+}
+
+export async function nanoReadImage(base64: string, mimeType: 'image/png' | 'image/jpeg'): Promise<string> {
+  const res = await localReader.generateContent([
+    { type: 'text', text: 'This is a photo of a medical bill. Transcribe all of its text exactly, line by line. Output only the text.' },
+    { type: 'inlineData', inlineData: { mimeType, data: base64 } },
+  ]);
+  return res.response.text().replace(/^```\w*\n?|```$/g, '').trim();
+}
+
+export async function nanoFindPii(text: string): Promise<Detection[]> {
+  const res = await localPii.generateContent(
+    'List every personal detail in this medical bill that identifies the patient or their accounts: ' +
+      'names, date of birth, SSN, insurance or member IDs, home address, account or record numbers, phone, email. ' +
+      'Do not list provider names, billing dates, codes or prices. Copy each value exactly as written.\n\n' + text,
+  );
+  const parsed = JSON.parse(res.response.text().replace(/^```\w*\n?|```$/g, '')) as { items: Detection[] };
+  return parsed.items.map((d) => ({ ...d, source: 'nano' as const }));
+}
+
+export async function cloudAudit(safeText: string): Promise<AuditResult> {
+  const res = await cloudAuditor.generateContent(safeText);
+  const parsed = JSON.parse(res.response.text()) as { findings: Finding[]; letter: string };
+  return {
+    findings: parsed.findings ?? [],
+    letter: parsed.letter ?? '',
+    inferenceSource: res.response.inferenceSource,
+    sentChars: safeText.length,
+  };
+}
+
+export const firebaseDeps: ScanDeps = { nanoAvailable, nanoFindPii, cloudAudit };
