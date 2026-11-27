@@ -18,12 +18,17 @@ targets:
       - path: GoogleService-Info.plist
         buildPhase: resources
         optional: true
+    info:
+      path: VaultScan/Info.plist
+      properties:
+        UIAppFonts: [AtkinsonHyperlegibleNext.ttf]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vaultscan.app
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: VaultScan
+        INFOPLIST_KEY_UIUserInterfaceStyle: Light
         INFOPLIST_KEY_NSCameraUsageDescription: VaultScan reads your bill on this device.
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: VaultScan reads your bill on this device.
         SWIFT_VERSION: "6.0"

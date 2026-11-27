@@ -14,6 +14,8 @@ struct VaultScanApp: App {
   }
 
   var body: some Scene {
-    WindowGroup { SpikeView() }
+    WindowGroup {
+      if ProcessInfo.processInfo.arguments.contains("-spike") { SpikeView() } else { RootView() }
+    }
   }
 }

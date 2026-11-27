@@ -67,12 +67,16 @@ struct AppleDeps: ScanDeps {
         attempts += 1
         do {
           let session = LanguageModelSession(model: ai.geminiLanguageModel(name: name), instructions: auditInstructions)
-          let out = try await session.respond(to: safeText, generating: AuditOutput.self).content
+          // Low thinking: this is checking a bill, not a hard problem, and it keeps the wait short.
+          let out = try await session.respond(to: safeText, generating: AuditOutput.self, contextOptions: ContextOptions(reasoningLevel: .light)).content
           return AuditResult(findings: out.findings.map {
             Finding(line: $0.line, issue: $0.issue, reason: $0.reason, amount: $0.amount, confidence: Confidence(rawValue: $0.confidence.lowercased()) ?? .medium, source: .cloud)
           }, letter: out.letter, model: name, attempts: attempts, sentChars: safeText.count)
         } catch {
           last = error
+          #if DEBUG
+          print("[cloud] \(name) attempt \(attempts) failed: \(error)")
+          #endif
           if retry == 0 { try? await Task.sleep(for: .milliseconds(800)) }
         }
       }

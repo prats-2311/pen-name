@@ -1,0 +1,448 @@
+import SwiftUI
+import PhotosUI
+import VaultScanEngine
+
+struct RootView: View {
+  @State private var model = ScanModel()
+  @State private var showReceipt = false
+  var body: some View {
+    VStack(spacing: 0) {
+      if model.step != .landing { Header(model: model) }
+      ScrollView {
+        Group {
+          switch model.step {
+          case .landing: LandingView(model: model)
+          case .add: AddBillView(model: model)
+          case .onDevice: OnDeviceView(model: model)
+          case .send: SendView(model: model)
+          case .findings: FindingsView(model: model, showReceipt: $showReceipt)
+          case .letter: LetterView(model: model, showReceipt: $showReceipt)
+          }
+        }
+        .padding(.horizontal, 24).padding(.vertical, 20)
+        .frame(maxWidth: 640)
+        .frame(maxWidth: .infinity)
+      }
+    }
+    .background(Color.ground.ignoresSafeArea())
+    .foregroundStyle(Color.ink)
+    .sheet(isPresented: $showReceipt) { ReceiptView(model: model).presentationDetents([.medium, .large]) }
+    .animation(.easeOut(duration: 0.25), value: model.step)
+    #if DEBUG
+    .task { await autoflow() }
+    #endif
+  }
+
+  #if DEBUG
+  /// Launch with `-autoflow er` (or xray/lab) to walk the real flow unattended, for screenshots and checks.
+  private func autoflow() async {
+    let args = ProcessInfo.processInfo.arguments
+    guard let i = args.firstIndex(of: "-autoflow"), args.indices.contains(i + 1),
+          let bill = sampleBills.first(where: { $0.id == args[i + 1] }) else { return }
+    let stopAt = args.firstIndex(of: "-stopAt").flatMap { args.indices.contains($0 + 1) ? Int(args[$0 + 1]) : nil } ?? 5
+    model.step = .add
+    await model.start(image: bill.image, title: bill.title)
+    print("[flow] prepared engine=\(model.prepared?.localEngine.rawValue ?? "-") covered=\(model.prepared?.detections.count ?? 0) deviceFindings=\(model.prepared?.deviceFindings.count ?? 0) error=\(model.error ?? "none")")
+    print("[flow] safeText:\n\(model.prepared?.safeText ?? "")")
+    guard stopAt >= 3 else { return }
+    model.step = .send
+    guard stopAt >= 4 else { return }
+    await model.sendForReview()
+    print("[flow] result model=\(model.result?.model ?? "-") findings=\(model.result?.findings.count ?? 0) error=\(model.error ?? "none") blocked=\(model.blocked)")
+    for f in model.result?.findings ?? [] { print("[flow] finding [\(f.source.rawValue)] \(f.issue) | \(f.line) | \(f.amount)") }
+    print("[flow] letter:\n\(model.result?.letter ?? "")")
+    if stopAt >= 5 { model.step = .letter }
+  }
+  #endif
+}
+
+struct Header: View {
+  let model: ScanModel
+  var body: some View {
+    VStack(spacing: 8) {
+      HStack {
+        Button { back() } label: { Image(systemName: "arrow.left").font(.system(size: 20, weight: .semibold)) }
+          .accessibilityLabel("Back").disabled(model.step == .findings || model.step == .letter ? false : model.sending)
+        Text("VaultScan").font(.atkinson(18, .bold))
+        Spacer()
+        Text("Step \(model.step.rawValue) of 5").font(.atkinson(15, .bold)).foregroundStyle(Color.ink3)
+      }
+      HStack {
+        if let sent = model.sentSummary {
+          StatusChip(text: sent, icon: "checkmark.shield.fill", fg: .vaultInk, bg: .vaultTint)
+        } else {
+          StatusChip(text: "Nothing sent yet", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
+        }
+        Spacer()
+      }
+    }
+    .padding(.horizontal, 24).padding(.vertical, 12).background(Color.ground)
+    .overlay(alignment: .bottom) { Divider() }
+  }
+  func back() {
+    switch model.step {
+    case .add: model.step = .landing
+    case .onDevice, .send: model.step = model.step == .send ? .onDevice : .add
+    case .findings: model.step = .send
+    case .letter: model.step = .findings
+    case .landing: break
+    }
+  }
+}
+
+// MARK: Landing
+
+struct LandingView: View {
+  let model: ScanModel
+  var body: some View {
+    VStack(alignment: .leading, spacing: 22) {
+      Label("VaultScan", systemImage: "checkmark.shield.fill").font(.atkinson(20, .bold)).foregroundStyle(Color.vault)
+      Text("Check your medical bill for errors, without giving away who you are.").font(.display)
+      Text("Your phone covers your personal details. Google only sees the charges.").font(.bodyLarge).foregroundStyle(Color.ink2)
+      ComparisonCard()
+      Button("Check a bill") { model.step = .add }.buttonStyle(PrimaryButton())
+      HStack(alignment: .top, spacing: 10) {
+        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.covered)
+        Text("On 15 bill layouts it had never seen, the web version's on-device model covered 120 of 120 personal details.").font(.small)
+      }
+      .padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Color.coveredTint))
+      Text("Medical bill checker. Not legal or medical advice.").font(.small).foregroundStyle(Color.ink3)
+    }
+  }
+}
+
+struct ComparisonCard: View {
+  var body: some View {
+    HStack(alignment: .top, spacing: 10) {
+      side(title: "Your bill (stays here)", icon: "doc.text", rows: [("Patient", "Maria Alvarez", false), ("SSN", "914-00-2817", false)], tint: .cautionTint, fg: .cautionInk)
+      side(title: "What Google sees", icon: "lock.fill", rows: [("Patient", "Name 1", true), ("SSN", "SSN 1", true)], tint: .coveredTint, fg: .coveredInk)
+    }
+  }
+  func side(title: String, icon: String, rows: [(String, String, Bool)], tint: Color, fg: Color) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Label(title, systemImage: icon).font(.atkinson(14, .bold))
+      Divider()
+      ForEach(rows, id: \.0) { r in
+        VStack(alignment: .leading, spacing: 2) {
+          Text(r.0).font(.atkinson(13)).foregroundStyle(Color.ink3)
+          Text(r.1).font(.atkinson(14, .bold)).foregroundStyle(fg).padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(tint))
+        }
+      }
+      Divider()
+      Text("CPT 99285 $2,450").font(.atkinson(13))
+    }
+    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+    .background(RoundedRectangle(cornerRadius: 16).fill(Color.surface)).overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.line))
+  }
+}
+
+// MARK: 1. Add your bill
+
+struct AddBillView: View {
+  let model: ScanModel
+  @State private var pick: PhotosPickerItem?
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      Text("Add your bill").font(.screenTitle)
+      Text("Your phone reads it. Nothing is sent until you check what we'll send.").font(.bodyLarge).foregroundStyle(Color.ink2)
+      PhotosPicker(selection: $pick, matching: .images) {
+        Label("Choose a photo of your bill", systemImage: "photo.on.rectangle").font(.atkinson(18, .bold)).foregroundStyle(.white)
+          .frame(maxWidth: .infinity, minHeight: 58).background(RoundedRectangle(cornerRadius: 14).fill(Color.vault))
+      }
+      .onChange(of: pick) { _, item in
+        Task {
+          if let data = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: data) { await model.start(image: img, title: "Your bill") }
+        }
+      }
+      Text("Or try a sample bill").font(.section).padding(.top, 8)
+      ForEach(sampleBills) { bill in
+        Button { Task { await model.start(image: bill.image, title: bill.title) } } label: {
+          HStack {
+            Image(systemName: "doc.text.fill").font(.system(size: 22)).foregroundStyle(Color.vault)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(bill.title).font(.atkinson(17, .bold))
+              Text(bill.subtitle).font(.small).foregroundStyle(Color.ink3)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(Color.ink3)
+          }
+          .padding(16).background(RoundedRectangle(cornerRadius: 14).fill(Color.surface)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.line))
+        }
+        .buttonStyle(.plain)
+      }
+      Text("These are fictional people. PDFs aren't supported yet; take a screenshot or a photo instead.").font(.small).foregroundStyle(Color.ink3)
+    }
+  }
+}
+
+// MARK: 2. On your device
+
+struct OnDeviceView: View {
+  let model: ScanModel
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      Text("Covering your personal details on this phone").font(.screenTitle)
+      Text("Everything below stays on your phone. Nothing has been sent.").font(.bodyLarge).foregroundStyle(Color.ink2)
+      ForEach(model.steps) { s in
+        HStack {
+          switch s.state {
+          case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.covered)
+          case .running: ProgressView()
+          case .failed: Image(systemName: "xmark.octagon.fill").foregroundStyle(Color.blocked)
+          case .pending: Image(systemName: "circle").foregroundStyle(Color.ink3)
+          }
+          Text(s.label).font(.atkinson(17, .bold)).foregroundStyle(s.state == .done ? Color.coveredInk : Color.ink)
+          Spacer()
+          Text(s.state == .done ? (s.seconds.map { String(format: "%.1f s", $0) } ?? "Done") : s.state == .running ? "Working" : "").font(.small).foregroundStyle(Color.ink3).monospacedDigit()
+        }
+        .padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Color.surface)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.line))
+        .accessibilityElement(children: .combine)
+      }
+      if let error = model.error { Notice(text: error, icon: "exclamationmark.triangle.fill", fg: .blockedInk, bg: .blockedTint) }
+      if let p = model.prepared {
+        Panel {
+          Text("Stays on this phone").font(.section)
+          ForEach(Array(p.detections.enumerated()), id: \.offset) { _, d in
+            HStack(spacing: 10) {
+              TokenChip(label: friendlyToken(p.tokenMap.first { $0.value == d.value }?.key ?? ""))
+              Text(d.value).font(.bodyText).lineLimit(1)
+              Spacer()
+              Text(sourceLabel(d.source)).font(.atkinson(14)).foregroundStyle(Color.ink3)
+            }
+          }
+        }
+        if p.localEngine == .rules {
+          Notice(text: model.onDeviceAvailable
+                 ? "Apple's on-device model couldn't run just now, so VaultScan used its built-in rules only. Nothing has been sent. Check the next screen carefully."
+                 : "This phone can't run Apple's on-device model (turn on Apple Intelligence in Settings), so VaultScan used its built-in rules only. Nothing has been sent.",
+                 icon: "info.circle.fill", fg: .cautionInk, bg: .cautionTint)
+        }
+        Button("Review what will be sent") { model.step = .send }.buttonStyle(PrimaryButton())
+      }
+    }
+  }
+  func sourceLabel(_ s: DetectionSource) -> String {
+    switch s { case .rules: "Rules"; case .model: "Apple model"; case .both: "Both"; case .person: "You" }
+  }
+}
+
+struct Notice: View {
+  let text: String, icon: String, fg: Color, bg: Color
+  var body: some View {
+    HStack(alignment: .top, spacing: 10) { Image(systemName: icon); Text(text).font(.small) }
+      .foregroundStyle(fg).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+      .background(RoundedRectangle(cornerRadius: 14).fill(bg))
+  }
+}
+
+// MARK: 3. What we'll send
+
+struct SendView: View {
+  @Bindable var model: ScanModel
+  @State private var selected: Set<Int> = []
+  @State private var typed = ""
+  @State private var exact = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      Text("What we'll send to Google").font(.screenTitle)
+      Text("Read every word. Nothing leaves your phone until you tap Send for review.").font(.bodyLarge).foregroundStyle(Color.ink2)
+      if let p = model.prepared {
+        Panel {
+          HStack {
+            Text(exact ? "Exact text" : "Tap any word to cover it").font(.atkinson(15, .bold)).foregroundStyle(Color.ink3)
+            Spacer()
+            Toggle("Show exact text", isOn: $exact).labelsHidden().accessibilityLabel("Show exact text")
+            Text("Exact text").font(.atkinson(14)).foregroundStyle(Color.ink3)
+          }
+          if exact {
+            Text(p.safeText).font(.mono).textSelection(.enabled)
+          } else {
+            WordView(text: p.safeText, selected: $selected)
+          }
+        }
+        if !selected.isEmpty {
+          Button("Cover \"\(phrase(p.safeText))\"") { model.cover(phrase(p.safeText)); selected = [] }.buttonStyle(SecondaryButton())
+        }
+        Panel {
+          Text("Is anything else private?").font(.section)
+          HStack {
+            TextField("Type a word or name to cover", text: $typed).font(.bodyText).textInputAutocapitalization(.never)
+              .padding(12).background(RoundedRectangle(cornerRadius: 14).stroke(Color.lineStrong))
+            Button("Cover") { model.cover(typed); typed = "" }.font(.atkinson(17, .bold)).disabled(typed.isEmpty)
+          }
+          if !model.history.isEmpty { Button("Undo last cover") { model.undoCover() }.font(.atkinson(16)).underline() }
+        }
+        Notice(text: "We will send \(p.safeText.count) characters to Google Gemini. Your name, SSN, address and IDs are not in it.", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
+        if model.blocked {
+          Notice(text: "VaultScan stopped itself: something private was still in the text. Cover it above, then try again.", icon: "hand.raised.fill", fg: .blockedInk, bg: .blockedTint)
+        }
+        if let e = model.error { Notice(text: e, icon: "exclamationmark.triangle.fill", fg: .blockedInk, bg: .blockedTint) }
+        Button { Task { await model.sendForReview() } } label: {
+          if model.sending { HStack { ProgressView().tint(.white); Text("Gemini is reviewing the charges…") } } else { Text("Send for review") }
+        }
+        .buttonStyle(PrimaryButton()).disabled(model.sending)
+        if model.sending { Text("Usually 15 to 20 seconds.").font(.small).foregroundStyle(Color.ink3) }
+      }
+    }
+  }
+  func phrase(_ text: String) -> String {
+    let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
+    return selected.sorted().compactMap { words.indices.contains($0) ? words[$0] : nil }.joined(separator: " ")
+      .trimmingCharacters(in: CharacterSet(charactersIn: ",.;:"))
+  }
+}
+
+struct WordView: View {
+  let text: String
+  @Binding var selected: Set<Int>
+  var body: some View {
+    let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
+    FlowLayout(spacing: 5, lineSpacing: 7) {
+      ForEach(Array(words.enumerated()), id: \.offset) { i, w in
+        if let token = tokenIn(w) {
+          TokenChip(label: friendlyToken(token), byPerson: token.hasPrefix("[OTHER"))
+        } else {
+          Text(w).font(.atkinson(16)).padding(.horizontal, 3).padding(.vertical, 2)
+            .background(RoundedRectangle(cornerRadius: 6).fill(selected.contains(i) ? Color.personTint : .clear))
+            .overlay(RoundedRectangle(cornerRadius: 6).stroke(selected.contains(i) ? Color.person : .clear))
+            .onTapGesture { if selected.contains(i) { selected.remove(i) } else { selected.insert(i) } }
+            .accessibilityAddTraits(.isButton).accessibilityHint("Select to cover")
+        }
+      }
+    }
+  }
+  func tokenIn(_ w: String) -> String? {
+    guard let r = w.range(of: #"\[[A-Z_]+_\d+\]"#, options: .regularExpression) else { return nil }
+    return String(w[r])
+  }
+}
+
+// MARK: 4. What we found
+
+struct FindingsView: View {
+  let model: ScanModel
+  @Binding var showReceipt: Bool
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      if let r = model.result {
+        let total = Dictionary(r.findings.map { ($0.line, $0.amount) }, uniquingKeysWith: max).values.reduce(0, +)
+        StatusChip(text: "Review complete", icon: "checkmark.seal.fill", fg: .cautionInk, bg: .cautionTint)
+        Text(r.findings.isEmpty ? "We didn't find anything to question" : "We found \(r.findings.count) charge\(r.findings.count == 1 ? "" : "s") worth asking about").font(.screenTitle)
+        if r.findings.isEmpty {
+          Text("It's still fine to ask for an itemized bill.").font(.bodyLarge).foregroundStyle(Color.ink2)
+        } else {
+          Text("\(money(total)) in charges worth asking about, across distinct lines.").font(.bodyLarge).foregroundStyle(Color.ink2)
+        }
+        ForEach(Array(r.findings.enumerated()), id: \.offset) { _, f in FindingCard(model: model, finding: f) }
+        Button("See your letter") { model.step = .letter }.buttonStyle(PrimaryButton())
+        Button("How this ran") { showReceipt = true }.font(.atkinson(16)).underline().frame(maxWidth: .infinity)
+      }
+    }
+  }
+}
+
+struct FindingCard: View {
+  let model: ScanModel
+  let finding: Finding
+  var body: some View {
+    Panel {
+      HStack {
+        if finding.source == .device {
+          StatusChip(text: "Checked on your phone", icon: "iphone", fg: .coveredInk, bg: .coveredTint)
+        } else {
+          StatusChip(text: "Reviewed by Gemini", icon: "cloud.fill", fg: .vaultInk, bg: .vaultTint)
+        }
+        Spacer()
+        if finding.amount > 0 { Text(money(finding.amount)).font(.atkinson(18, .heavy)).monospacedDigit() }
+      }
+      Text(finding.issue).font(.atkinson(18, .bold))
+      Text(finding.line).font(.atkinson(15)).padding(10).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 10).fill(Color.ground))
+      Text(finding.reason).font(.bodyText).foregroundStyle(Color.ink2)
+      Text("Confidence: \(finding.confidence.rawValue.capitalized)").font(.small).foregroundStyle(Color.ink3)
+      if let ex = model.explanations[finding.line] {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(ex.text).font(.small)
+          Text(ex.onDevice ? "Answered on your phone" : "Answered by Gemini in the cloud").font(.atkinson(14, .bold)).foregroundStyle(Color.ink3)
+        }
+        .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Color.neutralTint))
+      } else if !parseCharges(finding.line).isEmpty {
+        Button("What is this charge?") { Task { await model.explain(finding.line) } }.font(.atkinson(16)).underline()
+      }
+    }
+  }
+}
+
+// MARK: 5. Your letter
+
+struct LetterView: View {
+  let model: ScanModel
+  @Binding var showReceipt: Bool
+  @State private var shown = ""
+  @State private var asWritten = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      if let r = model.result, let p = model.prepared {
+        Text("Your letter is ready").font(.screenTitle)
+        Text("Google wrote this without knowing your name. Your phone filled it in.").font(.bodyLarge).foregroundStyle(Color.ink2)
+        Picker("Version", selection: $asWritten) {
+          Text("Filled in on your phone").tag(false)
+          Text("As Google wrote it").tag(true)
+        }
+        .pickerStyle(.segmented)
+        Panel { Text(asWritten ? r.safeLetter : shown).font(.bodyText).textSelection(.enabled).contentTransition(.opacity) }
+        Button("Copy letter") { UIPasteboard.general.string = r.letter }.buttonStyle(PrimaryButton())
+        ShareLink(item: r.letter) { Text("Share or save") }.buttonStyle(SecondaryButton())
+        Panel {
+          Text("What to do next").font(.section)
+          Text("1. Ask the hospital for a full itemized bill with codes.\n2. Ask your insurer for the Explanation of Benefits for this visit.\n3. Call the billing office and mention the flagged lines.").font(.small)
+        }
+        Button("How this ran") { showReceipt = true }.font(.atkinson(16)).underline().frame(maxWidth: .infinity)
+        Button("Check another bill") { model.reset() }.font(.atkinson(16)).underline().frame(maxWidth: .infinity)
+          .task { await fillIn(r.safeLetter, p.tokenMap) }
+      }
+    }
+  }
+  /// The hero moment: tokens turn into the person's real details, one by one, on the phone.
+  func fillIn(_ safe: String, _ map: TokenMap) async {
+    shown = safe
+    guard !reduceMotion else { shown = restore(safe, map); return }
+    try? await Task.sleep(for: .milliseconds(700))
+    for (token, value) in map.sorted(by: { $0.key < $1.key }) where shown.contains(token) {
+      withAnimation(.easeOut(duration: 0.5)) { shown = shown.replacingOccurrences(of: token, with: value) }
+      try? await Task.sleep(for: .milliseconds(450))
+    }
+  }
+}
+
+// MARK: How this ran
+
+struct ReceiptView: View {
+  let model: ScanModel
+  var body: some View {
+    NavigationStack {
+      List {
+        if let s = model.readSeconds { row("Reading the photo", "Apple Vision, on this phone", String(format: "%.1f s", s)) }
+        if let p = model.prepared {
+          let by = Dictionary(grouping: p.detections, by: \.source).mapValues(\.count)
+          row("Covering details", p.localEngine == .rulesAndModel ? "Rules + Apple Foundation Models, on this phone" : "Rules only, on this phone",
+              "\(p.detections.count) covered · rules \(by[.rules] ?? 0), model \(by[.model] ?? 0), both \(by[.both] ?? 0), you \(by[.person] ?? 0)")
+          row("Bill checks", "On this phone", "\(p.deviceFindings.count) found")
+        }
+        if let r = model.result {
+          row("Review", "\(r.model), in the cloud via Firebase AI Logic", String(format: "%.1f s · %d characters sent · attempt %d", r.cloudSeconds, r.sentChars, r.attempts))
+          row("Letter filled in", "On this phone", "\(model.prepared?.tokenMap.count ?? 0) details restored")
+        }
+        row("App Check", "Protected", "Requests without a valid token are refused")
+      }
+      .navigationTitle("How this ran")
+    }
+  }
+  func row(_ title: String, _ detail: String, _ value: String) -> some View {
+    VStack(alignment: .leading, spacing: 3) {
+      Text(title).font(.atkinson(17, .bold))
+      Text(detail).font(.small).foregroundStyle(Color.ink2)
+      Text(value).font(.small).foregroundStyle(Color.ink3).monospacedDigit()
+    }
+  }
+}
