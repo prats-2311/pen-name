@@ -1,6 +1,6 @@
 // Live end-to-end check of the real engine: bill image -> Nano reads it on-device ->
 // rules + Nano cover personal details -> cloud audits tokens only -> letter filled back in locally.
-import { firebaseDeps, nanoAvailable, nanoReadImage } from '../engine/firebase';
+import { firebaseDeps, nanoAvailable, nanoReadImage, explainCharge, modelConfig } from '../engine/firebase';
 import { runScan } from '../engine/pipeline';
 import { findLeaks } from '../engine/tokens';
 
@@ -61,6 +61,10 @@ async function run() {
     log(`4. Cloud audit (${result.model}, attempt ${result.attempts}, ${result.inferenceSource}, ${Math.round(result.cloudMs)} ms, ${result.sentChars} chars sent)`, result.findings);
     log('5. Letter as the cloud wrote it', result.safeLetter);
     log('6. Letter filled back in on this device', result.letter);
+    log('Models (Remote Config)', await modelConfig);
+    t0 = performance.now();
+    const ex = await explainCharge('CPT 36415 Venipuncture $180.00');
+    log(`7. What is this charge? (PREFER_ON_DEVICE -> ${ex.inferenceSource}, ${Math.round(performance.now() - t0)} ms)`, ex.text);
   } catch (e) {
     log('FAILED', String(e));
   }

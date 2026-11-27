@@ -7,16 +7,16 @@ import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema, Thin
 import { PII_TYPES, type AuditResult, type Detection, type Finding } from './types';
 import type { ScanDeps } from './pipeline';
 import { withFallback } from './retry';
+import { loadModelConfig, type ModelConfig } from './config';
+import { explainCharge as explainWith } from './explain';
 
 const env = import.meta.env;
-export const CLOUD_MODEL: string = env.VITE_CLOUD_MODEL || 'gemini-3.5-flash';
-export const CLOUD_FALLBACK_MODEL: string = env.VITE_CLOUD_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
 
 if (location.hostname === 'localhost') {
   (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
 }
 
-const app = initializeApp({
+export const app = initializeApp({
   apiKey: env.VITE_FIREBASE_API_KEY,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: env.VITE_FIREBASE_PROJECT_ID,
@@ -29,6 +29,9 @@ initializeAppCheck(app, {
   isTokenAutoRefreshEnabled: true,
 });
 const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+// Cloud model names come from Remote Config (with safe defaults); fetched once, in the background.
+export const modelConfig: Promise<ModelConfig> = loadModelConfig(app);
 
 const EN = [{ type: 'text' as const, languages: ['en'] }];
 
@@ -127,11 +130,13 @@ export async function nanoFindPii(text: string): Promise<Detection[]> {
   return parsed.items.map((d) => ({ ...d, source: 'nano' as const }));
 }
 
-const auditors = [CLOUD_MODEL, CLOUD_FALLBACK_MODEL].map((name) => ({ name, model: auditor(name) }));
+const auditorCache = new Map<string, ReturnType<typeof auditor>>();
+const auditorFor = (name: string) => auditorCache.get(name) ?? auditorCache.set(name, auditor(name)).get(name)!;
 
 export async function cloudAudit(safeText: string): Promise<AuditResult> {
+  const cfg = await modelConfig;
   const { value: res, model, attempts } = await withFallback(
-    auditors.map((a) => ({ name: a.name, run: () => a.model.generateContent(safeText) })),
+    [cfg.audit, cfg.auditFallback].map((name) => ({ name, run: () => auditorFor(name).generateContent(safeText) })),
     { retries: 1 },
   );
   const parsed = JSON.parse(res.response.text()) as { findings: Finding[]; letter: string };
@@ -143,6 +148,23 @@ export async function cloudAudit(safeText: string): Promise<AuditResult> {
     model,
     attempts,
   };
+}
+
+// PREFER_ON_DEVICE: Nano answers locally when available; the SDK falls back to the cloud when not.
+let explainer: ReturnType<typeof getGenerativeModel> | undefined;
+export async function explainCharge(line: string) {
+  const cfg = await modelConfig;
+  explainer ??= getGenerativeModel(ai, {
+    mode: InferenceMode.PREFER_ON_DEVICE,
+    onDeviceParams: { createOptions: { expectedInputs: EN, expectedOutputs: EN } },
+    inCloudParams: { model: cfg.explain, generationConfig: { temperature: 0.2, thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } },
+  });
+  return explainWith(line, {
+    ask: async (prompt) => {
+      const res = await explainer!.generateContent(prompt);
+      return { text: res.response.text(), inferenceSource: res.response.inferenceSource };
+    },
+  });
 }
 
 export const firebaseDeps: ScanDeps = { nanoAvailable, nanoFindPii, cloudAudit };
