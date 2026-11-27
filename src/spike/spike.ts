@@ -52,6 +52,7 @@ async function run() {
       detections: prepared.detections,
       localError: prepared.localError,
       missedByEngine: findLeaks(prepared.safeText, RAW),
+      deviceFindings: prepared.deviceFindings,
     });
     log('3. Exactly what the cloud will see', prepared.safeText);
 

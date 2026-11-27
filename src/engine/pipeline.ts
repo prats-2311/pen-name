@@ -5,6 +5,7 @@
 import { findByRules } from './rules';
 import { mergeDetections } from './merge';
 import { tokenize, restore, findLeaks, type TokenMap } from './tokens';
+import { checkBill, mergeFindings } from './billChecks';
 import type { AuditResult, Detection, Finding } from './types';
 
 export interface ScanDeps {
@@ -20,6 +21,7 @@ export interface Prepared {
   detections: Detection[];
   localEngine: 'rules+nano' | 'rules';
   localError?: string;
+  deviceFindings: Finding[];
   localMs: number;
 }
 
@@ -50,7 +52,8 @@ async function prepare(rawText: string, deps: ScanDeps): Promise<Prepared> {
   }
   const detections = mergeDetections(rawText, rules, nano);
   const { safeText, tokenMap } = tokenize(rawText, detections);
-  return { rawText, safeText, tokenMap, detections, localEngine, localError, localMs: performance.now() - t0 };
+  const deviceFindings = checkBill(safeText);
+  return { rawText, safeText, tokenMap, detections, localEngine, localError, deviceFindings, localMs: performance.now() - t0 };
 }
 
 async function send(prepared: Prepared, deps: ScanDeps): Promise<ScanResult> {
@@ -59,7 +62,7 @@ async function send(prepared: Prepared, deps: ScanDeps): Promise<ScanResult> {
   const t0 = performance.now();
   const audit = await deps.cloudAudit(prepared.safeText);
   return {
-    findings: audit.findings.map((f) => ({ ...f, line: restore(f.line, prepared.tokenMap) })),
+    findings: mergeFindings(prepared.deviceFindings, audit.findings).map((f) => ({ ...f, line: restore(f.line, prepared.tokenMap) })),
     letter: restore(audit.letter, prepared.tokenMap),
     safeLetter: audit.letter,
     inferenceSource: audit.inferenceSource,

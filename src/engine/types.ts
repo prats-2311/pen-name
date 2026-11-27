@@ -15,6 +15,7 @@ export interface Finding {
   reason: string;
   amount: number;
   confidence: 'low' | 'medium' | 'high';
+  source: 'device' | 'cloud';
 }
 
 export interface AuditResult {

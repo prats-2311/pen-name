@@ -3,7 +3,7 @@
 // the cloud one is ONLY_IN_CLOUD and only ever receives tokenized text.
 import { initializeApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
-import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema } from 'firebase/ai';
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema, ThinkingLevel } from 'firebase/ai';
 import { PII_TYPES, type AuditResult, type Detection, type Finding } from './types';
 import type { ScanDeps } from './pipeline';
 import { withFallback } from './retry';
@@ -82,7 +82,12 @@ const auditor = (model: string) =>
     mode: InferenceMode.ONLY_IN_CLOUD,
     inCloudParams: {
       model,
-      generationConfig: { responseMimeType: 'application/json', responseSchema: auditSchema, temperature: 0.2 },
+      generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: auditSchema,
+          temperature: 0.2,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
       systemInstruction:
         'You help US patients check itemized medical bills for possible billing errors: duplicate charges, ' +
         'services that are normally bundled into another charge, quantities or totals that do not add up, ' +
@@ -131,7 +136,7 @@ export async function cloudAudit(safeText: string): Promise<AuditResult> {
   );
   const parsed = JSON.parse(res.response.text()) as { findings: Finding[]; letter: string };
   return {
-    findings: parsed.findings ?? [],
+    findings: (parsed.findings ?? []).map((f) => ({ ...f, source: 'cloud' as const })),
     letter: parsed.letter ?? '',
     inferenceSource: res.response.inferenceSource,
     sentChars: safeText.length,

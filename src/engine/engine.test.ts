@@ -84,7 +84,7 @@ function deps(overrides: Partial<ScanDeps> = {}): ScanDeps {
     nanoAvailable: async () => true,
     nanoFindPii: async () => [{ type: 'PERSON_NAME', value: 'Sarah Jenkins', source: 'nano' }],
     cloudAudit: vi.fn(async (safeText: string) => ({
-      findings: [{ line: 'CPT 36415', issue: 'Possible unbundling', reason: 'r', amount: 180, confidence: 'medium' as const }],
+      findings: [{ line: 'CPT 36415', issue: 'Possible unbundling', reason: 'r', amount: 180, confidence: 'medium' as const, source: 'cloud' as const }],
       letter: 'Dear billing office, re account [ACCOUNT_NUMBER_1] for [PERSON_NAME_1].',
       inferenceSource: 'in_cloud' as const,
       sentChars: safeText.length,
@@ -120,6 +120,14 @@ describe('pipeline', () => {
     expect(prepared.localEngine).toBe('rules');
     expect(prepared.localError).toMatch(/nano crashed/);
     expect(findLeaks(prepared.safeText, RAW)).toEqual([]);
+  });
+  it('adds device checks to the result even when the cloud misses them', async () => {
+    const d = deps();
+    const dupBill = BILL.replace('CPT 36415  Venipuncture                             $180.00', 'CPT 99285  Emergency Dept Physician Review          $1,850.00');
+    const prepared = await runScan.prepare(dupBill, d);
+    expect(prepared.deviceFindings.map((f) => f.issue)).toContain('Same code billed twice');
+    const result = await runScan.send(prepared, d);
+    expect(result.findings.map((f) => f.source)).toEqual(expect.arrayContaining(['device', 'cloud']));
   });
   it('refuses to send if the guard finds a leak', async () => {
     const d = deps();
