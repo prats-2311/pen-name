@@ -8,7 +8,9 @@ struct VaultScanApp: App {
     #if DEBUG
     AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
     #endif
-    FirebaseApp.configure()
+    if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+      FirebaseApp.configure()
+    }
   }
 
   var body: some Scene {
