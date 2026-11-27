@@ -27,6 +27,12 @@ describe('rules', () => {
     expect(values).not.toContain('11/04/2026');
     expect(values.some((v) => v.includes('99285') || v.includes('$'))).toBe(false);
   });
+  it('stops a value at the next label when fields are separated by single spaces (Nano transcripts)', () => {
+    const t = 'Patient: Sarah Jenkins DOB: 04/12/1989\nSSN: 942-01-8492 Insurance ID: BCBS-A89210492\nAccount #: MRH-901842-A Billing Date: 11/04/2026';
+    const values = findByRules(t).map((d) => d.value);
+    expect(values).toEqual(expect.arrayContaining(['Sarah Jenkins', '04/12/1989', '942-01-8492', 'BCBS-A89210492', 'MRH-901842-A']));
+    expect(values.some((v) => v.includes('DOB') || v.includes('Billing') || v.includes('Insurance'))).toBe(false);
+  });
   it('finds an unlabelled SSN and email in free text', () => {
     const values = findByRules('call me re 123-45-6789 or a.b@c.org').map((d) => d.value);
     expect(values).toEqual(expect.arrayContaining(['123-45-6789', 'a.b@c.org']));

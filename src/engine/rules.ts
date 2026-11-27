@@ -13,8 +13,13 @@ const LABELS: [PiiType, string][] = [
   ['EMAIL', 'E-?mail'],
 ];
 
-// A labelled value runs from after "Label:" to two spaces, a tab, or end of line.
-const VALUE = '[ \\t]*[:#][ \\t]*(\\S(?:[^\\n\\t]*?\\S)?)(?=[ ]{2,}|\\t|[ \\t]*$)';
+// Labels that are not personal but still end the value before them.
+const OTHER_LABELS = 'Billing Date|Statement Date|Service Date|Date of Service|Due Date|Admit Date|Discharge Date|Provider|Physician|Total|Amount Due|Balance';
+const STOP = `(?:${LABELS.map(([, l]) => l).join('|')}|${OTHER_LABELS})`;
+
+// A labelled value runs from after "Label:" to the next label, two spaces, a tab, or end of line.
+// Nano transcripts collapse column gaps to one space, so the next label is the reliable boundary.
+const VALUE = `[ \\t]*[:#][ \\t]*(\\S(?:[^\\n\\t]*?\\S)?)(?=[ \\t]+(?:${STOP})[ \\t]*[:#]|[ ]{2,}|\\t|[ \\t]*$)`;
 
 const PATTERNS: [PiiType, RegExp][] = [
   ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],
@@ -25,7 +30,7 @@ const PATTERNS: [PiiType, RegExp][] = [
 export function findByRules(text: string): Detection[] {
   const found: Detection[] = [];
   for (const [type, label] of LABELS) {
-    const re = new RegExp(`(?:^|[ \\t]{2,}|\\t|\\|[ \\t]*)(?:${label})${VALUE}`, 'gim');
+    const re = new RegExp(`(?:^|[ \\t]+|\\|[ \\t]*)(?:${label})${VALUE}`, 'gim');
     for (const m of text.matchAll(re)) found.push({ type, value: m[1], source: 'rules' });
   }
   for (const [type, re] of PATTERNS) {
