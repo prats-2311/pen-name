@@ -33,6 +33,7 @@ struct StepTiming: Identifiable {
 
   func start(image: UIImage, title: String) async {
     billTitle = title
+    shareAge = false; shareState = false; sex = nil
     result = nil; error = nil; blocked = false; explanations = [:]; history = []
     steps = [StepTiming(id: "read", label: "Reading your bill"), StepTiming(id: "find", label: "Finding personal details"),
              StepTiming(id: "check", label: "Checking the arithmetic")]
@@ -60,6 +61,14 @@ struct StepTiming: Identifiable {
     if next.safeText != p.safeText { history.append(p); prepared = next }
   }
   func undoCover() { if let last = history.popLast() { prepared = last } }
+
+  var shareAge = false { didSet { applyContext() } }
+  var shareState = false { didSet { applyContext() } }
+  var sex: Sex? { didSet { applyContext() } }
+  private func applyContext() {
+    guard let p = prepared else { return }
+    prepared = setContext(p, ContextChoices(age: shareAge, state: shareState, sex: sex != nil), sex: sex)
+  }
 
   func sendForReview() async {
     guard let p = prepared else { return }

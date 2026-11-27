@@ -47,6 +47,9 @@ struct RootView: View {
     print("[flow] safeText:\n\(model.prepared?.safeText ?? "")")
     guard stopAt >= 3 else { return }
     model.step = .send
+    if args.contains("-shareAge") { model.shareAge = true; model.shareState = true }
+    print("[flow] outgoing:\n\(model.prepared?.outgoing ?? "")")
+    print("[flow] deviceFindings=\(model.prepared?.deviceFindings.map(\.issue) ?? [])")
     guard stopAt >= 4 else { return }
     await model.sendForReview()
     print("[flow] result model=\(model.result?.model ?? "-") findings=\(model.result?.findings.count ?? 0) error=\(model.error ?? "none") blocked=\(model.blocked)")
@@ -270,8 +273,10 @@ struct SendView: View {
             Text("Exact text").font(.atkinson(14)).foregroundStyle(Color.ink3)
           }
           if exact {
-            Text(p.safeText).font(.mono).textSelection(.enabled)
+            Text(p.outgoing).font(.mono).textSelection(.enabled)
           } else {
+            let line = contextLine(p.context, p.contextOn)
+            if !line.isEmpty { Text(line).font(.atkinson(15, .bold)).foregroundStyle(Color.vaultInk) }
             WordView(text: p.safeText, selected: $selected)
           }
         }
@@ -287,7 +292,8 @@ struct SendView: View {
           }
           if !model.history.isEmpty { Button("Undo last cover") { model.undoCover() }.font(.atkinson(16)).underline() }
         }
-        Notice(text: "We will send \(p.safeText.count) characters to Google Gemini. Your name, SSN, address and IDs are not in it.", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
+        ContextPanel(model: model, context: p.context)
+        Notice(text: "We will send \(p.outgoing.count) characters to Google Gemini. Your name, SSN, address, date of birth and IDs are not in it.", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
         if model.blocked {
           Notice(text: "VaultScan stopped itself: something private was still in the text. Cover it above, then try again.", icon: "hand.raised.fill", fg: .blockedInk, bg: .blockedTint)
         }
@@ -304,6 +310,49 @@ struct SendView: View {
     let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
     return selected.sorted().compactMap { words.indices.contains($0) ? words[$0] : nil }.joined(separator: " ")
       .trimmingCharacters(in: CharacterSet(charactersIn: ",.;:"))
+  }
+}
+
+/// "Translate, don't just hide": the person chooses which non-identifying facts help the review.
+struct ContextPanel: View {
+  @Bindable var model: ScanModel
+  let context: PatientContext
+  var body: some View {
+    if context.age != nil || context.state != nil {
+      Panel {
+        Text("Shared to improve the review").font(.section)
+        Text("Off unless you switch it on. Your date of birth and address stay on your phone.").font(.small).foregroundStyle(Color.ink3)
+        if let age = context.age {
+          Toggle(isOn: $model.shareAge) {
+            VStack(alignment: .leading, spacing: 2) {
+              Text("Age: \(age.description)").font(.atkinson(17, .bold))
+              Text("Worked out on your phone. Helps spot screenings that are usually free at your age.").font(.small).foregroundStyle(Color.ink2)
+            }
+          }
+          .tint(.vault)
+        }
+        if let state = context.state {
+          Toggle(isOn: $model.shareState) {
+            VStack(alignment: .leading, spacing: 2) {
+              Text("State: \(state)").font(.atkinson(17, .bold))
+              Text("Some billing rules differ by state.").font(.small).foregroundStyle(Color.ink2)
+            }
+          }
+          .tint(.vault)
+        }
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Sex (optional)").font(.atkinson(17, .bold))
+          Picker("Sex", selection: $model.sex) {
+            Text("Don't share").tag(Sex?.none)
+            Text("Female").tag(Sex?.some(.female))
+            Text("Male").tag(Sex?.some(.male))
+            Text("Intersex").tag(Sex?.some(.intersex))
+          }
+          .pickerStyle(.menu).tint(.vault)
+          Text("Only used for codes that usually apply to one sex. Findings never assume it.").font(.small).foregroundStyle(Color.ink3)
+        }
+      }
+    }
   }
 }
 

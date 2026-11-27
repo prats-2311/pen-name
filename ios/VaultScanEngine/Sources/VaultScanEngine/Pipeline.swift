@@ -20,7 +20,12 @@ public struct Prepared: Sendable {
   public var localEngine: LocalEngine
   public var localError: String?
   public var deviceFindings: [Finding]
+  public var context: PatientContext
+  public var contextOn: ContextChoices
   public var localSeconds: Double
+
+  /// Exactly what the cloud receives: the person's chosen context line, then the covered bill.
+  public var outgoing: String { outgoingText(safeText, contextLine(context, contextOn)) }
 }
 
 public struct ScanResult: Sendable {
@@ -49,15 +54,32 @@ public func prepare(_ rawText: String, _ deps: some ScanDeps) async -> Prepared 
   }
   let detections = mergeDetections(rawText, rules: rules, model: model)
   let (safe, map) = tokenize(rawText, detections)
-  return Prepared(rawText: rawText, safeText: safe, tokenMap: map, detections: detections, localEngine: engine, localError: localError,
-                  deviceFindings: checkBill(safe), localSeconds: Date().timeIntervalSince(start))
+  var p = Prepared(rawText: rawText, safeText: safe, tokenMap: map, detections: detections, localEngine: engine, localError: localError,
+                   deviceFindings: [], context: deriveContext(rawText, detections), contextOn: ContextChoices(), localSeconds: 0)
+  p.deviceFindings = deviceChecks(p)
+  p.localSeconds = Date().timeIntervalSince(start)
+  return p
+}
+
+func deviceChecks(_ p: Prepared) -> [Finding] {
+  checkBill(p.safeText) + (p.contextOn.age ? checkPreventive(p.safeText, age: p.context.age?.numeric) : [])
+}
+
+/// The person switches age, state or sex on or off; the device checks follow.
+public func setContext(_ p: Prepared, _ on: ContextChoices, sex: Sex? = nil) -> Prepared {
+  var out = p
+  out.contextOn = on
+  out.context.sex = sex
+  out.deviceFindings = deviceChecks(out)
+  return out
 }
 
 public func send(_ p: Prepared, _ deps: some ScanDeps) async throws -> ScanResult {
-  let leaks = findLeaks(p.safeText, Array(p.tokenMap.values))
+  let text = p.outgoing
+  let leaks = findLeaks(text, Array(p.tokenMap.values))
   guard leaks.isEmpty else { throw LeakError(count: leaks.count) }
   let start = Date()
-  let audit = try await deps.cloudAudit(p.safeText)
+  let audit = try await deps.cloudAudit(text)
   let findings = mergeFindings(p.deviceFindings, audit.findings).map { f in var f = f; f.line = restore(f.line, p.tokenMap); return f }
   return ScanResult(findings: findings, letter: restore(audit.letter, p.tokenMap), safeLetter: audit.letter, model: audit.model,
                     attempts: audit.attempts, sentChars: audit.sentChars, cloudSeconds: Date().timeIntervalSince(start))
@@ -70,6 +92,6 @@ public func addCover(_ p: Prepared, _ value: String) -> Prepared {
   var out = p
   out.detections.append(Detection(type: .other, value: v, source: .person))
   (out.safeText, out.tokenMap) = tokenize(p.rawText, out.detections)
-  out.deviceFindings = checkBill(out.safeText)
+  out.deviceFindings = deviceChecks(out)
   return out
 }

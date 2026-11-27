@@ -34,7 +34,10 @@ normally bundled into another charge, quantities or totals that do not add up, u
 and codes billed at a higher level than the bill supports. Only flag what the bill text supports. Call each one a \
 "possible issue", never an accusation, and do not cite laws or regulations. The text contains placeholder tokens like \
 [PERSON_NAME_1]; copy them exactly wherever the letter needs the patient name, account number or insurance ID. Never \
-guess the real values. The letter asks for an itemized review of the flagged lines and a corrected bill.
+guess the real values. The letter asks for an itemized review of the flagged lines and a corrected bill. The text may \
+begin with a line "Shared with the patient's OK:" giving age, state or sex. Use it only to check age-specific codes, \
+preventive screenings that are usually free at that age, and state-specific billing rules. If sex is not given, never \
+assume it. Never judge whether care was medically necessary.
 """
 
 struct AppleDeps: ScanDeps {
