@@ -1,3 +1,340 @@
-export default function App() {
-  return <main className="p-6">VaultScan loading…</main>;
+import { useEffect, useState } from 'react';
+import { addCover, runScan, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
+import { SAMPLE_BILLS, drawBillImage, type SampleBill } from './samples/bills';
+import { Landing } from './screens/Landing';
+import { Screen1AddBill } from './screens/Screen1AddBill';
+import { Screen2OnDevice } from './screens/Screen2OnDevice';
+import { Screen3Consent } from './screens/Screen3Consent';
+import { Screen4Findings } from './screens/Screen4Findings';
+import { Screen5Letter } from './screens/Screen5Letter';
+import { ReceiptScreen } from './screens/ReceiptScreen';
+import type { RunTelemetry } from './ui/ReceiptPanel';
+
+export interface AppDeps extends ScanDeps {
+  nanoReadImage: (base64: string, mimeType: 'image/png' | 'image/jpeg') => Promise<string>;
+}
+
+type ScreenId = 'landing' | 'add' | 'device' | 'consent' | 'findings' | 'letter' | 'receipt';
+
+async function loadFirebaseDeps(): Promise<AppDeps> {
+  const mod = await import('./engine/firebase');
+  return {
+    ...mod.firebaseDeps,
+    nanoReadImage: mod.nanoReadImage,
+  };
+}
+
+function fileToBase64(file: File): Promise<{ base64: string; mimeType: 'image/png' | 'image/jpeg' }> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the image file.'));
+    reader.onload = () => {
+      const dataUrl = String(reader.result ?? '');
+      const base64 = dataUrl.split(',')[1] ?? '';
+      const mimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+      resolve({ base64, mimeType });
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
+  const [screen, setScreen] = useState<ScreenId>('landing');
+  const [prevScreen, setPrevScreen] = useState<ScreenId>('findings');
+  const [nanoReady, setNanoReady] = useState<boolean | null>(null);
+
+  const [inputKind, setInputKind] = useState<'photo' | 'sample' | 'paste' | null>(null);
+  const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
+  const [photoReadMs, setPhotoReadMs] = useState<number | undefined>(undefined);
+  const [photoReading, setPhotoReading] = useState(false);
+  const [readError, setReadError] = useState<string | null>(null);
+
+  const [preparing, setPreparing] = useState(false);
+  const [basePrepared, setBasePrepared] = useState<Prepared | null>(null);
+  const [personCovers, setPersonCovers] = useState<string[]>([]);
+
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [result, setResult] = useState<ScanResult | null>(null);
+
+  const [localStepTimes, setLocalStepTimes] = useState<{
+    readMs?: number;
+    readStatus: 'pending' | 'running' | 'done' | 'error';
+    coverStatus: 'pending' | 'running' | 'done' | 'error';
+    checkStatus: 'pending' | 'running' | 'done' | 'error';
+  }>({
+    readStatus: 'pending',
+    coverStatus: 'pending',
+    checkStatus: 'pending',
+  });
+
+  const resolveDeps = async (): Promise<AppDeps> => {
+    if (injectedDeps) return injectedDeps;
+    return loadFirebaseDeps();
+  };
+
+  useEffect(() => {
+    let active = true;
+    resolveDeps()
+      .then((d) => d.nanoAvailable())
+      .then((avail) => {
+        if (active) setNanoReady(avail);
+      })
+      .catch(() => {
+        if (active) setNanoReady(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [injectedDeps]);
+
+  // Recompute Prepared dynamically from basePrepared + active personCovers
+  const prepared: Prepared | null = basePrepared
+    ? personCovers.reduce((acc, phrase) => addCover(acc, phrase), basePrepared)
+    : null;
+
+  const telemetry: RunTelemetry = {
+    inputKind,
+    photoReadMs,
+    photoReading,
+    prepared,
+    preparing,
+    sending,
+    sendError,
+    result,
+  };
+
+  const resetRunState = () => {
+    setPhotoReadMs(undefined);
+    setPhotoReading(false);
+    setReadError(null);
+    setPreparing(false);
+    setBasePrepared(null);
+    setPersonCovers([]);
+    setSending(false);
+    setSendError(null);
+    setResult(null);
+    setLocalStepTimes({ readStatus: 'pending', coverStatus: 'pending', checkStatus: 'pending' });
+  };
+
+  const runLocalPrepare = async (rawText: string, d: AppDeps, measuredReadMs?: number) => {
+    setPreparing(true);
+    setLocalStepTimes({
+      readMs: measuredReadMs,
+      readStatus: 'done',
+      coverStatus: 'running',
+      checkStatus: 'pending',
+    });
+    const nextPrepared = await runScan.prepare(rawText, d);
+    setBasePrepared(nextPrepared);
+    setPreparing(false);
+    setLocalStepTimes({
+      readMs: measuredReadMs,
+      readStatus: 'done',
+      coverStatus: 'done',
+      checkStatus: 'done',
+    });
+  };
+
+  const startWithText = async (rawText: string, kind: 'sample' | 'paste') => {
+    resetRunState();
+    setInputKind(kind);
+    setScreen('device');
+    const t0 = performance.now();
+    const d = await resolveDeps();
+    const avail = await d.nanoAvailable();
+    setNanoReady(avail);
+    const readMs = performance.now() - t0;
+    await runLocalPrepare(rawText, d, readMs);
+  };
+
+  const startWithSample = async (bill: SampleBill) => {
+    resetRunState();
+    setInputKind('sample');
+    setScreen('device');
+
+    const d = await resolveDeps();
+    const avail = await d.nanoAvailable();
+    setNanoReady(avail);
+
+    // Build realistic sample bill image and read with Nano when available,
+    // falling back cleanly to the sample's text if Nano isn't enabled in this browser or image reading fails.
+    const t0 = performance.now();
+    let textToPrepare = bill.text;
+    let measuredReadMs: number | undefined;
+
+    if (avail) {
+      const img = drawBillImage(bill.lines);
+      if (img?.base64) {
+        setPhotoReading(true);
+        setLocalStepTimes({ readStatus: 'running', coverStatus: 'pending', checkStatus: 'pending' });
+        try {
+          const ocrText = await d.nanoReadImage(img.base64, 'image/png');
+          measuredReadMs = performance.now() - t0;
+          setPhotoReadMs(measuredReadMs);
+          if (ocrText.trim().length > 0) {
+            textToPrepare = ocrText;
+          }
+        } catch {
+          measuredReadMs = performance.now() - t0;
+        } finally {
+          setPhotoReading(false);
+        }
+      }
+    }
+
+    if (measuredReadMs === undefined) {
+      measuredReadMs = performance.now() - t0;
+    }
+
+    await runLocalPrepare(textToPrepare, d, measuredReadMs);
+  };
+
+  const startWithPhoto = async (file: File) => {
+    resetRunState();
+    setInputKind('photo');
+    setPendingPhotoFile(file);
+    setScreen('device');
+    setPhotoReading(true);
+    setLocalStepTimes({ readStatus: 'running', coverStatus: 'pending', checkStatus: 'pending' });
+
+    try {
+      const d = await resolveDeps();
+      const { base64, mimeType } = await fileToBase64(file);
+      const t0 = performance.now();
+      const text = await d.nanoReadImage(base64, mimeType);
+      const elapsed = performance.now() - t0;
+      setPhotoReadMs(elapsed);
+      setPhotoReading(false);
+      await runLocalPrepare(text, d, elapsed);
+    } catch (e) {
+      setPhotoReading(false);
+      setReadError(e instanceof Error ? e.message : String(e));
+      setLocalStepTimes({ readStatus: 'error', coverStatus: 'pending', checkStatus: 'pending' });
+    }
+  };
+
+  const runCloudSend = async () => {
+    if (!prepared) return;
+    setScreen('findings');
+    setSending(true);
+    setSendError(null);
+    setResult(null);
+
+    try {
+      const d = await resolveDeps();
+      const res = await runScan.send(prepared, d);
+      setResult(res);
+    } catch (e) {
+      setSendError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const openReceiptFrom = (from: ScreenId) => {
+    setPrevScreen(from);
+    setScreen('receipt');
+  };
+
+  if (screen === 'landing') {
+    return (
+      <Landing
+        result={result}
+        onCheckBill={() => setScreen('add')}
+        onTrySample={() => setScreen('add')}
+      />
+    );
+  }
+
+  if (screen === 'add') {
+    return (
+      <Screen1AddBill
+        nanoReady={nanoReady}
+        result={result}
+        onBack={() => setScreen('landing')}
+        onPickPhoto={startWithPhoto}
+        onPickSample={startWithSample}
+        onSubmitPaste={(text) => startWithText(text, 'paste')}
+      />
+    );
+  }
+
+  if (screen === 'device') {
+    return (
+      <Screen2OnDevice
+        nanoReady={nanoReady}
+        telemetry={telemetry}
+        localStepTimes={localStepTimes}
+        readError={readError}
+        onBack={() => setScreen('add')}
+        onRetryRead={pendingPhotoFile ? () => startWithPhoto(pendingPhotoFile) : undefined}
+        onContinue={() => setScreen('consent')}
+        onOpenReceipt={() => openReceiptFrom('device')}
+        result={result}
+      />
+    );
+  }
+
+  if (screen === 'consent' && prepared) {
+    return (
+      <Screen3Consent
+        prepared={prepared}
+        telemetry={telemetry}
+        result={result}
+        onAddCover={(phrase) => {
+          setPersonCovers((prev) => (prev.includes(phrase) ? prev : [...prev, phrase]));
+        }}
+        onUndoCover={(phrase) => {
+          setPersonCovers((prev) => prev.filter((p) => p !== phrase));
+        }}
+        onBack={() => setScreen('device')}
+        onSend={runCloudSend}
+        onOpenReceipt={() => openReceiptFrom('consent')}
+      />
+    );
+  }
+
+  if (screen === 'findings') {
+    return (
+      <Screen4Findings
+        telemetry={telemetry}
+        result={result}
+        sending={sending}
+        sendError={sendError}
+        onBackToConsent={() => {
+          setSendError(null);
+          setResult(null);
+          setScreen('consent');
+        }}
+        onRetry={runCloudSend}
+        onSeeLetter={() => setScreen('letter')}
+        onOpenReceipt={() => openReceiptFrom('findings')}
+      />
+    );
+  }
+
+  if (screen === 'letter' && prepared && result) {
+    return (
+      <Screen5Letter
+        prepared={prepared}
+        result={result}
+        telemetry={telemetry}
+        onBack={() => setScreen('findings')}
+        onStartOver={() => {
+          resetRunState();
+          setScreen('add');
+        }}
+        onOpenReceipt={() => openReceiptFrom('letter')}
+      />
+    );
+  }
+
+  return (
+    <ReceiptScreen
+      telemetry={telemetry}
+      result={result}
+      onBack={() => setScreen(prevScreen)}
+    />
+  );
 }

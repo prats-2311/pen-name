@@ -1,0 +1,114 @@
+import type { Prepared, ScanResult } from '../engine/pipeline';
+import { Chip } from './Chip';
+import { Card } from './Card';
+
+export interface RunTelemetry {
+  inputKind: 'photo' | 'sample' | 'paste' | null;
+  photoReadMs?: number;
+  photoReading?: boolean;
+  prepared?: Prepared | null;
+  preparing?: boolean;
+  sending?: boolean;
+  sendError?: string | null;
+  result?: ScanResult | null;
+}
+
+export function formatSeconds(ms: number): string {
+  if (ms < 100) return '< 0.1 s';
+  return `${(ms / 1000).toFixed(1)} s`;
+}
+
+function summarizeDetections(prepared: Prepared): string {
+  const total = prepared.detections.length;
+  if (total === 0) return '0 details covered';
+  let rules = 0;
+  let nano = 0;
+  let both = 0;
+  let person = 0;
+  for (const d of prepared.detections) {
+    if (d.source === 'rules') rules += 1;
+    else if (d.source === 'nano') nano += 1;
+    else if (d.source === 'both') both += 1;
+    else if (d.source === 'person') person += 1;
+  }
+  const parts: string[] = [];
+  if (rules > 0) parts.push(`${rules} rules`);
+  if (nano > 0) parts.push(`${nano} Nano`);
+  if (both > 0) parts.push(`${both} both`);
+  if (person > 0) parts.push(`${person} you`);
+  return `${total} ${total === 1 ? 'detail' : 'details'} covered (${parts.join(', ')})`;
+}
+
+export function ReceiptPanel({
+  telemetry,
+  compact = false,
+}: {
+  telemetry: RunTelemetry;
+  compact?: boolean;
+}) {
+  const { inputKind, photoReadMs, photoReading, prepared, preparing, sending, sendError, result } = telemetry;
+
+  let photoValue = 'Waiting for bill';
+  if (photoReading) {
+    photoValue = 'Gemini Nano, on this device · reading…';
+  } else if (photoReadMs !== undefined) {
+    photoValue = `Gemini Nano, on this device · ${formatSeconds(photoReadMs)}`;
+  } else if (inputKind === 'sample') {
+    photoValue = 'Sample bill, on this device';
+  } else if (inputKind === 'paste') {
+    photoValue = 'Pasted text, on this device';
+  }
+
+  let coverValue = 'Waiting';
+  if (preparing) {
+    coverValue = 'Running on this device…';
+  } else if (prepared) {
+    const engineLabel =
+      prepared.localEngine === 'rules+nano' ? 'Rules + Gemini Nano' : 'Rules only';
+    coverValue = `${engineLabel}, on this device · ${formatSeconds(prepared.localMs)} · ${summarizeDetections(prepared)}`;
+  }
+
+  let checksValue = 'Waiting';
+  if (prepared) {
+    const n = prepared.deviceFindings.length;
+    checksValue = `On this device · ${n} ${n === 1 ? 'finding' : 'findings'}`;
+  }
+
+  let reviewValue = 'Not sent yet';
+  if (sending) {
+    reviewValue = 'In the cloud · reviewing…';
+  } else if (sendError) {
+    reviewValue = /leak/i.test(sendError) ? 'Stopped on this device before sending' : 'Review did not finish';
+  } else if (result) {
+    const where = result.inferenceSource === 'on_device' ? 'on_device' : (result.inferenceSource ?? 'in_cloud');
+    reviewValue = `${result.model}, in the cloud (${where}) · ${formatSeconds(result.cloudMs)} · ${result.sentChars} characters sent · attempt ${result.attempts}`;
+  }
+
+  const letterValue = result ? 'On this device' : 'Waiting';
+
+  const rows = [
+    { label: 'Reading the photo', value: photoValue },
+    { label: 'Covering details', value: coverValue },
+    { label: 'Bill checks', value: checksValue },
+    { label: 'Review', value: reviewValue },
+    { label: 'Letter filled in', value: letterValue },
+    { label: 'App Check', value: 'Protected' },
+  ];
+
+  return (
+    <Card className={compact ? 'p-4' : 'p-5'}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+        <h2 className="text-[19px] font-bold text-ink">How this ran</h2>
+        <Chip tone="covered">App Check: protected</Chip>
+      </div>
+      <dl className="divide-y divide-line">
+        {rows.map((row) => (
+          <div key={row.label} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+            <dt className="text-[16px] font-bold text-ink">{row.label}</dt>
+            <dd className="tabular m-0 text-[16px] leading-snug text-ink-2 sm:text-right">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
+}

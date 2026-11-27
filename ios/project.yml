@@ -1,0 +1,33 @@
+name: VaultScan
+options:
+  bundleIdPrefix: com.vaultscan
+  deploymentTarget:
+    iOS: "27.0"
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 13.2.0
+targets:
+  VaultScan:
+    type: application
+    platform: iOS
+    sources:
+      - path: VaultScan
+    resources:
+      - path: GoogleService-Info.plist
+        optional: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vaultscan.app
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: VaultScan
+        INFOPLIST_KEY_NSCameraUsageDescription: VaultScan reads your bill on this device.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: VaultScan reads your bill on this device.
+        SWIFT_VERSION: "6.0"
+        CODE_SIGNING_ALLOWED: NO
+    dependencies:
+      - package: Firebase
+        product: FirebaseAILogic
+      - package: Firebase
+        product: FirebaseAppCheck

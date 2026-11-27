@@ -1,0 +1,4 @@
+GoogleService-Info.plist
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+build/

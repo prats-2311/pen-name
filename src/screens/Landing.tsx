@@ -1,0 +1,195 @@
+import type { ScanResult } from '../engine/pipeline';
+import { Button } from '../ui/Button';
+import { Notice } from '../ui/Notice';
+import { PrivacyStatusPill } from '../ui/ScreenShell';
+import { FileTextIcon, LockKeyIcon, ShieldCheckIcon } from '../ui/icons';
+
+export function Landing({
+  result,
+  onCheckBill,
+  onTrySample,
+}: {
+  result?: ScanResult | null;
+  onCheckBill: () => void;
+  onTrySample: () => void;
+}) {
+  return (
+    <div className="min-h-screen bg-ground text-ink">
+      <header className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 pt-6">
+        <div className="flex items-center gap-2.5 text-[20px] font-extrabold text-vault">
+          <ShieldCheckIcon aria-hidden="true" size={26} weight="bold" />
+          <span>VaultScan</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <PrivacyStatusPill result={result} />
+          <span className="text-[16px] text-ink-2">Built with Google Firebase AI Logic</span>
+        </div>
+      </header>
+
+      <main id="main" tabIndex={-1} className="focus:outline-none">
+        <section className="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-10 px-6 pb-16 pt-10 lg:grid-cols-[1.05fr_1.15fr] lg:gap-12 lg:py-16">
+          <div className="flex min-w-0 flex-col gap-5">
+            <h1 className="m-0 text-[clamp(34px,4.6vw,56px)] font-extrabold leading-[1.06] tracking-[-0.025em] text-ink">
+              Check your medical bill for errors, without giving away who you are.
+            </h1>
+            <p className="m-0 max-w-[34rem] text-[20px] leading-[1.48] text-ink-2">
+              Your device covers your personal details. Google only sees the charges.
+            </p>
+            <div className="mt-1 flex flex-col gap-3 sm:flex-row">
+              <Button variant="primary" onClick={onCheckBill} className="sm:flex-1">
+                Check a bill
+              </Button>
+              <Button variant="secondary" onClick={onTrySample} className="sm:flex-1">
+                Try a sample bill
+              </Button>
+            </div>
+            <Notice tone="safe" className="mt-1">
+              <span>
+                On 15 bill layouts it had never seen, on-device Gemini Nano covered 120 of 120 personal details.{' '}
+                <a href="/eval.html" className="font-bold text-covered-ink underline underline-offset-4">
+                  Open the eval
+                </a>
+              </span>
+            </Notice>
+          </div>
+
+          {/* Signature visual: Your bill vs What Google sees */}
+          <div
+            className="grid min-w-0 grid-cols-1 gap-4 rounded-[24px] border border-line bg-surface p-5 shadow-landing sm:grid-cols-2"
+            aria-label="Comparison showing your bill on the left and what Google sees on the right with personal details covered"
+          >
+            <div className="min-w-0 rounded-[16px] border border-line bg-[#FAF9F6] p-4 text-[16px] leading-[1.5]">
+              <div className="mb-3 flex items-center gap-2 border-b border-line pb-2.5 text-[16px] font-extrabold text-ink">
+                <FileTextIcon aria-hidden="true" size={20} weight="bold" />
+                <span>Your bill (stays here)</span>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <div>
+                  Patient:{' '}
+                  <span className="rounded-md bg-caution-tint px-1.5 py-0.5 font-bold text-caution-ink">
+                    Maria Alvarez
+                  </span>
+                </div>
+                <div>
+                  DOB:{' '}
+                  <span className="rounded-md bg-caution-tint px-1.5 py-0.5 font-bold text-caution-ink">
+                    06/14/1982
+                  </span>
+                </div>
+                <div>
+                  SSN:{' '}
+                  <span className="rounded-md bg-caution-tint px-1.5 py-0.5 font-bold text-caution-ink">
+                    914-00-2817
+                  </span>
+                </div>
+                <div>
+                  Insurance:{' '}
+                  <span className="rounded-md bg-caution-tint px-1.5 py-0.5 font-bold text-caution-ink">
+                    AET-441092
+                  </span>
+                </div>
+              </div>
+              <div className="mt-3.5 space-y-1.5 border-t border-dashed border-line pt-3">
+                <div className="tabular flex justify-between gap-2">
+                  <span>CPT 99285 ER Visit</span>
+                  <strong>$2,450</strong>
+                </div>
+                <div className="tabular flex justify-between gap-2">
+                  <span>CPT 99285 ER Review</span>
+                  <strong>$1,850</strong>
+                </div>
+                <div className="tabular flex justify-between gap-2">
+                  <span>CPT 80053 Blood Panel</span>
+                  <strong>$512</strong>
+                </div>
+              </div>
+            </div>
+
+            <div className="min-w-0 rounded-[16px] border border-covered bg-surface p-4 text-[16px] leading-[1.5]">
+              <div className="mb-3 flex items-center gap-2 border-b border-line pb-2.5 text-[16px] font-extrabold text-covered-ink">
+                <LockKeyIcon aria-hidden="true" size={20} weight="bold" />
+                <span>What Google sees</span>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <div>
+                  Patient:{' '}
+                  <span className="inline-flex items-center rounded-full bg-covered-tint px-2.5 py-0.5 font-bold text-covered-ink">
+                    Name 1
+                  </span>
+                </div>
+                <div>
+                  DOB:{' '}
+                  <span className="inline-flex items-center rounded-full bg-covered-tint px-2.5 py-0.5 font-bold text-covered-ink">
+                    Date of birth 1
+                  </span>
+                </div>
+                <div>
+                  SSN:{' '}
+                  <span className="inline-flex items-center rounded-full bg-covered-tint px-2.5 py-0.5 font-bold text-covered-ink">
+                    SSN 1
+                  </span>
+                </div>
+                <div>
+                  Insurance:{' '}
+                  <span className="inline-flex items-center rounded-full bg-covered-tint px-2.5 py-0.5 font-bold text-covered-ink">
+                    Insurance ID 1
+                  </span>
+                </div>
+              </div>
+              <div className="mt-3.5 space-y-1.5 border-t border-dashed border-line pt-3">
+                <div className="tabular flex justify-between gap-2">
+                  <span>CPT 99285 ER Visit</span>
+                  <strong>$2,450</strong>
+                </div>
+                <div className="tabular flex justify-between gap-2">
+                  <span>CPT 99285 ER Review</span>
+                  <strong>$1,850</strong>
+                </div>
+                <div className="tabular flex justify-between gap-2">
+                  <span>CPT 80053 Blood Panel</span>
+                  <strong>$512</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-y border-line bg-surface py-14">
+          <div className="mx-auto w-full max-w-[1200px] px-6">
+            <h2 className="m-0 text-[28px] font-extrabold leading-tight sm:text-[30px]">
+              How VaultScan protects you
+            </h2>
+            <ol className="mt-7 grid list-none grid-cols-1 gap-7 p-0 md:grid-cols-3">
+              <li className="flex flex-col gap-2 border-t-[3px] border-covered pt-4">
+                <span className="text-[16px] font-extrabold text-covered-ink">1. On your device</span>
+                <span className="text-[20px] font-extrabold">Cover personal details</span>
+                <span className="text-[17px] text-ink-2">
+                  Gemini Nano reads your bill photo locally and replaces your name, SSN, address and IDs with tokens.
+                </span>
+              </li>
+              <li className="flex flex-col gap-2 border-t-[3px] border-covered pt-4">
+                <span className="text-[16px] font-extrabold text-covered-ink">2. You approve</span>
+                <span className="text-[20px] font-extrabold">See every word first</span>
+                <span className="text-[17px] text-ink-2">
+                  Nothing leaves until you inspect the exact text and tap Send. Tap any word to cover it too.
+                </span>
+              </li>
+              <li className="flex flex-col gap-2 border-t-[3px] border-vault pt-4">
+                <span className="text-[16px] font-extrabold text-vault-ink">3. In the cloud &amp; back</span>
+                <span className="text-[20px] font-extrabold">Check charges &amp; write</span>
+                <span className="text-[17px] text-ink-2">
+                  Your device checks the math; Google reviews the codes and drafts a letter. Your device fills your details back in.
+                </span>
+              </li>
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <footer className="mx-auto flex w-full max-w-[1200px] flex-wrap justify-between gap-4 px-6 pb-10 pt-7 text-[16px] text-ink-3">
+        <span>Built for #BuildHybridAI 2026 with Google Firebase AI Logic and Chrome Gemini Nano.</span>
+        <span>Medical bill checker — not legal or medical advice.</span>
+      </footer>
+    </div>
+  );
+}
