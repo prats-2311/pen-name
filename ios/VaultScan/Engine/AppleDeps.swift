@@ -80,12 +80,13 @@ struct AppleDeps: ScanDeps {
     throw last
   }
 
-  /// Prefer on-device, fall back to the cloud. Only charge lines are accepted, so personal text never reaches the fallback.
+  /// Prefer on-device; fall back to the cloud if the on-device model is missing or fails. Only charge lines are accepted, so personal text never reaches the fallback.
   func explainCharge(_ line: String) async throws -> (text: String, onDevice: Bool) {
     guard let charge = parseCharges(line).first else { throw CloudError.notAChargeLine }
     let prompt = "In two short, plain sentences for a patient, explain what this medical bill item usually is and when it is normally charged. Do not give legal or medical advice.\n\n\(charge.code) \(charge.description)"
-    if SystemLanguageModel.default.isAvailable {
-      return (try await LanguageModelSession(model: SystemLanguageModel.default).respond(to: prompt).content, true)
+    if SystemLanguageModel.default.isAvailable,
+       let local = try? await LanguageModelSession(model: SystemLanguageModel.default).respond(to: prompt).content {
+      return (local, true)
     }
     guard let ai else { throw CloudError.notConfigured }
     return (try await LanguageModelSession(model: ai.geminiLanguageModel(name: Models.explain)).respond(to: prompt).content, false)
