@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { Prepared, ScanResult } from '../engine/pipeline';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -31,7 +31,19 @@ export function Screen3Consent({
   const [selectedPhrase, setSelectedPhrase] = useState('');
   const [manualInput, setManualInput] = useState('');
   const [coverFeedback, setCoverFeedback] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine !== false : true));
   const billRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   const personCovered = prepared.detections.filter((d) => d.source === 'person');
 
@@ -206,8 +218,19 @@ export function Screen3Consent({
         </span>
       </Notice>
 
+      {!isOnline && (
+        <Notice tone="caution" className="mt-4">
+          You&apos;re offline. Your bill is covered and waiting here. Send when you&apos;re back online.
+        </Notice>
+      )}
+
       <div className="mt-7 flex flex-col gap-3">
-        <Button variant="primary" onClick={onSend}>
+        <Button
+          variant="primary"
+          onClick={onSend}
+          disabled={!isOnline}
+          aria-disabled={!isOnline}
+        >
           Send for review
         </Button>
         <Button variant="secondary" onClick={onBack}>

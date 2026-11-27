@@ -1,4 +1,5 @@
 import type { Prepared, ScanResult } from '../engine/pipeline';
+import type { ModelConfig } from '../engine/config';
 import { Chip } from './Chip';
 import { Card } from './Card';
 
@@ -11,6 +12,8 @@ export interface RunTelemetry {
   sending?: boolean;
   sendError?: string | null;
   result?: ScanResult | null;
+  modelConfig?: ModelConfig | null;
+  explanations?: Record<string, { text: string; inferenceSource?: 'on_device' | 'in_cloud' }>;
 }
 
 export function formatSeconds(ms: number): string {
@@ -46,7 +49,7 @@ export function ReceiptPanel({
   telemetry: RunTelemetry;
   compact?: boolean;
 }) {
-  const { inputKind, photoReadMs, photoReading, prepared, preparing, sending, sendError, result } = telemetry;
+  const { inputKind, photoReadMs, photoReading, prepared, preparing, sending, sendError, result, modelConfig, explanations } = telemetry;
 
   let photoValue = 'Waiting for bill';
   if (photoReading) {
@@ -91,9 +94,35 @@ export function ReceiptPanel({
     { label: 'Covering details', value: coverValue },
     { label: 'Bill checks', value: checksValue },
     { label: 'Review', value: reviewValue },
+  ];
+
+  if (modelConfig?.source === 'remote') {
+    rows.push({
+      label: 'Cloud model',
+      value: `${modelConfig.audit} (set by Remote Config)`,
+    });
+  }
+
+  if (explanations && Object.keys(explanations).length > 0) {
+    const list = Object.values(explanations);
+    const onDevice = list.filter((e) => e.inferenceSource === 'on_device').length;
+    const inCloud = list.length - onDevice;
+    let where = 'On this device';
+    if (onDevice > 0 && inCloud > 0) {
+      where = `${onDevice} on this device, ${inCloud} in cloud`;
+    } else if (inCloud > 0) {
+      where = 'In the cloud';
+    }
+    rows.push({
+      label: 'Charge explanation',
+      value: `${where} · ${list.length} ${list.length === 1 ? 'charge explained' : 'charges explained'}`,
+    });
+  }
+
+  rows.push(
     { label: 'Letter filled in', value: letterValue },
     { label: 'App Check', value: 'Protected' },
-  ];
+  );
 
   return (
     <Card className={compact ? 'p-4' : 'p-5'}>

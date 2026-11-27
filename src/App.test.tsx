@@ -240,4 +240,116 @@ describe('VaultScan five-screen flow', () => {
     await user.click(toggleCloud);
     expect(screen.getByTestId('letter-surface')).toHaveTextContent('[PERSON_NAME_1]');
   });
+
+  it('Screen 4 allows quiet "What is this charge?" explanation with on-device or cloud fallback label and receipt note', async () => {
+    const user = userEvent.setup();
+    const explainMock = vi.fn(async (_line: string) => ({
+      text: 'Routine oral acetaminophen for minor pain. Typically charged per tablet during inpatient or ER care.',
+      inferenceSource: 'on_device' as const,
+    }));
+    const deps = makeDeps({
+      explainCharge: explainMock,
+    });
+    render(<App deps={deps} />);
+    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
+    await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
+    await user.click(screen.getByRole('button', { name: /Send for review/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/We found/i);
+    });
+
+    const explainBtns = screen.getAllByRole('button', { name: /What is this charge\?/i });
+    expect(explainBtns.length).toBeGreaterThan(0);
+    await user.click(explainBtns[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Routine oral acetaminophen for minor pain/i)).toBeInTheDocument();
+      expect(screen.getByText(/Answered on your device/i)).toBeInTheDocument();
+    });
+
+    // Check that receipt records the explanation
+    await user.click(screen.getByRole('button', { name: /How this ran/i }));
+    expect(screen.getByText(/Charge explanation/i)).toBeInTheDocument();
+  });
+
+  it('Screen 4 shows cloud fallback label when charge explanation is answered in the cloud', async () => {
+    const user = userEvent.setup();
+    const explainMock = vi.fn(async () => ({
+      text: 'Routine CT head scan without contrast. Billed when imaging is ordered by an attending physician.',
+      inferenceSource: 'in_cloud' as const,
+    }));
+    const deps = makeDeps({
+      explainCharge: explainMock,
+    });
+    render(<App deps={deps} />);
+    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
+    await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
+    await user.click(screen.getByRole('button', { name: /Send for review/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/We found/i);
+    });
+
+    const explainBtns = screen.getAllByRole('button', { name: /What is this charge\?/i });
+    await user.click(explainBtns[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Answered by Gemini in the cloud \(this browser has no on-device model\)/i)).toBeInTheDocument();
+    });
+  });
+
+  it('Screen 3 disables Send button with calm notice when offline, and enables when back online', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+
+    render(<App deps={makeDeps()} />);
+    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
+    await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/What we'll send/i);
+    });
+
+    expect(screen.getByText(/You're offline\. Your bill is covered and waiting here\. Send when you're back online\./i)).toBeInTheDocument();
+    const sendBtn = screen.getByRole('button', { name: /Send for review/i });
+    expect(sendBtn).toBeDisabled();
+
+    // Reconnect
+    act(() => {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+      window.dispatchEvent(new Event('online'));
+    });
+
+    await waitFor(() => {
+      expect(sendBtn).not.toBeDisabled();
+    });
+  });
+
+  it('Receipt shows "Cloud model: X (set by Remote Config)" when source is remote', async () => {
+    const user = userEvent.setup();
+    const deps = makeDeps({
+      modelConfig: Promise.resolve({
+        audit: 'gemini-3.5-flash-custom',
+        auditFallback: 'gemini-3.5-flash-lite',
+        explain: 'gemini-3.5-flash-lite',
+        source: 'remote' as const,
+      }),
+    });
+    render(<App deps={deps} />);
+    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
+    await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
+    await user.click(screen.getByRole('button', { name: /Send for review/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/We found/i);
+    });
+    await user.click(screen.getByRole('button', { name: /How this ran/i }));
+
+    expect(screen.getByText('Cloud model')).toBeInTheDocument();
+    expect(screen.getByText(/gemini-3.5-flash-custom\s*\(set by Remote Config\)/i)).toBeInTheDocument();
+  });
 });

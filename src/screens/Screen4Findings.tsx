@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ScanResult } from '../engine/pipeline';
 import type { Finding } from '../engine/types';
 import { Button } from '../ui/Button';
@@ -26,6 +27,7 @@ export function Screen4Findings({
   onRetry,
   onSeeLetter,
   onOpenReceipt,
+  onExplainCharge,
 }: {
   telemetry: RunTelemetry;
   result?: ScanResult | null;
@@ -35,10 +37,32 @@ export function Screen4Findings({
   onRetry: () => void;
   onSeeLetter: () => void;
   onOpenReceipt: () => void;
+  onExplainCharge?: (line: string) => Promise<{ text: string; inferenceSource?: 'on_device' | 'in_cloud' | undefined }>;
 }) {
   const isLeakBlock = Boolean(sendError && /leak/i.test(sendError));
   const orderedFindings = result ? orderFindings(result.findings) : [];
   const count = orderedFindings.length;
+
+  const [explainStates, setExplainStates] = useState<
+    Record<string, { loading: boolean; text?: string; inferenceSource?: 'on_device' | 'in_cloud'; error?: string }>
+  >({});
+
+  const handleExplain = async (line: string) => {
+    if (!onExplainCharge) return;
+    setExplainStates((prev) => ({ ...prev, [line]: { loading: true } }));
+    try {
+      const res = await onExplainCharge(line);
+      setExplainStates((prev) => ({
+        ...prev,
+        [line]: { loading: false, text: res.text, inferenceSource: res.inferenceSource },
+      }));
+    } catch (e) {
+      setExplainStates((prev) => ({
+        ...prev,
+        [line]: { loading: false, error: e instanceof Error ? e.message : String(e) },
+      }));
+    }
+  };
 
   const distinctAmounts = new Map<string, number>();
   for (const f of orderedFindings) {
@@ -162,6 +186,36 @@ export function Screen4Findings({
 
                   <div className="text-[16px] text-ink-3">
                     Confidence: <strong className="text-ink">{f.confidence}</strong>
+                  </div>
+
+                  <div className="mt-1 border-t border-line/60 pt-2.5">
+                    {!explainStates[f.line] && onExplainCharge && (
+                      <button
+                        type="button"
+                        onClick={() => handleExplain(f.line)}
+                        className="inline-flex min-h-[44px] items-center text-left text-[16px] font-medium text-vault underline underline-offset-4 hover:text-vault-dark"
+                      >
+                        What is this charge?
+                      </button>
+                    )}
+                    {explainStates[f.line]?.loading && (
+                      <span className="text-[16px] text-ink-3">Explaining this charge…</span>
+                    )}
+                    {explainStates[f.line]?.text && (
+                      <div className="rounded-control bg-vault-tint/40 p-3.5 border border-line">
+                        <p className="m-0 text-[16px] leading-relaxed text-ink">{explainStates[f.line].text}</p>
+                        <div className="mt-2 text-[14px] font-bold text-vault-ink">
+                          {explainStates[f.line].inferenceSource === 'on_device'
+                            ? 'Answered on your device'
+                            : 'Answered by Gemini in the cloud (this browser has no on-device model)'}
+                        </div>
+                      </div>
+                    )}
+                    {explainStates[f.line]?.error && (
+                      <div className="text-[15px] text-blocked-ink">
+                        Could not explain this charge ({explainStates[f.line].error}).
+                      </div>
+                    )}
                   </div>
                 </article>
               ))}

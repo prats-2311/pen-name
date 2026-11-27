@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { addCover, runScan, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
+import type { ModelConfig } from './engine/config';
 import { SAMPLE_BILLS, drawBillImage, type SampleBill } from './samples/bills';
 import { Landing } from './screens/Landing';
 import { Screen1AddBill } from './screens/Screen1AddBill';
@@ -12,6 +13,8 @@ import type { RunTelemetry } from './ui/ReceiptPanel';
 
 export interface AppDeps extends ScanDeps {
   nanoReadImage: (base64: string, mimeType: 'image/png' | 'image/jpeg') => Promise<string>;
+  explainCharge?: (line: string) => Promise<{ text: string; inferenceSource?: 'on_device' | 'in_cloud' | undefined }>;
+  modelConfig?: Promise<ModelConfig>;
 }
 
 type ScreenId = 'landing' | 'add' | 'device' | 'consent' | 'findings' | 'letter' | 'receipt';
@@ -21,6 +24,8 @@ async function loadFirebaseDeps(): Promise<AppDeps> {
   return {
     ...mod.firebaseDeps,
     nanoReadImage: mod.nanoReadImage,
+    explainCharge: mod.explainCharge,
+    modelConfig: mod.modelConfig,
   };
 }
 
@@ -42,6 +47,10 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [screen, setScreen] = useState<ScreenId>('landing');
   const [prevScreen, setPrevScreen] = useState<ScreenId>('findings');
   const [nanoReady, setNanoReady] = useState<boolean | null>(null);
+  const [modelConfig, setModelConfig] = useState<ModelConfig | null>(null);
+  const [explanations, setExplanations] = useState<
+    Record<string, { text: string; inferenceSource?: 'on_device' | 'in_cloud' }>
+  >({});
 
   const [inputKind, setInputKind] = useState<'photo' | 'sample' | 'paste' | null>(null);
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
@@ -76,9 +85,18 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   useEffect(() => {
     let active = true;
     resolveDeps()
-      .then((d) => d.nanoAvailable())
-      .then((avail) => {
+      .then(async (d) => {
+        const avail = await d.nanoAvailable().catch(() => false);
         if (active) setNanoReady(avail);
+
+        if (d.modelConfig) {
+          try {
+            const cfg = await d.modelConfig;
+            if (active) setModelConfig(cfg);
+          } catch {
+            // default handles fallback
+          }
+        }
       })
       .catch(() => {
         if (active) setNanoReady(false);
@@ -102,6 +120,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     sending,
     sendError,
     result,
+    modelConfig,
+    explanations,
   };
 
   const resetRunState = () => {
@@ -114,6 +134,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSending(false);
     setSendError(null);
     setResult(null);
+    setExplanations({});
     setLocalStepTimes({ readStatus: 'pending', coverStatus: 'pending', checkStatus: 'pending' });
   };
 
@@ -310,6 +331,16 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onRetry={runCloudSend}
         onSeeLetter={() => setScreen('letter')}
         onOpenReceipt={() => openReceiptFrom('findings')}
+        onExplainCharge={async (line) => {
+          const d = await resolveDeps();
+          if (!d.explainCharge) throw new Error('No explainCharge dependency available.');
+          const res = await d.explainCharge(line);
+          setExplanations((prev) => ({
+            ...prev,
+            [line]: { text: res.text, inferenceSource: res.inferenceSource },
+          }));
+          return res;
+        }}
       />
     );
   }
