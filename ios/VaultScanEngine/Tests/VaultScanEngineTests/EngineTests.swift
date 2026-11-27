@@ -171,3 +171,20 @@ enum FakeError: Error { case boom }
     #expect(parseCharges(joinOCRRows(boxes)).first?.amount == 2450)
   }
 }
+
+@Suite struct ModelLines {
+  @Test func parsesTypeValueLinesLeniently() {
+    let out = """
+    PERSON_NAME | Sarah Jenkins
+    Date of birth | 04/12/1989
+    - SSN | 942-01-8492
+    TYPE: insurance ID, value: BCBS-A89210492
+    BILLING_DATE | 11/04/2026
+    nothing useful here
+    """
+    let d = parseModelPiiLines(out)
+    #expect(d.map(\.value) == ["Sarah Jenkins", "04/12/1989", "942-01-8492", "BCBS-A89210492"])
+    #expect(d.map(\.type) == [.personName, .dateOfBirth, .ssn, .insuranceId])
+    #expect(d.allSatisfy { $0.source == .model })
+  }
+}

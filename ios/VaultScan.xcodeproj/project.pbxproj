@@ -12,11 +12,13 @@
 		536DC5AD1AA2D72436F07971 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 760DE0908C4F598E1B1C3366 /* GoogleService-Info.plist */; };
 		6D13F71DB7654D96BA3C2B6C /* SpikeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485C1A70F29971634DFC1631 /* SpikeView.swift */; };
 		91CCC9B3448D9AB1EE8D7871 /* VaultScanEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 51954133C13B8AC189604BEA /* VaultScanEngine */; };
+		92F62013C888EB9186F33973 /* bills-dev.json in Resources */ = {isa = PBXBuildFile; fileRef = 21B67E54E1D3051A1386CAB9 /* bills-dev.json */; };
 		B3EC9001E6940819D6D997D8 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F4C2E6806D6D9EDB885012F /* Theme.swift */; };
 		B8BC29439F4BB0B27BD62136 /* ScanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 751B96930AC79F6CFB9109C7 /* ScanModel.swift */; };
 		C8922288B60BF5016E2F2A93 /* VaultScanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF2838E10E767D810EEEE63 /* VaultScanApp.swift */; };
 		CBAFF7D570189B39C3216E34 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = A96B7F3B2A10BF7AB10F714D /* FirebaseAILogic */; };
 		DC1A162093D824C063D9F936 /* AtkinsonHyperlegibleNext.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 91D05E7546D07B142027AC0F /* AtkinsonHyperlegibleNext.ttf */; };
+		DE2203964D5A13047CBC4E53 /* bills-heldout.json in Resources */ = {isa = PBXBuildFile; fileRef = E573646C5B25C59B4CCE2EF3 /* bills-heldout.json */; };
 		E114956130C4D97F587F1C6F /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3AFF54F698815FDB737FFA /* Screens.swift */; };
 		E4CFB4D5E3B0312A9C5A788B /* AppleDeps.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5C0E78B7AB1D4DA004225D5 /* AppleDeps.swift */; };
 		EA0C21FCB7BBF06698DA27E1 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 64FC53226DF8F1109C26FBE5 /* OFL.txt */; };
@@ -24,6 +26,7 @@
 
 /* Begin PBXFileReference section */
 		1F4C2E6806D6D9EDB885012F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		21B67E54E1D3051A1386CAB9 /* bills-dev.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "bills-dev.json"; sourceTree = "<group>"; };
 		429A72898202E6486DD7313A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		485C1A70F29971634DFC1631 /* SpikeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpikeView.swift; sourceTree = "<group>"; };
 		64FC53226DF8F1109C26FBE5 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
@@ -36,6 +39,7 @@
 		C7286BB1DCDC8FD667D6A3B0 /* VaultScan.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VaultScan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D5C0E78B7AB1D4DA004225D5 /* AppleDeps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleDeps.swift; sourceTree = "<group>"; };
 		DA3AFF54F698815FDB737FFA /* Screens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screens.swift; sourceTree = "<group>"; };
+		E573646C5B25C59B4CCE2EF3 /* bills-heldout.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "bills-heldout.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -85,10 +89,20 @@
 				485C1A70F29971634DFC1631 /* SpikeView.swift */,
 				BBF2838E10E767D810EEEE63 /* VaultScanApp.swift */,
 				400BFA29090E6857EFE364AC /* Engine */,
+				D89909B42E62B2726492959C /* EvalData */,
 				DF1C72A2C6F8B447510FE4C4 /* Fonts */,
 				DDCA152250C4A81441B83C93 /* UI */,
 			);
 			path = VaultScan;
+			sourceTree = "<group>";
+		};
+		D89909B42E62B2726492959C /* EvalData */ = {
+			isa = PBXGroup;
+			children = (
+				21B67E54E1D3051A1386CAB9 /* bills-dev.json */,
+				E573646C5B25C59B4CCE2EF3 /* bills-heldout.json */,
+			);
+			path = EvalData;
 			sourceTree = "<group>";
 		};
 		DDCA152250C4A81441B83C93 /* UI */ = {
@@ -186,6 +200,8 @@
 				DC1A162093D824C063D9F936 /* AtkinsonHyperlegibleNext.ttf in Resources */,
 				536DC5AD1AA2D72436F07971 /* GoogleService-Info.plist in Resources */,
 				EA0C21FCB7BBF06698DA27E1 /* OFL.txt in Resources */,
+				92F62013C888EB9186F33973 /* bills-dev.json in Resources */,
+				DE2203964D5A13047CBC4E53 /* bills-heldout.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

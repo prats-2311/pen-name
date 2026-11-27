@@ -37,6 +37,7 @@ struct RootView: View {
   /// Launch with `-autoflow er` (or xray/lab) to walk the real flow unattended, for screenshots and checks.
   private func autoflow() async {
     let args = ProcessInfo.processInfo.arguments
+    if let i = args.firstIndex(of: "-eval"), args.indices.contains(i + 1) { await runEval(args[i + 1]); return }
     guard let i = args.firstIndex(of: "-autoflow"), args.indices.contains(i + 1),
           let bill = sampleBills.first(where: { $0.id == args[i + 1] }) else { return }
     let stopAt = args.firstIndex(of: "-stopAt").flatMap { args.indices.contains($0 + 1) ? Int(args[$0 + 1]) : nil } ?? 5
@@ -52,6 +53,20 @@ struct RootView: View {
     for f in model.result?.findings ?? [] { print("[flow] finding [\(f.source.rawValue)] \(f.issue) | \(f.line) | \(f.amount)") }
     print("[flow] letter:\n\(model.result?.letter ?? "")")
     if stopAt >= 5 { model.step = .letter }
+  }
+
+  /// Runs the on-device half (rules + Apple Foundation Models) over the shared eval bills. Never calls the cloud.
+  private func runEval(_ set: String) async {
+    struct Bill: Decodable { let id: String; let text: String }
+    guard let url = Bundle.main.url(forResource: "bills-\(set)", withExtension: "json"),
+          let bills = try? JSONDecoder().decode([Bill].self, from: Data(contentsOf: url)) else { print("[eval] missing data"); return }
+    for b in bills {
+      let p = await prepare(b.text, model.deps)
+      let row: [String: Any] = ["id": b.id, "safeText": p.safeText, "localEngine": p.localEngine.rawValue,
+                                "localError": p.localError ?? NSNull(), "localMs": Int(p.localSeconds * 1000)]
+      if let data = try? JSONSerialization.data(withJSONObject: row), let line = String(data: data, encoding: .utf8) { print("[eval] \(line)") }
+    }
+    print("[eval-done]")
   }
   #endif
 }

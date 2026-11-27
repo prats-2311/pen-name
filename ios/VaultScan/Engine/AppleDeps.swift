@@ -10,14 +10,6 @@ import FirebaseCore
 import FirebaseAILogic
 import VaultScanEngine
 
-@Generable struct PiiItem {
-  @Guide(description: "One of: PERSON_NAME, DATE_OF_BIRTH, SSN, INSURANCE_ID, ADDRESS, ACCOUNT_NUMBER, PHONE, EMAIL")
-  var type: String
-  @Guide(description: "The value copied exactly as written in the bill")
-  var value: String
-}
-@Generable struct PiiList { var items: [PiiItem] }
-
 @Generable struct AuditFinding {
   @Guide(description: "The bill line, copied as written") var line: String
   @Guide(description: "Short plain-words name of the possible issue") var issue: String
@@ -50,12 +42,22 @@ struct AppleDeps: ScanDeps {
 
   func onDeviceAvailable() async -> Bool { SystemLanguageModel.default.isAvailable }
 
+  /// Apple's model reading the person's own bill is a content transformation, so it uses Apple's permissive
+  /// guardrails (plain-text output only); the default guardrails refuse bills because they contain personal data.
+  private static let piiModel = SystemLanguageModel(guardrails: .permissiveContentTransformations)
+
   func onDeviceFindPii(_ text: String) async throws -> [Detection] {
-    let session = LanguageModelSession(model: SystemLanguageModel.default, instructions:
-      "You find personal details in medical bills. Never list provider names, billing dates, codes or prices.")
-    let r = try await session.respond(to: "List every personal detail that identifies the patient or their accounts in this bill.\n\n\(text)",
-                                      generating: PiiList.self)
-    return r.content.items.compactMap { item in PiiType(modelLabel: item.type).map { Detection(type: $0, value: item.value, source: .model) } }
+    let session = LanguageModelSession(model: Self.piiModel, instructions:
+      "You find personal details in the user's own medical bill so the app can hide them. Never list provider names, billing dates, codes or prices.")
+    let r = try await session.respond(to: """
+      List every personal detail that identifies the patient or their accounts in this bill: names, date of birth, SSN, \
+      insurance or member IDs, home address, account or record numbers, phone, email.
+      Write one per line exactly as: TYPE | value
+      TYPE is one of PERSON_NAME, DATE_OF_BIRTH, SSN, INSURANCE_ID, ADDRESS, ACCOUNT_NUMBER, PHONE, EMAIL. Copy each value exactly. Nothing else.
+
+      \(text)
+      """)
+    return parseModelPiiLines(r.content)
   }
 
   func cloudAudit(_ safeText: String) async throws -> AuditResult {
