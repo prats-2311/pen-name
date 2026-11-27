@@ -6,7 +6,7 @@ export type PiiType = (typeof PII_TYPES)[number];
 export interface Detection {
   type: PiiType;
   value: string;
-  source: 'rules' | 'nano' | 'both';
+  source: 'rules' | 'nano' | 'both' | 'person';
 }
 
 export interface Finding {

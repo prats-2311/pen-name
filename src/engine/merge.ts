@@ -12,7 +12,7 @@ export function mergeDetections(text: string, rules: Detection[], nano: Detectio
     if (!value || value.length < 2 || !ALLOWED.has(d.type) || !text.includes(value)) continue;
     const prev = byValue.get(value);
     if (!prev) byValue.set(value, { ...d, value });
-    else if (prev.source !== d.source) prev.source = 'both';
+    else if (prev.source !== d.source && prev.source !== 'person') prev.source = 'both';
   }
   return [...byValue.values()];
 }

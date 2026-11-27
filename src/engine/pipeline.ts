@@ -73,4 +73,13 @@ async function send(prepared: Prepared, deps: ScanDeps): Promise<ScanResult> {
   };
 }
 
+// The person taps a word or phrase on the "What we'll send" screen to cover it too.
+export function addCover(prepared: Prepared, value: string): Prepared {
+  const v = value.trim();
+  if (!v || !prepared.rawText.includes(v) || prepared.detections.some((d) => d.value === v)) return prepared;
+  const detections = [...prepared.detections, { type: 'OTHER' as const, value: v, source: 'person' as const }];
+  const { safeText, tokenMap } = tokenize(prepared.rawText, detections);
+  return { ...prepared, detections, safeText, tokenMap, deviceFindings: checkBill(safeText) };
+}
+
 export const runScan = { prepare, send };

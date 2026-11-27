@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { findByRules } from './rules';
 import { mergeDetections, PII_TYPES } from './merge';
 import { tokenize, restore, findLeaks } from './tokens';
-import { runScan, type ScanDeps } from './pipeline';
+import { runScan, addCover, type ScanDeps } from './pipeline';
 
 const BILL = `MEMORIAL REGIONAL HEALTH SYSTEM
 Patient: Sarah Jenkins   DOB: 04/12/1989
@@ -134,6 +134,18 @@ describe('pipeline', () => {
     expect(prepared.deviceFindings.map((f) => f.issue)).toContain('Same code billed twice');
     const result = await runScan.send(prepared, d);
     expect(result.findings.map((f) => f.source)).toEqual(expect.arrayContaining(['device', 'cloud']));
+  });
+  it('addCover lets the person cover a phrase the engine missed, everywhere it appears', async () => {
+    const d = deps();
+    const prepared = await runScan.prepare(BILL + '\nRef: Dr. Patel referral', d);
+    const covered = addCover(prepared, 'Dr. Patel');
+    expect(covered.safeText).not.toContain('Dr. Patel');
+    expect(covered.safeText).toContain('[OTHER_1]');
+    expect(covered.detections.find((x) => x.value === 'Dr. Patel')!.source).toBe('person');
+    expect(addCover(covered, 'not in the bill')).toBe(covered);
+    const result = await runScan.send(covered, d);
+    expect(findLeaks((d.cloudAudit as ReturnType<typeof vi.fn>).mock.calls[0][0], ['Dr. Patel'])).toEqual([]);
+    expect(result).toBeDefined();
   });
   it('refuses to send if the guard finds a leak', async () => {
     const d = deps();
