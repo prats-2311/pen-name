@@ -2,28 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  body {
-    @apply bg-sre-dark text-slate-100 font-sans;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: #F7F6F2;
+  color: #161B22;
+  font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #1E40AF;
+  outline-offset: 3px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vs-scan {
+    animation: vs-scan 1.8s ease-in-out infinite;
+  }
+  .vs-settle {
+    animation: vs-settle 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }
 
-/* Custom dark scrollbars for terminal-grade feel */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+@keyframes vs-scan {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(58px); }
+  100% { transform: translateY(0); }
 }
 
-::-webkit-scrollbar-track {
-  background: #0a0d14;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #1f293d;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+@keyframes vs-settle {
+  from {
+    opacity: 0.45;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
