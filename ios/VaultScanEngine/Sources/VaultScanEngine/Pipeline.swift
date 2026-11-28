@@ -43,7 +43,7 @@ public struct LeakError: Error, LocalizedError {
   public var errorDescription: String? { "Blocked: \(count) personal detail(s) would leak to the cloud" }
 }
 
-public func prepare(_ rawText: String, _ deps: some ScanDeps) async -> Prepared {
+public func prepare(_ rawText: String, _ deps: some ScanDeps, profile: PrivacyProfile? = nil) async -> Prepared {
   let start = Date()
   let rules = findByRules(rawText)
   var model: [Detection] = []
@@ -52,7 +52,8 @@ public func prepare(_ rawText: String, _ deps: some ScanDeps) async -> Prepared 
   if await deps.onDeviceAvailable() {
     do { model = try await deps.onDeviceFindPii(rawText); engine = .rulesAndModel } catch { localError = "\(error)" }
   }
-  let detections = mergeDetections(rawText, rules: rules, model: model)
+  let found = mergeDetections(rawText, rules: rules, model: model)
+  let detections = profile.map { applyProfile(rawText, found, $0) } ?? found
   let (safe, map) = tokenize(rawText, detections)
   var p = Prepared(rawText: rawText, safeText: safe, tokenMap: map, detections: detections, localEngine: engine, localError: localError,
                    deviceFindings: [], context: deriveContext(rawText, detections), contextOn: ContextChoices(), localSeconds: 0)
@@ -91,6 +92,17 @@ public func addCover(_ p: Prepared, _ value: String) -> Prepared {
   guard !v.isEmpty, p.rawText.contains(v), !p.detections.contains(where: { $0.value == v }) else { return p }
   var out = p
   out.detections.append(Detection(type: .other, value: v, source: .person))
+  (out.safeText, out.tokenMap) = tokenize(p.rawText, out.detections)
+  out.deviceFindings = deviceChecks(out)
+  return out
+}
+
+/// The person uncovers one item for this bill only (e.g. something their profile covered). IDs, SSNs, birth dates and
+/// contact details stay covered.
+public func uncover(_ p: Prepared, _ value: String) -> Prepared {
+  guard let d = p.detections.first(where: { $0.value == value }), !protectedTypes.contains(d.type) else { return p }
+  var out = p
+  out.detections.removeAll { $0.value == value }
   (out.safeText, out.tokenMap) = tokenize(p.rawText, out.detections)
   out.deviceFindings = deviceChecks(out)
   return out

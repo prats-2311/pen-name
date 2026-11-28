@@ -240,7 +240,7 @@ struct OnDeviceView: View {
     }
   }
   func sourceLabel(_ s: DetectionSource) -> String {
-    switch s { case .rules: "Rules"; case .model: "Apple model"; case .both: "Both"; case .person: "You" }
+    switch s { case .rules: "Rules"; case .model: "Apple model"; case .both: "Both"; case .person: "You"; case .profile: "Your profile" }
   }
 }
 

@@ -14,5 +14,23 @@ public func mergeDetections(_ text: String, rules: [Detection], model: [Detectio
       order.append(v)
     }
   }
-  return order.compactMap { byValue[$0] }
+  let all = order.compactMap { byValue[$0] }
+  // Drop a value that only ever appears inside a longer detected value (the street line of a full address).
+  return all.filter { d in !onlyInsideLonger(text, d.value, all.map(\.value).filter { $0.count > d.value.count && $0.contains(d.value) }) }
+}
+
+private func positions(_ text: String, _ v: String) -> [Range<String.Index>] {
+  var out: [Range<String.Index>] = []
+  var from = text.startIndex
+  while from < text.endIndex, let r = text.range(of: v, range: from..<text.endIndex) {
+    out.append(r)
+    from = text.index(after: r.lowerBound)
+  }
+  return out
+}
+
+private func onlyInsideLonger(_ text: String, _ v: String, _ longer: [String]) -> Bool {
+  guard !longer.isEmpty else { return false }
+  let spans = longer.flatMap { positions(text, $0) }
+  return positions(text, v).allSatisfy { p in spans.contains { $0.lowerBound <= p.lowerBound && p.upperBound <= $0.upperBound } }
 }
