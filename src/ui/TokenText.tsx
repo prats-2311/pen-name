@@ -10,8 +10,36 @@ const TYPE_LABELS: Record<string, string> = {
   ACCOUNT_NUMBER: 'Account #',
   PHONE: 'Phone',
   EMAIL: 'Email',
+  PROVIDER_NAME: 'Doctor or hospital',
+  SERVICE_DATE: 'Service date',
   OTHER: 'Covered by you',
 };
+
+export function renderHighlightedValues(text: string, values: string[], animateSettle = false) {
+  const unique = Array.from(new Set(values.filter((v) => v && text.includes(v)))).sort(
+    (a, b) => b.length - a.length
+  );
+  if (unique.length === 0) return text;
+
+  const escaped = unique.map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp(`(${escaped.join('|')})`, 'g');
+  const parts = text.split(re);
+  const valueSet = new Set(unique);
+
+  return parts.map((part, idx) => {
+    if (valueSet.has(part)) {
+      return (
+        <span
+          key={idx}
+          className={`${animateSettle ? 'vs-settle ' : ''}inline rounded-md bg-covered-tint px-1.5 py-0.5 font-bold text-covered-ink`}
+        >
+          {part}
+        </span>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
 
 export function formatTokenLabel(token: string): string {
   const m = token.match(/^\[([A-Z_]+)_(\d+)\]$/);

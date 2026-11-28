@@ -13,6 +13,7 @@ export function Screen1AddBill({
   onPickPhoto,
   onPickSample,
   onSubmitPaste,
+  onTakeToAnyAi,
 }: {
   nanoReady: boolean | null;
   result?: ScanResult | null;
@@ -20,6 +21,7 @@ export function Screen1AddBill({
   onPickPhoto: (file: File) => void;
   onPickSample: (bill: SampleBill) => void;
   onSubmitPaste: (text: string) => void;
+  onTakeToAnyAi?: () => void;
 }) {
   const [pastedText, setPastedText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -131,10 +133,15 @@ export function Screen1AddBill({
         />
       </section>
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-col gap-2">
         <Button variant="secondary" onClick={handlePasteContinue}>
           Continue with pasted text
         </Button>
+        {onTakeToAnyAi && (
+          <Button variant="quiet" onClick={onTakeToAnyAi}>
+            Get a safe copy for ChatGPT or Gemini
+          </Button>
+        )}
       </div>
     </ScreenShell>
   );

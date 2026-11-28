@@ -98,6 +98,27 @@ export const SAMPLE_BILLS: SampleBill[] = [
   },
 ].map((b) => ({ ...b, text: b.lines.join('\n') }));
 
+const EOB_LINES = [
+  'AETNA HEALTH PLAN — EXPLANATION OF BENEFITS',
+  'Member ID: AET-441092   Claim Date: 11/04/2026',
+  'Dear Maria Alvarez, your claim from Memorial Regional Health System has been processed.',
+  'CPT 99285  Emergency Dept Visit, Level 5          $2,450.00',
+  'CPT 99285  Emergency Dept Physician Review, L5    $1,850.00',
+  'CPT 80053  Comprehensive Metabolic Panel            $420.00',
+  'RX 00045   Acetaminophen 500mg                       $92.00',
+  'Amount you owe: $4,812.00',
+];
+
+export const SAMPLE_EOB: SampleBill = {
+  id: 'eob',
+  title: 'Insurance Explanation of Benefits',
+  facility: 'Aetna Health Plan',
+  patientLabel: 'Maria Alvarez',
+  printedTotal: '$4,812.00',
+  lines: EOB_LINES,
+  text: EOB_LINES.join('\n'),
+};
+
 /** Renders a realistic synthetic medical bill PNG image from text lines, mirroring src/spike/spike.ts. */
 export function drawBillImage(lines: string[]): { dataUrl: string; base64: string } | null {
   if (typeof document === 'undefined' || (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent))) {

@@ -1,5 +1,6 @@
 import type { Prepared, ScanResult } from '../engine/pipeline';
 import type { ModelConfig } from '../engine/config';
+import type { ShareBundle } from '../engine/share';
 import { Chip } from './Chip';
 import { Card } from './Card';
 
@@ -14,6 +15,15 @@ export interface RunTelemetry {
   result?: ScanResult | null;
   modelConfig?: ModelConfig | null;
   explanations?: Record<string, { text: string; inferenceSource?: 'on_device' | 'in_cloud' }>;
+}
+
+export interface ShareTelemetry {
+  docCount: number;
+  preparing?: boolean;
+  bundle?: ShareBundle | null;
+  safeCopyChars?: number | null;
+  safeCopyBlocked?: string | null;
+  restoredCount?: number | null;
 }
 
 export function formatSeconds(ms: number): string {
@@ -44,11 +54,74 @@ function summarizeDetections(prepared: Prepared): string {
 
 export function ReceiptPanel({
   telemetry,
+  shareTelemetry,
   compact = false,
 }: {
-  telemetry: RunTelemetry;
+  telemetry?: RunTelemetry;
+  shareTelemetry?: ShareTelemetry;
   compact?: boolean;
 }) {
+  if (shareTelemetry) {
+    const { docCount, preparing, bundle, safeCopyChars, safeCopyBlocked, restoredCount } = shareTelemetry;
+    const tokenCount = bundle ? Object.keys(bundle.tokenMap).length : 0;
+    const engineLabel = bundle?.localEngine === 'rules+nano' ? 'Rules + Gemini Nano' : 'Rules only';
+    const rows = [
+      {
+        label: 'Sending',
+        value: 'Nothing sent anywhere by VaultScan (you choose where it goes)',
+      },
+      {
+        label: 'Covering details',
+        value: preparing
+          ? 'Running on this device…'
+          : bundle
+            ? `${engineLabel}, on this device · ${formatSeconds(bundle.localMs)}`
+            : 'Waiting',
+      },
+      {
+        label: 'Documents covered',
+        value: `${docCount} ${docCount === 1 ? 'document' : 'documents'}`,
+      },
+      {
+        label: 'Details covered',
+        value: bundle ? `${tokenCount} ${tokenCount === 1 ? 'detail' : 'details'}` : 'Waiting',
+      },
+      {
+        label: 'Safe copy',
+        value: safeCopyBlocked
+          ? 'Blocked on this device'
+          : safeCopyChars !== undefined && safeCopyChars !== null
+            ? `${safeCopyChars} characters`
+            : 'Ready when covered',
+      },
+      {
+        label: 'Reply filled in',
+        value:
+          restoredCount !== undefined && restoredCount !== null
+            ? `On this device · ${restoredCount} ${restoredCount === 1 ? 'detail' : 'details'}`
+            : 'Waiting for reply',
+      },
+    ];
+
+    return (
+      <Card className={compact ? 'p-4' : 'p-5'}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+          <h2 className="text-[19px] font-bold text-ink">How this ran</h2>
+          <Chip tone="covered">On this device only</Chip>
+        </div>
+        <dl className="divide-y divide-line">
+          {rows.map((row) => (
+            <div key={row.label} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+              <dt className="text-[16px] font-bold text-ink">{row.label}</dt>
+              <dd className="tabular m-0 text-[16px] leading-snug text-ink-2 sm:text-right">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+    );
+  }
+
+  if (!telemetry) return null;
   const { inputKind, photoReadMs, photoReading, prepared, preparing, sending, sendError, result, modelConfig, explanations } = telemetry;
 
   let photoValue = 'Waiting for bill';

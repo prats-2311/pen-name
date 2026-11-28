@@ -1,7 +1,18 @@
 import type { ReactNode } from 'react';
 import type { ScanResult } from '../engine/pipeline';
 import { ArrowLeftIcon, CloudIcon, LockKeyIcon } from './icons';
-import { ReceiptPanel, type RunTelemetry } from './ReceiptPanel';
+import { ReceiptPanel, type RunTelemetry, type ShareTelemetry } from './ReceiptPanel';
+
+export function ShareStatusPill({ readyForUser }: { readyForUser: boolean }) {
+  return (
+    <div className="inline-flex min-h-[34px] max-w-full items-center gap-2 rounded-full bg-covered-tint px-3 py-1 text-[16px] font-bold leading-tight text-covered-ink">
+      <LockKeyIcon aria-hidden="true" size={18} weight="bold" className="flex-none" />
+      <span className="break-words">
+        {readyForUser ? 'VaultScan sends nothing — you choose where it goes' : 'Nothing sent yet'}
+      </span>
+    </div>
+  );
+}
 
 export function PrivacyStatusPill({ result }: { result?: ScanResult | null }) {
   if (result) {
@@ -27,7 +38,9 @@ export function ScreenShell({
   onBack,
   backLabel = 'Back',
   result,
+  statusPill,
   telemetry,
+  shareTelemetry,
   showReceiptSidebar = false,
   onOpenReceipt,
   children,
@@ -36,7 +49,9 @@ export function ScreenShell({
   onBack?: () => void;
   backLabel?: string;
   result?: ScanResult | null;
+  statusPill?: ReactNode;
   telemetry?: RunTelemetry;
+  shareTelemetry?: ShareTelemetry;
   showReceiptSidebar?: boolean;
   onOpenReceipt?: () => void;
   children: ReactNode;
@@ -65,7 +80,7 @@ export function ScreenShell({
           <span className="text-[18px] font-bold text-ink">VaultScan</span>
           {stepLabel && <span className="ml-2 text-[16px] font-bold text-ink-3">{stepLabel}</span>}
         </div>
-        <PrivacyStatusPill result={result} />
+        {statusPill ?? <PrivacyStatusPill result={result} />}
       </header>
 
       <div
@@ -90,9 +105,9 @@ export function ScreenShell({
           )}
         </main>
 
-        {showReceiptSidebar && telemetry && (
+        {showReceiptSidebar && (telemetry || shareTelemetry) && (
           <aside data-print-hide aria-label="How this ran" className="hidden lg:sticky lg:top-6 lg:block">
-            <ReceiptPanel telemetry={telemetry} compact />
+            <ReceiptPanel telemetry={telemetry} shareTelemetry={shareTelemetry} compact />
           </aside>
         )}
       </div>

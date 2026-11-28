@@ -10,7 +10,12 @@ import { Screen3Consent } from './screens/Screen3Consent';
 import { Screen4Findings } from './screens/Screen4Findings';
 import { Screen5Letter } from './screens/Screen5Letter';
 import { ReceiptScreen } from './screens/ReceiptScreen';
-import type { RunTelemetry } from './ui/ReceiptPanel';
+import { ShareS1AddDocs } from './screens/ShareS1AddDocs';
+import { ShareS2Covered } from './screens/ShareS2Covered';
+import { ShareS3SafeCopy } from './screens/ShareS3SafeCopy';
+import { ShareS4Restore } from './screens/ShareS4Restore';
+import { prepareShare, type ShareBundle, type SourceDoc } from './engine/share';
+import type { RunTelemetry, ShareTelemetry } from './ui/ReceiptPanel';
 
 export interface AppDeps extends ScanDeps {
   nanoReadImage: (base64: string, mimeType: 'image/png' | 'image/jpeg') => Promise<string>;
@@ -18,7 +23,19 @@ export interface AppDeps extends ScanDeps {
   modelConfig?: Promise<ModelConfig>;
 }
 
-type ScreenId = 'landing' | 'add' | 'device' | 'consent' | 'findings' | 'letter' | 'receipt';
+type ScreenId =
+  | 'landing'
+  | 'add'
+  | 'device'
+  | 'consent'
+  | 'findings'
+  | 'letter'
+  | 'receipt'
+  | 'share-add'
+  | 'share-covered'
+  | 'share-copy'
+  | 'share-restore'
+  | 'share-receipt';
 
 async function loadFirebaseDeps(): Promise<AppDeps> {
   const mod = await import('./engine/firebase');
@@ -80,6 +97,12 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [sendError, setSendError] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
 
+  // Share ("Take it to any AI") path state
+  const [shareDocs, setShareDocs] = useState<SourceDoc[]>([]);
+  const [sharePreparing, setSharePreparing] = useState(false);
+  const [shareBundle, setShareBundle] = useState<ShareBundle | null>(null);
+  const [shareRestoredCount, setShareRestoredCount] = useState<number | null>(null);
+
   const [localStepTimes, setLocalStepTimes] = useState<{
     readMs?: number;
     readStatus: 'pending' | 'running' | 'done' | 'error';
@@ -139,6 +162,48 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     result,
     modelConfig,
     explanations,
+  };
+
+  const shareTelemetry: ShareTelemetry = {
+    docCount: shareBundle ? shareBundle.docs.length : shareDocs.length,
+    preparing: sharePreparing,
+    bundle: shareBundle,
+    restoredCount: shareRestoredCount,
+  };
+
+  const resetShareState = () => {
+    setShareDocs([]);
+    setSharePreparing(false);
+    setShareBundle(null);
+    setShareRestoredCount(null);
+  };
+
+  const handleShareReadPhoto = async (file: File) => {
+    const d = await resolveDeps();
+    const { base64, mimeType } = await fileToBase64(file);
+    const text = await d.nanoReadImage(base64, mimeType);
+    if (!text.trim()) throw new Error('Could not read any text from that photo.');
+    setShareDocs((prev) => [
+      ...prev,
+      { id: `photo-${Date.now()}`, name: file.name || 'bill-photo.jpg', text },
+    ]);
+  };
+
+  const handleShareCoverAll = async () => {
+    if (shareDocs.length === 0) return;
+    setSharePreparing(true);
+    try {
+      const d = await resolveDeps();
+      const b = await prepareShare(shareDocs, {
+        nanoAvailable: d.nanoAvailable,
+        nanoFindPii: d.nanoFindPii,
+      });
+      setShareBundle(b);
+      setShareRestoredCount(null);
+      setScreen('share-covered');
+    } finally {
+      setSharePreparing(false);
+    }
   };
 
   const resetRunState = () => {
@@ -283,6 +348,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         result={result}
         onCheckBill={() => setScreen('add')}
         onTrySample={() => setScreen('add')}
+        onTakeToAnyAi={() => setScreen('share-add')}
       />
     );
   }
@@ -296,6 +362,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onPickPhoto={startWithPhoto}
         onPickSample={startWithSample}
         onSubmitPaste={(text) => startWithText(text, 'paste')}
+        onTakeToAnyAi={() => setScreen('share-add')}
       />
     );
   }
@@ -384,10 +451,76 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     );
   }
 
+  if (screen === 'share-add') {
+    return (
+      <ShareS1AddDocs
+        nanoReady={nanoReady}
+        docs={shareDocs}
+        preparing={sharePreparing}
+        shareTelemetry={shareTelemetry}
+        onBack={() => setScreen('landing')}
+        onAddDoc={(doc) => setShareDocs((prev) => [...prev, doc])}
+        onAddSamples={(samples) => {
+          setShareDocs((prev) => {
+            const ids = new Set(prev.map((d) => d.id));
+            return [...prev, ...samples.filter((s) => !ids.has(s.id))];
+          });
+        }}
+        onRemoveDoc={(id) => setShareDocs((prev) => prev.filter((d) => d.id !== id))}
+        onReadPhoto={handleShareReadPhoto}
+        onCoverAll={handleShareCoverAll}
+        onOpenReceipt={() => openReceiptFrom('share-add')}
+      />
+    );
+  }
+
+  if (screen === 'share-covered' && shareBundle) {
+    return (
+      <ShareS2Covered
+        bundle={shareBundle}
+        shareTelemetry={shareTelemetry}
+        onUpdateBundle={setShareBundle}
+        onBack={() => setScreen('share-add')}
+        onNext={() => setScreen('share-copy')}
+        onOpenReceipt={() => openReceiptFrom('share-covered')}
+      />
+    );
+  }
+
+  if (screen === 'share-copy' && shareBundle) {
+    return (
+      <ShareS3SafeCopy
+        bundle={shareBundle}
+        shareTelemetry={shareTelemetry}
+        onBack={() => setScreen('share-covered')}
+        onHaveReply={() => setScreen('share-restore')}
+        onOpenReceipt={() => openReceiptFrom('share-copy')}
+      />
+    );
+  }
+
+  if (screen === 'share-restore' && shareBundle) {
+    return (
+      <ShareS4Restore
+        bundle={shareBundle}
+        shareTelemetry={shareTelemetry}
+        onRecordRestored={setShareRestoredCount}
+        onBack={() => setScreen('share-copy')}
+        onStartOver={() => {
+          resetShareState();
+          setScreen('share-add');
+        }}
+        onOpenReceipt={() => openReceiptFrom('share-restore')}
+      />
+    );
+  }
+
+  const isShareReceipt = prevScreen.startsWith('share-');
   return (
     <ReceiptScreen
-      telemetry={telemetry}
-      result={result}
+      telemetry={isShareReceipt ? undefined : telemetry}
+      shareTelemetry={isShareReceipt ? shareTelemetry : undefined}
+      result={isShareReceipt ? undefined : result}
       onBack={() => setScreen(prevScreen)}
     />
   );

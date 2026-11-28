@@ -1,19 +1,25 @@
 import type { ScanResult } from '../engine/pipeline';
 import { Button } from '../ui/Button';
-import { ReceiptPanel, type RunTelemetry } from '../ui/ReceiptPanel';
-import { ScreenShell } from '../ui/ScreenShell';
+import { ReceiptPanel, type RunTelemetry, type ShareTelemetry } from '../ui/ReceiptPanel';
+import { ScreenShell, ShareStatusPill } from '../ui/ScreenShell';
 
 export function ReceiptScreen({
   telemetry,
+  shareTelemetry,
   result,
   onBack,
 }: {
-  telemetry: RunTelemetry;
+  telemetry?: RunTelemetry;
+  shareTelemetry?: ShareTelemetry;
   result?: ScanResult | null;
   onBack: () => void;
 }) {
   return (
-    <ScreenShell onBack={onBack} result={result}>
+    <ScreenShell
+      onBack={onBack}
+      result={result}
+      statusPill={shareTelemetry ? <ShareStatusPill readyForUser={Boolean(shareTelemetry.bundle)} /> : undefined}
+    >
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
         How this ran
       </h1>
@@ -22,7 +28,7 @@ export function ReceiptScreen({
       </p>
 
       <div className="mt-5">
-        <ReceiptPanel telemetry={telemetry} />
+        <ReceiptPanel telemetry={telemetry} shareTelemetry={shareTelemetry} />
       </div>
 
       <div className="mt-7">

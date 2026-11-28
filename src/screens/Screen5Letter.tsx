@@ -5,37 +5,12 @@ import { Card } from '../ui/Card';
 import { Notice } from '../ui/Notice';
 import type { RunTelemetry } from '../ui/ReceiptPanel';
 import { ScreenShell } from '../ui/ScreenShell';
+import { renderHighlightedValues } from '../ui/TokenText';
 import { CopyIcon, DownloadSimpleIcon, PrinterIcon } from '../ui/icons';
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function renderHighlightedLetter(letter: string, restoredValues: string[], animateSettle: boolean) {
-  const unique = Array.from(new Set(restoredValues.filter((v) => v && letter.includes(v)))).sort(
-    (a, b) => b.length - a.length
-  );
-  if (unique.length === 0) return letter;
-
-  const escaped = unique.map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const re = new RegExp(`(${escaped.join('|')})`, 'g');
-  const parts = letter.split(re);
-  const valueSet = new Set(unique);
-
-  return parts.map((part, idx) => {
-    if (valueSet.has(part)) {
-      return (
-        <span
-          key={idx}
-          className={`${animateSettle ? 'vs-settle ' : ''}inline rounded-md bg-covered-tint px-1.5 py-0.5 font-bold text-covered-ink`}
-        >
-          {part}
-        </span>
-      );
-    }
-    return <span key={idx}>{part}</span>;
-  });
 }
 
 export function Screen5Letter({
@@ -159,7 +134,7 @@ export function Screen5Letter({
       >
         {viewMode === 'cloud'
           ? result.safeLetter
-          : renderHighlightedLetter(result.letter, restoredValues, !reducedMotion)}
+          : renderHighlightedValues(result.letter, restoredValues, !reducedMotion)}
       </article>
 
       <div data-print-hide className="mt-5 flex flex-col gap-3 sm:flex-row">

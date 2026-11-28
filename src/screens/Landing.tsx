@@ -8,10 +8,12 @@ export function Landing({
   result,
   onCheckBill,
   onTrySample,
+  onTakeToAnyAi,
 }: {
   result?: ScanResult | null;
   onCheckBill: () => void;
   onTrySample: () => void;
+  onTakeToAnyAi?: () => void;
 }) {
   return (
     <div className="min-h-screen bg-ground text-ink">
@@ -42,7 +44,7 @@ export function Landing({
               Your device covers your personal details. Google only sees the charges.
             </p>
             <p className="m-0 -mt-2 max-w-[34rem] text-[17px] font-medium leading-[1.45] text-ink-3">
-              On Chrome with Gemini Nano, and on iPhone with Apple&apos;s on-device model.
+              On Chrome with Gemini Nano, and on iPhone with Apple&apos;s on-device model. Audit it here, or take the safe copy to any AI you already use.
             </p>
             <div className="mt-1 flex flex-col gap-3 sm:flex-row">
               <Button variant="primary" onClick={onCheckBill} className="sm:flex-1">
@@ -52,6 +54,13 @@ export function Landing({
                 Try a sample bill
               </Button>
             </div>
+            {onTakeToAnyAi && (
+              <div className="-mt-1">
+                <Button variant="quiet" onClick={onTakeToAnyAi} className="w-auto justify-start px-0 text-left">
+                  Get a safe copy for ChatGPT or Gemini
+                </Button>
+              </div>
+            )}
             <Notice tone="safe" className="mt-1">
               <span>
                 On 15 bill layouts it had never seen, the on-device step covered 120 of 120 personal details, on both Chrome (Gemini Nano) and iPhone (Apple Foundation Models).{' '}
