@@ -499,7 +499,13 @@ struct LetterView: View {
           Text("As Google wrote it").tag(true)
         }
         .pickerStyle(.segmented)
-        Panel { Text(asWritten ? r.safeLetter : shown).font(.bodyText).textSelection(.enabled).contentTransition(.opacity) }
+        Panel {
+          if asWritten {
+            Text(r.safeLetter).font(.bodyText).textSelection(.enabled)
+          } else {
+            LetterBody(text: shown)
+          }
+        }
         Button("Copy letter") { UIPasteboard.general.string = r.letter }.buttonStyle(PrimaryButton())
         ShareLink(item: r.letter) { Text("Share or save") }.buttonStyle(SecondaryButton())
         Panel {
@@ -523,6 +529,29 @@ struct LetterView: View {
       try? await Task.sleep(for: .milliseconds(450))
     }
     shown = final
+  }
+}
+
+/// The filled-in letter, with the paragraph the phone added marked. Copy and share use the plain text.
+struct LetterBody: View {
+  let text: String
+  var body: some View {
+    let parts = splitDeviceParagraph(text)
+    VStack(alignment: .leading, spacing: 14) {
+      if !parts.before.isEmpty { Text(parts.before).font(.bodyText).textSelection(.enabled) }
+      if let device = parts.device {
+        VStack(alignment: .leading, spacing: 4) {
+          Text("Added on your device").font(.atkinson(16, .bold)).foregroundStyle(Color.vaultInk)
+          Text(device).font(.bodyText).textSelection(.enabled)
+        }
+        .padding(.vertical, 10).padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.vaultTint.opacity(0.4))
+        .overlay(alignment: .leading) { Rectangle().fill(Color.vault).frame(width: 3) }
+      }
+      if !parts.after.isEmpty { Text(parts.after).font(.bodyText).textSelection(.enabled) }
+    }
+    .contentTransition(.opacity)
   }
 }
 

@@ -31,3 +31,19 @@ struct LetterTests {
   }
   @Test func nothingToAdd() { #expect(withDeviceFindings(letter, []) == letter) }
 }
+
+// The letter screen marks the paragraph the phone added; copied text stays plain.
+struct DeviceParagraphTests {
+  @Test func splitsOutTheDeviceParagraph() {
+    let letter = "Dear Billing Department,\n\nPlease review.\n\n\(deviceFindingsIntro)\n- Same code billed twice: CPT 99285.\n\nSincerely,\nDavid Chen"
+    let parts = splitDeviceParagraph(letter)
+    #expect(parts.before == "Dear Billing Department,\n\nPlease review.")
+    #expect(parts.device == "\(deviceFindingsIntro)\n- Same code billed twice: CPT 99285.")
+    #expect(parts.after == "Sincerely,\nDavid Chen")
+  }
+  @Test func noDeviceParagraphLeavesLetterWhole() {
+    let parts = splitDeviceParagraph("Dear Billing Department,\n\nSincerely,\nDavid Chen")
+    #expect(parts.device == nil)
+    #expect(parts.before == "Dear Billing Department,\n\nSincerely,\nDavid Chen")
+  }
+}

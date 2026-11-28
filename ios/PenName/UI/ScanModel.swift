@@ -69,7 +69,7 @@ struct StepTiming: Identifiable {
     shareAge = false; shareState = false; sex = nil
     result = nil; error = nil; blocked = false; explanations = [:]; history = []
     steps = [StepTiming(id: "read", label: "Reading your bill"), StepTiming(id: "find", label: "Finding personal details"),
-             StepTiming(id: "check", label: "Checking the arithmetic")]
+             StepTiming(id: "check", label: "Checking the charges")]
     step = .onDevice
     do {
       mark("read", .running)

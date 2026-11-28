@@ -81,7 +81,7 @@ func friendlyToken(_ token: String) -> String {
   let parts = inner.split(separator: "_")
   guard let n = parts.last else { return token }
   let names = ["PERSON_NAME": "Name", "DATE_OF_BIRTH": "Date of birth", "SSN": "SSN", "INSURANCE_ID": "Insurance ID",
-               "ADDRESS": "Address", "ACCOUNT_NUMBER": "Account #", "PHONE": "Phone", "EMAIL": "Email", "OTHER": "Covered by you"]
+               "ADDRESS": "Address", "ACCOUNT_NUMBER": "Account number", "PHONE": "Phone", "EMAIL": "Email", "OTHER": "Covered by you"]
   return "\(names[parts.dropLast().joined(separator: "_")] ?? "Covered") \(n)"
 }
 
