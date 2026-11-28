@@ -62,3 +62,10 @@ describe('send puts device findings into the filled-in letter only', () => {
     expect(r.safeLetter).not.toContain('$1,660.00');
   });
 });
+
+describe('DEVICE_FINDINGS_INTRO', () => {
+  it('is the first line of the paragraph the device adds', async () => {
+    const { DEVICE_FINDINGS_INTRO } = await import('./letter');
+    expect(DEVICE_FINDINGS_INTRO).toBe('I also checked the bill myself and found:');
+  });
+});
