@@ -452,7 +452,7 @@ describe('Pen Name five-screen flow', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/We found 1 charge worth asking about/i);
     });
-    expect(deps.cloudAudit).toHaveBeenCalledWith(expect.stringContaining(expectedLine));
+    expect(deps.cloudAudit).toHaveBeenCalledWith(expect.stringContaining(expectedLine), expect.any(Function));
     const card = screen.getByTestId('finding-card');
     expect(card).toHaveTextContent('Checked on your device');
     expect(card).toHaveTextContent('Possibly free preventive care');

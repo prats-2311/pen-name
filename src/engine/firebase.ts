@@ -6,7 +6,7 @@ import { initializeAppCheck, getToken, ReCaptchaEnterpriseProvider } from 'fireb
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema, ThinkingLevel } from 'firebase/ai';
 import { PII_TYPES, type AuditResult, type Detection, type Finding } from './types';
 import type { ScanDeps } from './pipeline';
-import { withFallback } from './retry';
+import { withFallback, withTimeout } from './retry';
 import { loadModelConfig, type ModelConfig } from './config';
 import { explainCharge as explainWith } from './explain';
 
@@ -93,7 +93,7 @@ const auditor = (model: string, thinking: keyof typeof LEVELS) =>
           responseMimeType: 'application/json',
           responseSchema: auditSchema,
           temperature: 0.2,
-          thinkingConfig: { thinkingLevel: LEVELS[thinking] },
+          thinkingConfig: { thinkingLevel: LEVELS[thinking], includeThoughts: true },
         },
       systemInstruction:
         'You help US patients check itemized medical bills for possible billing errors: duplicate charges, ' +
@@ -143,15 +143,30 @@ const auditorFor = (name: string, thinking: keyof typeof LEVELS) => {
   return auditorCache.get(key) ?? auditorCache.set(key, auditor(name, thinking)).get(key)!;
 };
 
-export async function cloudAudit(safeText: string): Promise<AuditResult> {
+export async function cloudAudit(safeText: string, onThought?: (summary: string) => void): Promise<AuditResult> {
   const cfg = await modelConfig;
   // The SDK reuses a valid cached token; timing it here shows whether App Check or the model was slow.
   const t0 = performance.now();
   await getToken(appCheck).catch(() => undefined);
   const appCheckMs = performance.now() - t0;
   const { value: res, model, attempts } = await withFallback(
-    [cfg.audit, cfg.auditFallback].map((name) => ({ name, run: () => auditorFor(name, cfg.thinking).generateContent(safeText) })),
-    { retries: 1, timeoutMs: 25_000 },
+    [cfg.audit, cfg.auditFallback].map((name) => ({
+      name,
+      // Streamed so Gemini's thought summary reaches the waiting screen as it works.
+      // A model that hasn't started answering in 25 s hands over to the next one.
+      run: async () => {
+        const stream = await withTimeout(auditorFor(name, cfg.thinking).generateContentStream(safeText), 25_000, name);
+        let thoughts = '';
+        for await (const chunk of stream.stream) {
+          const t = chunk.thoughtSummary();
+          if (!t) continue;
+          thoughts += thoughts && t.startsWith('**') ? `\n\n${t}` : t;
+          onThought?.(thoughts);
+        }
+        return { response: await stream.response };
+      },
+    })),
+    { retries: 1, timeoutMs: 90_000 },
   );
   const parsed = JSON.parse(res.response.text()) as { findings: Finding[]; letter: string };
   return {

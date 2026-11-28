@@ -7,6 +7,7 @@ import { Chip } from '../ui/Chip';
 import { Notice } from '../ui/Notice';
 import type { RunTelemetry } from '../ui/ReceiptPanel';
 import { ScreenShell } from '../ui/ScreenShell';
+import { latestThought } from '../engine/thoughts';
 
 function formatMoney(amount: number): string {
   return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -22,6 +23,7 @@ export function Screen4Findings({
   telemetry,
   result,
   sending,
+  thoughts = '',
   sendError,
   onBackToConsent,
   onRetry,
@@ -33,6 +35,7 @@ export function Screen4Findings({
   telemetry: RunTelemetry;
   result?: ScanResult | null;
   sending: boolean;
+  thoughts?: string;
   sendError?: string | null;
   onBackToConsent: () => void;
   onRetry: () => void;
@@ -41,6 +44,7 @@ export function Screen4Findings({
   onOpenProfile?: () => void;
   onExplainCharge?: (line: string) => Promise<{ text: string; inferenceSource?: 'on_device' | 'in_cloud' | undefined }>;
 }) {
+  const thought = latestThought(thoughts);
   const isLeakBlock = Boolean(sendError && /leak/i.test(sendError));
   const orderedFindings = result ? orderFindings(result.findings) : [];
   const count = orderedFindings.length;
@@ -91,7 +95,7 @@ export function Screen4Findings({
             Reviewing the charges
           </h1>
           <p className="mt-2.5 text-[18px] leading-relaxed text-ink-2">
-            Gemini is reviewing the charges, usually 15 to 20 seconds. Your personal details stayed on your device.
+            Gemini is reviewing the charges. Your personal details stayed on your device.
           </p>
 
           <Card className="mt-6">
@@ -105,6 +109,17 @@ export function Screen4Findings({
               <div className="vs-scan absolute inset-x-0 top-2 h-0.5 bg-vault opacity-60" />
             </div>
           </Card>
+
+          {thought && (
+            <Card className="mt-4">
+              <p className="text-[15px] font-bold uppercase tracking-[0.04em] text-ink-2">Gemini's thinking, as it happens</p>
+              {thought.title && <p className="mt-2 text-[18px] font-bold text-ink">{thought.title}</p>}
+              {thought.body && <p className="mt-1.5 text-[17px] leading-relaxed text-ink-2">{thought.body}</p>}
+              <p className="mt-3 text-[15px] text-ink-2">
+                Gemini only sees stand-ins like [PERSON_NAME_1], never your real details.
+              </p>
+            </Card>
+          )}
         </section>
       )}
 

@@ -168,6 +168,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [contextSex, setContextSex] = useState<Sex | undefined>(undefined);
 
   const [sending, setSending] = useState(false);
+  const [thoughts, setThoughts] = useState('');
   const [sendError, setSendError] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
 
@@ -508,11 +509,12 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSending(true);
     setSendError(null);
     setResult(null);
+    setThoughts('');
     navigate('findings');
 
     try {
       const d = await resolveDeps();
-      const res = await runScan.send(prepared, d);
+      const res = await runScan.send(prepared, d, setThoughts);
       setResult(res);
     } catch (e) {
       setSendError(e instanceof Error ? e.message : String(e));
@@ -626,6 +628,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         telemetry={telemetry}
         result={result}
         sending={sending}
+        thoughts={thoughts}
         sendError={sendError}
         onBackToConsent={() => {
           setSendError(null);

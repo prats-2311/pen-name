@@ -10,9 +10,9 @@ export function isTransient(e: unknown): boolean {
   return /\b(429|500|502|503|504)\b|deadline|unavailable|overloaded|RESOURCE_EXHAUSTED/i.test(msg);
 }
 
-class TimeoutError extends Error {}
+export class TimeoutError extends Error {}
 
-function withTimeout<T>(p: Promise<T>, ms: number | undefined, name: string): Promise<T> {
+export function withTimeout<T>(p: Promise<T>, ms: number | undefined, name: string): Promise<T> {
   if (!ms) return p;
   let timer: ReturnType<typeof setTimeout>;
   const limit = new Promise<never>((_, reject) => {

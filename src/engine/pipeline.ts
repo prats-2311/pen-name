@@ -14,7 +14,8 @@ import type { AuditResult, Detection, Finding } from './types';
 export interface ScanDeps {
   nanoAvailable: () => Promise<boolean>;
   nanoFindPii: (text: string) => Promise<Detection[]>;
-  cloudAudit: (safeText: string) => Promise<AuditResult>;
+  /** onThought receives Gemini's thought summary so far, while it works. */
+  cloudAudit: (safeText: string, onThought?: (summary: string) => void) => Promise<AuditResult>;
 }
 
 export interface Prepared {
@@ -79,12 +80,12 @@ export function setContext(p: Prepared, on: ContextChoices, sex?: PatientContext
   return { ...next, deviceFindings: deviceChecks(next) };
 }
 
-async function send(prepared: Prepared, deps: ScanDeps): Promise<ScanResult> {
+async function send(prepared: Prepared, deps: ScanDeps, onThought?: (summary: string) => void): Promise<ScanResult> {
   const text = outgoing(prepared);
   const leaks = findLeaks(text, Object.values(prepared.tokenMap));
   if (leaks.length) throw new Error(`Blocked: ${leaks.length} personal detail(s) would leak to the cloud`);
   const t0 = performance.now();
-  const audit = await deps.cloudAudit(text);
+  const audit = await deps.cloudAudit(text, onThought);
   return {
     findings: mergeFindings(prepared.deviceFindings, audit.findings).map((f) => ({ ...f, line: restore(f.line, prepared.tokenMap) })),
     letter: restore(audit.letter, prepared.tokenMap),

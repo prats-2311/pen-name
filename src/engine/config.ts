@@ -6,8 +6,9 @@ export const MODEL_DEFAULTS = {
   cloud_model: 'gemini-3.5-flash',
   cloud_fallback_model: 'gemini-3.5-flash-lite',
   explain_cloud_model: 'gemini-3.5-flash-lite',
-  // How long the review model thinks before answering. 'minimal' is fastest; raise it here without a new build.
-  cloud_thinking_level: 'minimal',
+  // How long the review model thinks before answering. 'low' gives a thought summary to show while waiting;
+  // 'minimal' is fastest. Change it in Remote Config without a new build.
+  cloud_thinking_level: 'low',
 };
 const THINKING = ['minimal', 'low', 'medium', 'high'] as const;
 export type Thinking = (typeof THINKING)[number];
