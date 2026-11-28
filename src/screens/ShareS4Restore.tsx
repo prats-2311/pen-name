@@ -128,13 +128,13 @@ export function ShareS4Restore({
           </article>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button variant="primary" onClick={handleCopy} className="sm:flex-1">
+            <Button variant="primary" onClick={handleCopy} className="sm:flex-1 sm:px-3">
               <CopyIcon aria-hidden="true" size={20} weight="bold" />
-              <span role="status" aria-live="polite">{copied ? 'Copied' : 'Copy reply'}</span>
+              <span role="status" aria-live="polite" className="whitespace-nowrap">{copied ? 'Copied' : 'Copy reply'}</span>
             </Button>
-            <Button variant="secondary" onClick={handleDownload} className="sm:flex-1">
+            <Button variant="secondary" onClick={handleDownload} title="Download as a .txt file" className="sm:flex-1 sm:px-3">
               <DownloadSimpleIcon aria-hidden="true" size={20} weight="bold" />
-              <span>Download (.txt)</span>
+              <span className="whitespace-nowrap">Download</span>
             </Button>
           </div>
 

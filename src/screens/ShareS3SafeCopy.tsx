@@ -108,13 +108,13 @@ export function ShareS3SafeCopy({
       )}
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <Button variant="primary" onClick={handleCopy} disabled={Boolean(guardError)} className="sm:flex-1">
+        <Button variant="primary" onClick={handleCopy} disabled={Boolean(guardError)} className="sm:flex-1 sm:px-3">
           <CopyIcon aria-hidden="true" size={20} weight="bold" />
-          <span role="status" aria-live="polite">{copied ? 'Copied' : 'Copy safe copy'}</span>
+          <span role="status" aria-live="polite" className="whitespace-nowrap">{copied ? 'Copied' : 'Copy safe copy'}</span>
         </Button>
-        <Button variant="secondary" onClick={handleDownload} disabled={Boolean(guardError)} className="sm:flex-1">
+        <Button variant="secondary" onClick={handleDownload} title="Download as a .txt file" disabled={Boolean(guardError)} className="sm:flex-1 sm:px-3">
           <DownloadSimpleIcon aria-hidden="true" size={20} weight="bold" />
-          <span>Download (.txt)</span>
+          <span className="whitespace-nowrap">Download</span>
         </Button>
       </div>
 

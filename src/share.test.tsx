@@ -125,7 +125,7 @@ describe('Pen Name "Take it to any AI" flow (Checkpoint D)', () => {
       // Copy hygiene: forbidden legal/privacy terms must never appear
       expect(document.body.textContent ?? '').not.toMatch(/HIPAA compliant|de-identified|anonymous/i);
 
-      await user.click(screen.getByRole('button', { name: /Download \(\.txt\)/i }));
+      await user.click(screen.getByRole('button', { name: /^Download$/i }));
       expect(capturedDownloads).toContain('penname-safe-copy.txt');
 
       // Check receipt reflects share path facts
@@ -154,7 +154,7 @@ describe('Pen Name "Take it to any AI" flow (Checkpoint D)', () => {
         screen.getByText(/The AI used 1 token Pen Name didn't create: \[PERSON_NAME_9\]\. We left it as it is\./i)
       ).toBeInTheDocument();
 
-      await user.click(screen.getByRole('button', { name: /Download \(\.txt\)/i }));
+      await user.click(screen.getByRole('button', { name: /^Download$/i }));
       expect(capturedDownloads).toContain('penname-reply.txt');
     } finally {
       createSpy.mockRestore();
@@ -176,7 +176,7 @@ describe('Pen Name "Take it to any AI" flow (Checkpoint D)', () => {
 
       expect(screen.getByRole('alert')).toHaveTextContent(/Blocked: 1 personal detail/i);
       expect(screen.getByRole('button', { name: /Copy safe copy/i })).toBeDisabled();
-      expect(screen.getByRole('button', { name: /Download \(\.txt\)/i })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /^Download$/i })).toBeDisabled();
     } finally {
       spy.mockRestore();
     }
