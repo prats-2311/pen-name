@@ -71,3 +71,7 @@ cd ios/PenNameEngine && swift test
 - Not legal or medical advice. Pen Name never judges whether care was medically necessary.
 - "Personal details covered on your device" is what we claim. Pen Name doesn't claim HIPAA compliance or formal de-identification.
 - On the web, the privacy profile is stored in the browser's local storage, which isn't encrypted.
+
+## Licence
+
+Apache License 2.0, see [`LICENSE`](LICENSE). Copyright 2026 Prateek Srivastava.
