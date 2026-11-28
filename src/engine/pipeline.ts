@@ -2,6 +2,7 @@
 //  1. Personal details are found locally (rules always, plus Gemini Nano when available).
 //  2. The cloud only ever receives tokenized text, and a guard re-checks it before sending.
 //  3. The cloud's letter is filled back in on the device.
+import { withDeviceFindings } from './letter';
 import { findByRules } from './rules';
 import { mergeDetections } from './merge';
 import { tokenize, restore, findLeaks, type TokenMap } from './tokens';
@@ -88,7 +89,7 @@ async function send(prepared: Prepared, deps: ScanDeps, onThought?: (summary: st
   const audit = await deps.cloudAudit(text, onThought);
   return {
     findings: mergeFindings(prepared.deviceFindings, audit.findings).map((f) => ({ ...f, line: restore(f.line, prepared.tokenMap) })),
-    letter: restore(audit.letter, prepared.tokenMap),
+    letter: restore(withDeviceFindings(audit.letter, prepared.deviceFindings), prepared.tokenMap),
     safeLetter: audit.letter,
     inferenceSource: audit.inferenceSource,
     sentChars: audit.sentChars,

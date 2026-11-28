@@ -82,7 +82,7 @@ public func send(_ p: Prepared, _ deps: some ScanDeps) async throws -> ScanResul
   let start = Date()
   let audit = try await deps.cloudAudit(text)
   let findings = mergeFindings(p.deviceFindings, audit.findings).map { f in var f = f; f.line = restore(f.line, p.tokenMap); return f }
-  return ScanResult(findings: findings, letter: restore(audit.letter, p.tokenMap), safeLetter: audit.letter, model: audit.model,
+  return ScanResult(findings: findings, letter: restore(withDeviceFindings(audit.letter, p.deviceFindings), p.tokenMap), safeLetter: audit.letter, model: audit.model,
                     attempts: audit.attempts, sentChars: audit.sentChars, cloudSeconds: Date().timeIntervalSince(start))
 }
 
