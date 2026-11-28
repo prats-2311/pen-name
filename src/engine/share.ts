@@ -6,7 +6,8 @@ import { findByRules } from './rules';
 import { mergeDetections } from './merge';
 import { tokenizeAll, findLeaks, type TokenMap } from './tokens';
 import { deriveContext, contextLine, outgoingText, type PatientContext, type ContextChoices } from './context';
-import { PII_TYPES, type Detection } from './types';
+import { TOKEN_TYPES, type Detection } from './types';
+import { applyProfile, PROTECTED, type PrivacyProfile } from './profile';
 import type { ScanDeps } from './pipeline';
 
 export type ShareDeps = Pick<ScanDeps, 'nanoAvailable' | 'nanoFindPii'>;
@@ -40,7 +41,7 @@ export const SHARE_NOTE =
   'Prepared with VaultScan. Personal details were replaced on my device with tokens such as [PERSON_NAME_1]. ' +
   'Please keep every token exactly as written in your reply.';
 
-export async function prepareShare(sources: SourceDoc[], deps: ShareDeps): Promise<ShareBundle> {
+export async function prepareShare(sources: SourceDoc[], deps: ShareDeps, profile?: PrivacyProfile): Promise<ShareBundle> {
   const t0 = performance.now();
   const useNano = await deps.nanoAvailable();
   let localEngine: ShareBundle['localEngine'] = useNano ? 'rules+nano' : 'rules';
@@ -56,7 +57,8 @@ export async function prepareShare(sources: SourceDoc[], deps: ShareDeps): Promi
         localEngine = 'rules';
       }
     }
-    found.push({ src, detections: mergeDetections(src.text, findByRules(src.text), nano) });
+    const merged = mergeDetections(src.text, findByRules(src.text), nano);
+    found.push({ src, detections: profile ? applyProfile(src.text, merged, profile) : merged });
   }
   const bundle = build(found.map(({ src, detections }) => ({ ...src, rawText: src.text, detections })), {});
   const context: PatientContext = {};
@@ -97,7 +99,15 @@ export function coverInShare(b: ShareBundle, value: string): ShareBundle {
   return { ...b, ...build(docs, b.tokenMap) };
 }
 
-const TYPES = PII_TYPES.join('|');
+/** The person uncovers one item in every document for this copy only. Protected kinds stay covered. */
+export function uncoverInShare(b: ShareBundle, value: string): ShareBundle {
+  const hit = b.docs.flatMap((d) => d.detections).filter((d) => d.value === value);
+  if (!hit.length || hit.some((d) => PROTECTED.has(d.type))) return b;
+  const docs = b.docs.map((d) => ({ ...d, detections: d.detections.filter((x) => x.value !== value) }));
+  return { ...b, ...build(docs, b.tokenMap) };
+}
+
+const TYPES = TOKEN_TYPES.join('|');
 // Chat apps reshape tokens: lower case, spaces for underscores, Markdown escapes, or dropped brackets.
 const BRACKETED = /\\?\[\s*([A-Za-z]+(?:(?:\\?_|\s)+[A-Za-z]+)*)(?:\\?_|\s)+(\d+)\s*\\?\]/g;
 const BARE = new RegExp(`\\b(${TYPES})_(\\d+)\\b`, 'g');

@@ -8,6 +8,7 @@ import { tokenize, restore, findLeaks, type TokenMap } from './tokens';
 import { checkBill, mergeFindings } from './billChecks';
 import { deriveContext, contextLine, outgoingText, numericAge, type PatientContext, type ContextChoices } from './context';
 import { checkPreventive } from './preventive';
+import { applyProfile, PROTECTED, type PrivacyProfile } from './profile';
 import type { AuditResult, Detection, Finding } from './types';
 
 export interface ScanDeps {
@@ -40,7 +41,7 @@ export interface ScanResult {
   cloudMs: number;
 }
 
-async function prepare(rawText: string, deps: ScanDeps): Promise<Prepared> {
+async function prepare(rawText: string, deps: ScanDeps, profile?: PrivacyProfile): Promise<Prepared> {
   const t0 = performance.now();
   const rules = findByRules(rawText);
   let nano: Detection[] = [];
@@ -54,7 +55,8 @@ async function prepare(rawText: string, deps: ScanDeps): Promise<Prepared> {
       localError = e instanceof Error ? e.message : String(e);
     }
   }
-  const detections = mergeDetections(rawText, rules, nano);
+  const found = mergeDetections(rawText, rules, nano);
+  const detections = profile ? applyProfile(rawText, found, profile) : found;
   const { safeText, tokenMap } = tokenize(rawText, detections);
   const context = deriveContext(rawText, detections);
   const base = { rawText, safeText, tokenMap, detections, localEngine, localError, context, contextOn: {}, deviceFindings: [] as Finding[] };
@@ -99,6 +101,17 @@ export function addCover(prepared: Prepared, value: string): Prepared {
   const v = value.trim();
   if (!v || !prepared.rawText.includes(v) || prepared.detections.some((d) => d.value === v)) return prepared;
   const detections = [...prepared.detections, { type: 'OTHER' as const, value: v, source: 'person' as const }];
+  const { safeText, tokenMap } = tokenize(prepared.rawText, detections);
+  const next = { ...prepared, detections, safeText, tokenMap };
+  return { ...next, deviceFindings: deviceChecks(next) };
+}
+
+// The person uncovers one item for this bill only (e.g. something their profile covered). IDs, SSNs,
+// birth dates and contact details stay covered.
+export function uncover(prepared: Prepared, value: string): Prepared {
+  const d = prepared.detections.find((x) => x.value === value);
+  if (!d || PROTECTED.has(d.type)) return prepared;
+  const detections = prepared.detections.filter((x) => x !== d);
   const { safeText, tokenMap } = tokenize(prepared.rawText, detections);
   const next = { ...prepared, detections, safeText, tokenMap };
   return { ...next, deviceFindings: deviceChecks(next) };
