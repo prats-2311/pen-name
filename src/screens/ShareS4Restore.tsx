@@ -58,7 +58,7 @@ export function ShareS4Restore({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'vaultscan-reply.txt';
+    a.download = 'penname-reply.txt';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -81,7 +81,7 @@ export function ShareS4Restore({
         Fill your details back in
       </h1>
       <p className="mt-2.5 text-[18px] leading-relaxed text-ink-2">
-        Paste the AI&apos;s answer below. VaultScan replaces every placeholder token with your real details on this device.
+        Paste the AI&apos;s answer below. Pen Name replaces every placeholder token with your real details on this device.
       </p>
 
       <div className="mt-5">
@@ -115,8 +115,8 @@ export function ShareS4Restore({
           {restored.unknown.length > 0 && (
             <Notice tone="caution">
               {restored.unknown.length === 1
-                ? `The AI used 1 token VaultScan didn't create: ${restored.unknown[0]}. We left it as it is.`
-                : `The AI used ${restored.unknown.length} tokens VaultScan didn't create: ${restored.unknown.join(', ')}. We left them as they are.`}
+                ? `The AI used 1 token Pen Name didn't create: ${restored.unknown[0]}. We left it as it is.`
+                : `The AI used ${restored.unknown.length} tokens Pen Name didn't create: ${restored.unknown.join(', ')}. We left them as they are.`}
             </Notice>
           )}
 

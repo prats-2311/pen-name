@@ -1,7 +1,7 @@
 // The flow's state. Every number on screen comes from the engine's real return values.
 import SwiftUI
 import FoundationModels
-import VaultScanEngine
+import PenNameEngine
 
 enum Step: Int { case landing, add, onDevice, send, findings, letter }
 

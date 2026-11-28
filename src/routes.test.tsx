@@ -39,7 +39,7 @@ function assertCleanUrl(url: string) {
   expect(url).not.toMatch(/Maria|Alvarez|Grace|Patel|PERSON_NAME|AET-441092|914-00-2817|\[/i);
 }
 
-describe('VaultScan real URL routes and history (Checkpoint F)', () => {
+describe('Pen Name real URL routes and history (Checkpoint F)', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/');
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
@@ -66,13 +66,13 @@ describe('VaultScan real URL routes and history (Checkpoint F)', () => {
     window.history.replaceState(null, '', '/share');
     const { unmount } = render(<App deps={makeDeps()} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Add your documents/i);
-    expect(document.title).toMatch(/Add your documents.*VaultScan/i);
+    expect(document.title).toMatch(/Add your documents.*Pen Name/i);
     unmount();
 
     window.history.replaceState(null, '', '/profile');
     const u2 = render(<App deps={makeDeps()} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Your privacy profile/i);
-    expect(document.title).toBe('Your privacy profile · VaultScan');
+    expect(document.title).toBe('Your privacy profile · Pen Name');
     u2.unmount();
 
     window.history.replaceState(null, '', '/');
@@ -103,7 +103,7 @@ describe('VaultScan real URL routes and history (Checkpoint F)', () => {
 
     await user.click(screen.getByRole('button', { name: /Review what will be sent/i }));
     expect(window.location.pathname).toBe('/check/review');
-    expect(document.title).toBe('Step 3 of 5 · What will be sent · VaultScan');
+    expect(document.title).toBe('Step 3 of 5 · What will be sent · Pen Name');
     expect(document.activeElement?.tagName).toBe('H1');
 
     // Browser Back returns to Step 2 with the exact same covered bill
@@ -122,7 +122,7 @@ describe('VaultScan real URL routes and history (Checkpoint F)', () => {
     expect(window.location.pathname).toBe('/check');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Add your medical bill/i);
     expect(
-      screen.getByText(/For your privacy, VaultScan doesn't keep your documents when the page reloads\. Add them again to continue\./i)
+      screen.getByText(/For your privacy, Pen Name doesn't keep your documents when the page reloads\. Add them again to continue\./i)
     ).toBeInTheDocument();
     unmount();
 
@@ -131,7 +131,7 @@ describe('VaultScan real URL routes and history (Checkpoint F)', () => {
     expect(window.location.pathname).toBe('/share');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Add your documents/i);
     expect(
-      screen.getByText(/For your privacy, VaultScan doesn't keep your documents when the page reloads\. Add them again to continue\./i)
+      screen.getByText(/For your privacy, Pen Name doesn't keep your documents when the page reloads\. Add them again to continue\./i)
     ).toBeInTheDocument();
   });
 

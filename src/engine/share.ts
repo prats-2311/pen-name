@@ -1,4 +1,4 @@
-// "Take it to any AI": the person adds one or more documents, VaultScan covers the personal details
+// "Take it to any AI": the person adds one or more documents, Pen Name covers the personal details
 // on the device, and they paste the covered text into ChatGPT, Gemini or any chat they already use.
 // When the AI answers, they paste the reply back here and the real details are filled in locally.
 // Same privacy contract as the audit: detection is local, a guard re-checks the text before it leaves.
@@ -38,7 +38,7 @@ export interface ShareBundle {
 }
 
 export const SHARE_NOTE =
-  'Prepared with VaultScan. Personal details were replaced on my device with tokens such as [PERSON_NAME_1]. ' +
+  'Prepared with Pen Name. Personal details were replaced on my device with tokens such as [PERSON_NAME_1]. ' +
   'Please keep every token exactly as written in your reply.';
 
 export async function prepareShare(sources: SourceDoc[], deps: ShareDeps, profile?: PrivacyProfile): Promise<ShareBundle> {
@@ -115,7 +115,7 @@ const BARE = new RegExp(`\\b(${TYPES})_(\\d+)\\b`, 'g');
 export interface RestoredReply {
   text: string;
   restored: number;
-  /** Tokens in the reply that VaultScan never issued (the AI made them up); left as they are. */
+  /** Tokens in the reply that Pen Name never issued (the AI made them up); left as they are. */
   unknown: string[];
 }
 

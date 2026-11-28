@@ -118,7 +118,7 @@ export function ShareS2Covered({
 
       {bundle.localError && (
         <Notice tone="caution" className="mt-4">
-          Gemini Nano could not finish ({bundle.localError}), so VaultScan used its built-in rules only.
+          Gemini Nano could not finish ({bundle.localError}), so Pen Name used its built-in rules only.
         </Notice>
       )}
 
@@ -235,7 +235,7 @@ export function ShareS2Covered({
 
         {showFirstSaveNotice && (
           <Notice tone="safe" className="mt-3">
-            VaultScan will remember this on this device only. You can see and delete everything in Your privacy profile.
+            Pen Name will remember this on this device only. You can see and delete everything in Your privacy profile.
           </Notice>
         )}
       </Card>

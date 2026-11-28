@@ -73,7 +73,7 @@ export function Screen5Letter({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'vaultscan-dispute-letter.txt';
+    a.download = 'penname-dispute-letter.txt';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

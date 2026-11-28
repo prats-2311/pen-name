@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import VaultScanEngine
+@testable import PenNameEngine
 
 // Same cases as src/engine/share.test.ts and profile.test.ts.
 let erBill = """

@@ -266,7 +266,7 @@ export function Screen3Consent({
 
         {showFirstSaveNotice && (
           <Notice tone="safe" className="mt-3">
-            VaultScan will remember this on this device only. You can see and delete everything in Your privacy profile.
+            Pen Name will remember this on this device only. You can see and delete everything in Your privacy profile.
           </Notice>
         )}
       </Card>

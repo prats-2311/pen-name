@@ -1,10 +1,10 @@
-# VaultScan brief for Antigravity: "Take it to any AI" (Checkpoint D)
+# Pen Name brief for Antigravity: "Take it to any AI" (Checkpoint D)
 
 Finish and report Checkpoint C first, then start this one. Everything in `docs/UI_BRIEF.md` still applies: the design system in `DESIGN.md`, the hard rules, the quality bar.
 
 ## 1. The idea in one paragraph
 
-Many people already ask ChatGPT or the Gemini app about their medical paperwork. They paste in a bill or an insurance letter, and with it their name, date of birth, member ID and address. VaultScan's second path fixes that. The person adds one or more documents. VaultScan covers the personal details **on their device** and gives them a safe copy to paste into any AI chat they like. When the AI answers, they paste the reply back into VaultScan, and their real details are filled back in **on the device**.
+Many people already ask ChatGPT or the Gemini app about their medical paperwork. They paste in a bill or an insurance letter, and with it their name, date of birth, member ID and address. Pen Name's second path fixes that. The person adds one or more documents. Pen Name covers the personal details **on their device** and gives them a safe copy to paste into any AI chat they like. When the AI answers, they paste the reply back into Pen Name, and their real details are filled back in **on the device**.
 
 The pitch line for the landing page: **"Audit it here, or take the safe copy to any AI you already use."**
 
@@ -71,23 +71,23 @@ Reuse the existing components (ScreenShell, Card, Chip, Notice, Button, TokenTex
 
 **S3 · Your safe copy.**
 - A read-only preview of `shareText(bundle)` in a monospace-ish panel.
-- Two buttons: **Copy** (clipboard) and **Download .txt** (file name `vaultscan-safe-copy.txt`, never a patient name).
+- Two buttons: **Copy** (clipboard) and **Download .txt** (file name `penname-safe-copy.txt`, never a patient name).
 - If `shareText` throws, show the Notice in its danger state with the message, and disable both buttons.
 - One line of guidance: "Paste it into ChatGPT, Gemini or any AI chat. When it answers, bring the reply back here."
 - Then **"I have the reply"**, which goes to S4.
 
 **S4 · Fill your details back in.**
 - A large paste box for the AI's reply, then **"Fill in my details"**.
-- Show the result with the restored values highlighted, so the person can see where their details went back in. Add **Copy** and **Download .txt** (`vaultscan-reply.txt`).
-- Show real counts: "Filled in 4 details on this device." If `r.unknown` isn't empty: "The AI used 1 token VaultScan didn't create: [PERSON_NAME_7]. We left it as it is."
+- Show the result with the restored values highlighted, so the person can see where their details went back in. Add **Copy** and **Download .txt** (`penname-reply.txt`).
+- Show real counts: "Filled in 4 details on this device." If `r.unknown` isn't empty: "The AI used 1 token Pen Name didn't create: [PERSON_NAME_7]. We left it as it is."
 - The person can paste another reply and keep going. The token map lives in memory for the session only. Say in one line that closing the tab forgets it.
 
-**Receipt.** Reuse ReceiptPanel to state the privacy facts for this path: nothing was sent anywhere by VaultScan, the engine used, documents covered, details covered, characters in the safe copy. All from real values.
+**Receipt.** Reuse ReceiptPanel to state the privacy facts for this path: nothing was sent anywhere by Pen Name, the engine used, documents covered, details covered, characters in the safe copy. All from real values.
 
 ## 4. Copy rules for this path
 
 - Say "personal details removed on your device". Never say "HIPAA compliant", "de-identified" or "anonymous". Those are legal standards we don't certify.
-- Say plainly that the person chooses where the safe copy goes, and that VaultScan never sends it anywhere on this path.
+- Say plainly that the person chooses where the safe copy goes, and that Pen Name never sends it anywhere on this path.
 - Don't name or show logos of ChatGPT, Gemini or any other product beyond plain-text mentions in guidance lines.
 
 ## 5. Tests (TDD: failing test first)
@@ -97,7 +97,7 @@ In `src/App.test.tsx` or a new `src/share.test.tsx`, using the rules-only fake d
 2. Tap-to-cover on S2 changes the S3 preview.
 3. A `shareText` failure shows the danger notice and disables Copy and Download (mock the module or feed a tampered bundle).
 4. S4: pasting `Dear [person_name_1], re \[INSURANCE\_ID\_1\]` restores both, shows "Filled in 2 details", and an invented `[PERSON_NAME_9]` shows the unknown-token line.
-5. The download file names are exactly `vaultscan-safe-copy.txt` and `vaultscan-reply.txt`.
+5. The download file names are exactly `penname-safe-copy.txt` and `penname-reply.txt`.
 
 ## 6. Checkpoint D report
 

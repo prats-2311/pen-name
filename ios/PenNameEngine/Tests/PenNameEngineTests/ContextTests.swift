@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import VaultScanEngine
+@testable import PenNameEngine
 
 let mammoBill = """
 RIVERBEND IMAGING CENTER

@@ -3,7 +3,7 @@ import FirebaseCore
 import FirebaseAppCheck
 
 @main
-struct VaultScanApp: App {
+struct PenNameApp: App {
   init() {
     #if DEBUG
     AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())

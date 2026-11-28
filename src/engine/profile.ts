@@ -11,7 +11,7 @@ export interface PrivacyProfile {
   categories: Partial<Record<ProfileType, true>>;
 }
 
-export const PROFILE_KEY = 'vaultscan.privacyProfile.v1';
+export const PROFILE_KEY = 'penname.privacyProfile.v1';
 
 /** Never-cover and per-document uncover cannot reveal these: they identify the person or their accounts outright. */
 export const PROTECTED: ReadonlySet<Detection['type']> = new Set(['SSN', 'DATE_OF_BIRTH', 'INSURANCE_ID', 'ACCOUNT_NUMBER', 'PHONE', 'EMAIL']);

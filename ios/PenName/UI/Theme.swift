@@ -1,4 +1,4 @@
-// VaultScan design tokens for iOS, from DESIGN.md (shared with the web app).
+// Pen Name design tokens for iOS, from DESIGN.md (shared with the web app).
 import SwiftUI
 
 extension Color {

@@ -45,7 +45,7 @@ export function ProfileScreen({
       </p>
 
       <Notice tone="covered" className="mt-5">
-        Your profile lives only on this device. VaultScan never uploads it.
+        Your profile lives only on this device. Pen Name never uploads it.
       </Notice>
 
       {/* Categories */}

@@ -9,7 +9,7 @@ export function ShareStatusPill({ readyForUser }: { readyForUser: boolean }) {
     <div className="inline-flex min-h-[34px] max-w-full items-center gap-2 rounded-full bg-covered-tint px-3 py-1 text-[16px] font-bold leading-tight text-covered-ink">
       <LockKeyIcon aria-hidden="true" size={18} weight="bold" className="flex-none" />
       <span className="break-words">
-        {readyForUser ? 'VaultScan sends nothing — you choose where it goes' : 'Nothing sent yet'}
+        {readyForUser ? 'Pen Name sends nothing — you choose where it goes' : 'Nothing sent yet'}
       </span>
     </div>
   );
@@ -81,7 +81,7 @@ export function ScreenShell({
               <ArrowLeftIcon aria-hidden="true" size={24} />
             </button>
           )}
-          <span className="text-[18px] font-bold text-ink">VaultScan</span>
+          <span className="text-[18px] font-bold text-ink">Pen Name</span>
           {stepLabel && <span className="ml-2 text-[16px] font-bold text-ink-3">{stepLabel}</span>}
         </div>
         {onOpenProfile ? (

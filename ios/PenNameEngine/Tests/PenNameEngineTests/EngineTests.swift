@@ -1,5 +1,5 @@
 import Testing
-@testable import VaultScanEngine
+@testable import PenNameEngine
 
 let bill = """
 MEMORIAL REGIONAL HEALTH SYSTEM

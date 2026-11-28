@@ -1,6 +1,6 @@
 import Foundation
 
-// "Take it to any AI", same as src/engine/share.ts: the person adds one or more documents, VaultScan covers the
+// "Take it to any AI", same as src/engine/share.ts: the person adds one or more documents, Pen Name covers the
 // personal details on the device, and they paste the covered text into any AI chat. When the AI answers, they paste
 // the reply back and the real details are filled in on the device.
 public struct SourceDoc: Sendable {
@@ -27,7 +27,7 @@ public struct ShareBundle: Sendable {
   public var localSeconds: Double
 }
 
-public let shareNote = "Prepared with VaultScan. Personal details were replaced on my device with tokens such as [PERSON_NAME_1]. "
+public let shareNote = "Prepared with Pen Name. Personal details were replaced on my device with tokens such as [PERSON_NAME_1]. "
   + "Please keep every token exactly as written in your reply."
 
 public func prepareShare(_ sources: [SourceDoc], _ deps: some ScanDeps, profile: PrivacyProfile? = nil) async -> ShareBundle {
@@ -103,7 +103,7 @@ public func uncoverInShare(_ b: ShareBundle, _ value: String) -> ShareBundle {
 public struct RestoredReply: Sendable, Equatable {
   public var text: String
   public var restored: Int
-  /// Tokens in the reply that VaultScan never issued (the AI made them up); left as they are.
+  /// Tokens in the reply that Pen Name never issued (the AI made them up); left as they are.
   public var unknown: [String]
 }
 

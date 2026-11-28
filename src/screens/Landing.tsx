@@ -29,7 +29,7 @@ export function Landing({
       <header className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 pt-6">
         <div className="flex items-center gap-2.5 text-[20px] font-extrabold text-vault">
           <ShieldCheckIcon aria-hidden="true" size={26} weight="bold" />
-          <span>VaultScan</span>
+          <span>Pen Name</span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {onOpenProfile ? (
@@ -214,7 +214,7 @@ export function Landing({
         <section className="border-y border-line bg-surface py-14">
           <div className="mx-auto w-full max-w-[1200px] px-6">
             <h2 className="m-0 text-[28px] font-extrabold leading-tight sm:text-[30px]">
-              How VaultScan protects you
+              How Pen Name protects you
             </h2>
             <ol className="mt-7 grid list-none grid-cols-1 gap-7 p-0 md:grid-cols-3">
               <li className="flex flex-col gap-2 border-t-[3px] border-covered pt-4">

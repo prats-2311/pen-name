@@ -70,7 +70,7 @@ function mockMatchMedia(reducedMotion: boolean) {
   });
 }
 
-describe('VaultScan five-screen flow', () => {
+describe('Pen Name five-screen flow', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/');
     mockMatchMedia(true);

@@ -1,6 +1,6 @@
-# VaultScan UI brief for Antigravity
+# Pen Name UI brief for Antigravity
 
-You are building the user interface of VaultScan for the #BuildHybridAI 2026 hackathon (Google Firebase AI Logic). The engine underneath is finished, real and tested. Your job is the product people see: a calm, beautiful, trustworthy five-screen flow. The bar is **really good UI/UX**, the kind that makes a judge forget they are looking at a hackathon entry.
+You are building the user interface of Pen Name for the #BuildHybridAI 2026 hackathon (Google Firebase AI Logic). The engine underneath is finished, real and tested. Your job is the product people see: a calm, beautiful, trustworthy five-screen flow. The bar is **really good UI/UX**, the kind that makes a judge forget they are looking at a hackathon entry.
 
 Deadline pressure is real (Devpost closes 2026-11-30 22:00 UTC), so work in the order below and stop at each checkpoint for review.
 
@@ -10,7 +10,7 @@ Deadline pressure is real (Devpost closes 2026-11-30 22:00 UTC), so work in the 
 
 **Maria, 44**, just got a $4,812 emergency room bill. She is worried, a little ashamed, and not technical. She has heard bills often contain errors, and she would ask an AI to check, but the bill has her SSN, date of birth, address and insurance ID on it.
 
-VaultScan's promise, in her words: **"It checked my bill without Google ever learning who I am."**
+Pen Name's promise, in her words: **"It checked my bill without Google ever learning who I am."**
 
 How it works (this is the story every screen tells):
 1. Gemini Nano, **on her own device**, reads the bill photo and covers every personal detail.
@@ -31,7 +31,7 @@ Trust Circle (`~/Documents/paypal`, read-only, do not edit anything there) is ou
 
 Carry over: Atkinson Hyperlegible Next, the light calm ground, 16px minimum text, 58px buttons, 14px/20px radii, Phosphor icons, minimal purposeful motion, plain voice, "one decision per screen".
 
-Make it **VaultScan's own**, not a Trust Circle reskin: choose a VaultScan accent colour and one signature visual (see section 5) and write them into a new `DESIGN.md` at the repo root, in the same format as Trust Circle's.
+Make it **Pen Name's own**, not a Trust Circle reskin: choose a Pen Name accent colour and one signature visual (see section 5) and write them into a new `DESIGN.md` at the repo root, in the same format as Trust Circle's.
 
 ## 3. Hard rules
 
@@ -93,7 +93,7 @@ A landing section, then five screens, then a receipt. One primary action per scr
 - Title like "Covering your personal details on this device".
 - Live steps with real state: "Reading your bill" → "Finding personal details" → "Checking the arithmetic". Each step shows done / in progress, with real elapsed time when done.
 - Then the result: the bill text with each personal detail visibly covered, and a plain list: "Name, date of birth, SSN, insurance ID, address, account number: stays on this device." Show which detector found each (Rules, Gemini Nano, or both) in a quiet way; it is evidence, not decoration.
-- **If Nano is unavailable** (`nanoAvailable()` false): do not hide it. "This browser can't run Gemini Nano, so VaultScan used its built-in rules only. Nothing has been sent." Photo reading needs Nano, so offer paste or a sample instead. Add a short, collapsible "Turn on Gemini Nano in Chrome" guide (chrome://flags `#optimization-guide-on-device-model` = Enabled BypassPerfRequirement, `#prompt-api-for-gemini-nano` and `#prompt-api-for-gemini-nano-multimodal-input` = Enabled, relaunch). A judge in normal Chrome must still be able to finish the flow on a sample bill.
+- **If Nano is unavailable** (`nanoAvailable()` false): do not hide it. "This browser can't run Gemini Nano, so Pen Name used its built-in rules only. Nothing has been sent." Photo reading needs Nano, so offer paste or a sample instead. Add a short, collapsible "Turn on Gemini Nano in Chrome" guide (chrome://flags `#optimization-guide-on-device-model` = Enabled BypassPerfRequirement, `#prompt-api-for-gemini-nano` and `#prompt-api-for-gemini-nano-multimodal-input` = Enabled, relaunch). A judge in normal Chrome must still be able to finish the flow on a sample bill.
 
 ### Screen 3: What we'll send (the consent screen; most important)
 - Show `prepared.safeText` **verbatim**, in a readable bill-like layout, tokens as soft chips (e.g. "Name 1").
@@ -105,7 +105,7 @@ A landing section, then five screens, then a receipt. One primary action per scr
 - Headline in plain words: "We found 4 charges worth asking about", and a total of distinct flagged lines labelled "charges worth asking about". **Never** "you will save" or "you were overcharged"; these are possible issues.
 - One card per finding: the line, the issue in plain words, the reason, the amount, confidence as a word, and where it was found ("Checked on your device" for `source: 'device'`, "Reviewed by Gemini" for cloud). Device findings first.
 - Waiting state for the cloud review: honest progress ("Gemini is reviewing the charges, usually 15 to 20 seconds"). If the result came from the fallback model or a retry, say so in the receipt, not as an error.
-- Errors: calm, specific, with a retry. If the leak guard blocks, explain that VaultScan stopped itself because something private was still in the text, and send them back to screen 3.
+- Errors: calm, specific, with a retry. If the leak guard blocks, explain that Pen Name stopped itself because something private was still in the text, and send them back to screen 3.
 - Zero findings is a valid, good outcome: "We didn't find anything to question. It's still fine to ask for an itemized bill."
 
 ### Screen 5: Your letter
@@ -136,7 +136,7 @@ Delete the old simulated app and everything only it uses: `src/App.tsx` contents
 
 ## 8. Order of work and checkpoints
 
-1. **Checkpoint A (stop for review):** `DESIGN.md` (VaultScan tokens, accent, signature visual, voice) and static HTML concepts in `docs/design/concepts/` for Landing, screens 1 to 5 and the receipt, each at desktop and phone width. No app code yet.
+1. **Checkpoint A (stop for review):** `DESIGN.md` (Pen Name tokens, accent, signature visual, voice) and static HTML concepts in `docs/design/concepts/` for Landing, screens 1 to 5 and the receipt, each at desktop and phone width. No app code yet.
 2. **Checkpoint B (stop for review):** the clean-up plus the full flow working on a sample bill with real calls, tests passing.
 3. **Checkpoint C:** polish: every state, accessibility pass, motion, phone layout.
 

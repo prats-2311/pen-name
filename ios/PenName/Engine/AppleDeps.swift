@@ -8,7 +8,7 @@ import Vision
 import FoundationModels
 import FirebaseCore
 import FirebaseAILogic
-import VaultScanEngine
+import PenNameEngine
 
 @Generable struct AuditFinding {
   @Guide(description: "The bill line, copied as written") var line: String

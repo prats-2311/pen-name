@@ -1,5 +1,5 @@
 {
-  "name": "vaultscan",
+  "name": "penname",
   "description": "Check your medical bill for errors, without giving away who you are. Built with Google Firebase AI Logic and Chrome Gemini Nano.",
   "private": true,
   "version": "1.0.0",

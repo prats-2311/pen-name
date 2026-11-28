@@ -152,7 +152,7 @@ export function ShareS1AddDocs({
         Add your documents
       </h1>
       <p className="mt-2.5 text-[18px] leading-relaxed text-ink-2">
-        Add one or more bills, insurance letters, or notes. VaultScan removes personal details on your device so you choose where the safe copy goes.
+        Add one or more bills, insurance letters, or notes. Pen Name removes personal details on your device so you choose where the safe copy goes.
       </p>
 
       {routeNotice && (

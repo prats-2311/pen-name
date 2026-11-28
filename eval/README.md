@@ -1,4 +1,4 @@
-# VaultScan eval
+# Pen Name eval
 
 What it measures: how many personal details the **on-device** step covers before anything is sent to the cloud, and whether the on-device bill checks find planted errors. No cloud calls are made by the eval.
 

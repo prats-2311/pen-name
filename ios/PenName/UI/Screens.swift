@@ -1,6 +1,6 @@
 import SwiftUI
 import PhotosUI
-import VaultScanEngine
+import PenNameEngine
 
 struct RootView: View {
   @State private var model = ScanModel()
@@ -81,7 +81,7 @@ struct Header: View {
       HStack {
         Button { back() } label: { Image(systemName: "arrow.left").font(.system(size: 20, weight: .semibold)) }
           .accessibilityLabel("Back").disabled(model.step == .findings || model.step == .letter ? false : model.sending)
-        Text("VaultScan").font(.atkinson(18, .bold))
+        Text("Pen Name").font(.atkinson(18, .bold))
         Spacer()
         Text("Step \(model.step.rawValue) of 5").font(.atkinson(15, .bold)).foregroundStyle(Color.ink3)
       }
@@ -114,7 +114,7 @@ struct LandingView: View {
   let model: ScanModel
   var body: some View {
     VStack(alignment: .leading, spacing: 22) {
-      Label("VaultScan", systemImage: "checkmark.shield.fill").font(.atkinson(20, .bold)).foregroundStyle(Color.vault)
+      Label("Pen Name", systemImage: "checkmark.shield.fill").font(.atkinson(20, .bold)).foregroundStyle(Color.vault)
       Text("Check your medical bill for errors, without giving away who you are.").font(.display)
       Text("Your phone covers your personal details. Google only sees the charges.").font(.bodyLarge).foregroundStyle(Color.ink2)
       ComparisonCard()
@@ -231,8 +231,8 @@ struct OnDeviceView: View {
         }
         if p.localEngine == .rules {
           Notice(text: model.onDeviceAvailable
-                 ? "Apple's on-device model couldn't run just now, so VaultScan used its built-in rules only. Nothing has been sent. Check the next screen carefully."
-                 : "This phone can't run Apple's on-device model (turn on Apple Intelligence in Settings), so VaultScan used its built-in rules only. Nothing has been sent.",
+                 ? "Apple's on-device model couldn't run just now, so Pen Name used its built-in rules only. Nothing has been sent. Check the next screen carefully."
+                 : "This phone can't run Apple's on-device model (turn on Apple Intelligence in Settings), so Pen Name used its built-in rules only. Nothing has been sent.",
                  icon: "info.circle.fill", fg: .cautionInk, bg: .cautionTint)
         }
         Button("Review what will be sent") { model.step = .send }.buttonStyle(PrimaryButton())
@@ -295,7 +295,7 @@ struct SendView: View {
         ContextPanel(model: model, context: p.context)
         Notice(text: "We will send \(p.outgoing.count) characters to Google Gemini. Your name, SSN, address, date of birth and IDs are not in it.", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
         if model.blocked {
-          Notice(text: "VaultScan stopped itself: something private was still in the text. Cover it above, then try again.", icon: "hand.raised.fill", fg: .blockedInk, bg: .blockedTint)
+          Notice(text: "Pen Name stopped itself: something private was still in the text. Cover it above, then try again.", icon: "hand.raised.fill", fg: .blockedInk, bg: .blockedTint)
         }
         if let e = model.error { Notice(text: e, icon: "exclamationmark.triangle.fill", fg: .blockedInk, bg: .blockedTint) }
         Button { Task { await model.sendForReview() } } label: {

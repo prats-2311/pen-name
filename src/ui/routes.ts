@@ -15,7 +15,7 @@ export type ScreenId =
   | 'share-restore';
 
 export const RELOAD_PRIVACY_NOTICE =
-  "For your privacy, VaultScan doesn't keep your documents when the page reloads. Add them again to continue.";
+  "For your privacy, Pen Name doesn't keep your documents when the page reloads. Add them again to continue.";
 
 export const ROUTE_PATHS: Record<ScreenId, string> = {
   landing: '/',
@@ -33,18 +33,18 @@ export const ROUTE_PATHS: Record<ScreenId, string> = {
 };
 
 export const SCREEN_TITLES: Record<ScreenId, string> = {
-  landing: 'VaultScan — Check your medical bill',
-  add: 'Step 1 of 5 · Add your medical bill · VaultScan',
-  device: 'Step 2 of 5 · Covering on this device · VaultScan',
-  consent: 'Step 3 of 5 · What will be sent · VaultScan',
-  findings: 'Step 4 of 5 · Findings · VaultScan',
-  letter: 'Step 5 of 5 · Your letter · VaultScan',
-  'share-add': 'Share 1 of 4 · Add your documents · VaultScan',
-  'share-covered': 'Share 2 of 4 · What we covered · VaultScan',
-  'share-copy': 'Share 3 of 4 · Your safe copy · VaultScan',
-  'share-restore': 'Share 4 of 4 · Fill your details back in · VaultScan',
-  profile: 'Your privacy profile · VaultScan',
-  receipt: 'How this ran · VaultScan',
+  landing: 'Pen Name — Check your medical bill',
+  add: 'Step 1 of 5 · Add your medical bill · Pen Name',
+  device: 'Step 2 of 5 · Covering on this device · Pen Name',
+  consent: 'Step 3 of 5 · What will be sent · Pen Name',
+  findings: 'Step 4 of 5 · Findings · Pen Name',
+  letter: 'Step 5 of 5 · Your letter · Pen Name',
+  'share-add': 'Share 1 of 4 · Add your documents · Pen Name',
+  'share-covered': 'Share 2 of 4 · What we covered · Pen Name',
+  'share-copy': 'Share 3 of 4 · Your safe copy · Pen Name',
+  'share-restore': 'Share 4 of 4 · Fill your details back in · Pen Name',
+  profile: 'Your privacy profile · Pen Name',
+  receipt: 'How this ran · Pen Name',
 };
 
 const PATH_TO_SCREEN = new Map<string, ScreenId>(

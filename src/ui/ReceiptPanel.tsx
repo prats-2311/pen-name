@@ -74,7 +74,7 @@ export function ReceiptPanel({
     const rows = [
       {
         label: 'Sending',
-        value: 'Nothing sent anywhere by VaultScan (you choose where it goes)',
+        value: 'Nothing sent anywhere by Pen Name (you choose where it goes)',
       },
       {
         label: 'Covering details',

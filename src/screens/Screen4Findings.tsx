@@ -116,7 +116,7 @@ export function Screen4Findings({
 
           {isLeakBlock ? (
             <Notice tone="error">
-              VaultScan stopped itself because something private was still in the text ({sendError}). Go back and cover it before sending.
+              Pen Name stopped itself because something private was still in the text ({sendError}). Go back and cover it before sending.
             </Notice>
           ) : (
             <Notice tone="error">

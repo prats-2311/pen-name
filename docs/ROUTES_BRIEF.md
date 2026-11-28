@@ -1,10 +1,10 @@
-# VaultScan brief for Antigravity: real navigation (Checkpoint F)
+# Pen Name brief for Antigravity: real navigation (Checkpoint F)
 
 Do this before Checkpoint C polish. `docs/UI_BRIEF.md` and `DESIGN.md` still apply. Don't edit `src/engine/` or `ios/`. Pull first: Claude Code committed engine fixes (`15d5490`, `cfa17ed`).
 
 ## 1. The problem
 
-Every screen lives at `/`. The browser Back button leaves VaultScan instead of going to the previous step. A refresh drops the person on the landing page. Nobody can link straight to the safe-copy path or the privacy profile, and the Devpost writeup needs those links.
+Every screen lives at `/`. The browser Back button leaves Pen Name instead of going to the previous step. A refresh drops the person on the landing page. Nobody can link straight to the safe-copy path or the privacy profile, and the Devpost writeup needs those links.
 
 ## 2. Routes
 
@@ -29,11 +29,11 @@ Every screen lives at `/`. The browser Back button leaves VaultScan instead of g
 
 - **Each step change pushes a history entry** (`history.pushState`), so Back goes to the previous step and Forward returns. Listen to `popstate` and move to the screen for the new path.
 - **Use a small hook in `src/`, not a router dependency**, unless it gets complicated. Either way, keep it tiny.
-- **Privacy rule: the bill never survives a reload.** If someone lands on or reloads a mid-flow path (`/check/review`, `/share/copy`, and so on) and there's nothing in memory, replace the URL with the first step of that path (`/check` or `/share`). Show a calm Notice: "For your privacy, VaultScan doesn't keep your documents when the page reloads. Add them again to continue." Never store bills, tokens or token maps to make a reload "work".
+- **Privacy rule: the bill never survives a reload.** If someone lands on or reloads a mid-flow path (`/check/review`, `/share/copy`, and so on) and there's nothing in memory, replace the URL with the first step of that path (`/check` or `/share`). Show a calm Notice: "For your privacy, Pen Name doesn't keep your documents when the page reloads. Add them again to continue." Never store bills, tokens or token maps to make a reload "work".
 - **Nothing personal ever goes in a URL**: no query strings, no fragments with values, no token maps. Paths only.
 - **Browser Back from step 4 or 5 after sending** goes back to step 3 with the same prepared bill. It must not resend anything by itself. Sending only ever happens on the Send button.
 - **Back to a step whose data is gone** (for example after "Start over") goes to the first step of that path.
-- **Titles:** set `document.title` per screen, e.g. "Step 3 of 5 · What will be sent · VaultScan" and "Your privacy profile · VaultScan".
+- **Titles:** set `document.title` per screen, e.g. "Step 3 of 5 · What will be sent · Pen Name" and "Your privacy profile · Pen Name".
 - **Focus:** after each route change, move focus to the screen's `h1` so screen-reader users hear the new screen. Keep the existing scroll-to-top.
 - **Links that are navigation should be real links** (`<a href="/share">`) with click handlers that push state. Then right-click, "open in new tab" and copying the link work for entry points. Mid-flow steps stay buttons.
 - The in-app back arrows keep working and do the same as browser Back.

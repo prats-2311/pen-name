@@ -166,7 +166,7 @@ export function Screen2OnDevice({
       {nanoReady === false && (
         <section className="mt-5 flex flex-col gap-3">
           <Notice tone="caution">
-            This browser can&apos;t run Gemini Nano, so VaultScan used its built-in rules only. Nothing has been sent.
+            This browser can&apos;t run Gemini Nano, so Pen Name used its built-in rules only. Nothing has been sent.
           </Notice>
           <details className="rounded-panel border border-line bg-surface p-4">
             <summary className="cursor-pointer text-[17px] font-bold text-ink">
@@ -187,7 +187,7 @@ export function Screen2OnDevice({
 
       {prepared?.localError && (
         <Notice tone="caution" className="mt-5">
-          Gemini Nano could not finish ({prepared.localError}), so VaultScan used its built-in rules only. Nothing has been sent.
+          Gemini Nano could not finish ({prepared.localError}), so Pen Name used its built-in rules only. Nothing has been sent.
         </Notice>
       )}
 

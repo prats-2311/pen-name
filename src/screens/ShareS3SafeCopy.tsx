@@ -54,7 +54,7 @@ export function ShareS3SafeCopy({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'vaultscan-safe-copy.txt';
+    a.download = 'penname-safe-copy.txt';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -79,7 +79,7 @@ export function ShareS3SafeCopy({
         Your safe copy
       </h1>
       <p className="mt-2.5 text-[18px] leading-relaxed text-ink-2">
-        Personal details removed on your device. You choose where the safe copy goes — VaultScan never sends it anywhere.
+        Personal details removed on your device. You choose where the safe copy goes — Pen Name never sends it anywhere.
       </p>
 
       {guardError ? (

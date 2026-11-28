@@ -1,4 +1,4 @@
-# VaultScan brief for Antigravity: the privacy profile (Checkpoint E)
+# Pen Name brief for Antigravity: the privacy profile (Checkpoint E)
 
 Finish and report Checkpoint D (`docs/SHARE_BRIEF.md`) first, then start this one. `docs/UI_BRIEF.md` and `DESIGN.md` still apply: hard rules, quality bar, design system.
 
@@ -38,11 +38,11 @@ How it behaves, so the UI tells the truth:
 - Remembered phrases match **whole words, in any casing** ("acme corp" covers "ACME CORP"; "Emma" doesn't cover "Emmanuel").
 - Categories add two new token kinds, `[PROVIDER_NAME_1]` and `[SERVICE_DATE_1]`. Provider names are found from labels like "Attending Physician:" and "Dr. …"; service dates from "Date of Service:" and similar. Billing dates are not touched.
 - **Protected kinds can't be uncovered**, neither by never-cover nor by per-document uncover: SSN, date of birth, insurance ID, account number, phone, email. `uncover` returns the same object for them. In the UI, don't offer uncover on those at all, and if needed say why in one line: "IDs and contact details always stay covered."
-- The profile lives in `localStorage` under `vaultscan.privacyProfile.v1`. Nothing about it goes to Firebase.
+- The profile lives in `localStorage` under `penname.privacyProfile.v1`. Nothing about it goes to Firebase.
 
 ## 3. The UI
 
-**Off by default.** Until the person saves their first choice, nothing is stored. The first time they would save, explain once in a Notice: "VaultScan will remember this on this device only. You can see and delete everything in Your privacy profile."
+**Off by default.** Until the person saves their first choice, nothing is stored. The first time they would save, explain once in a Notice: "Pen Name will remember this on this device only. You can see and delete everything in Your privacy profile."
 
 **On tap-to-cover** (audit screen 3 and share S2): after the person covers a phrase, show a small inline choice next to the new chip: **"Always cover this"**. Don't use a modal. Tapping it calls `remember(…, 'always')` and saves.
 
@@ -57,7 +57,7 @@ How it behaves, so the UI tells the truth:
 - Two category switches: **Doctor and provider names**, **Dates of service**.
 - One line about the cost: "Every cover hides context from the review. If you cover provider names, the review can't spot a bill from the wrong provider."
 - **"Forget everything"**: a confirm step, then `saveProfile(localStorage, emptyProfile())`.
-- The privacy line, prominently: "Your profile lives only on this device. VaultScan never uploads it."
+- The privacy line, prominently: "Your profile lives only on this device. Pen Name never uploads it."
 
 **Receipt:** add "covered from your profile: N" from real detection counts.
 
@@ -68,7 +68,7 @@ How it behaves, so the UI tells the truth:
 
 ## 5. Tests (TDD: failing test first)
 
-1. With an empty profile, covering a phrase and tapping "Always cover this" writes `vaultscan.privacyProfile.v1` to `localStorage` (clear storage in `beforeEach`).
+1. With an empty profile, covering a phrase and tapping "Always cover this" writes `penname.privacyProfile.v1` to `localStorage` (clear storage in `beforeEach`).
 2. With a profile in storage, starting a sample shows the remembered phrase covered with the "from your profile" label, and the count line shows the real number.
 3. "Show it this time" uncovers on this document, and the profile in storage is unchanged.
 4. No uncover or never-cover action is rendered for an insurance ID chip.

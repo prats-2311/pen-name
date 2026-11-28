@@ -1,40 +1,41 @@
-name: VaultScan
+name: PenName
 options:
   bundleIdPrefix: com.vaultscan
   deploymentTarget:
     iOS: "27.0"
 packages:
-  VaultScanEngine:
-    path: VaultScanEngine
+  PenNameEngine:
+    path: PenNameEngine
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
     from: 13.2.0
 targets:
-  VaultScan:
+  PenName:
     type: application
     platform: iOS
     sources:
-      - path: VaultScan
+      - path: PenName
       - path: GoogleService-Info.plist
         buildPhase: resources
         optional: true
     info:
-      path: VaultScan/Info.plist
+      path: PenName/Info.plist
       properties:
         UIAppFonts: [AtkinsonHyperlegibleNext.ttf]
     settings:
       base:
+        # Kept from the original name: the Firebase iOS app is registered under this bundle ID.
         PRODUCT_BUNDLE_IDENTIFIER: com.vaultscan.app
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_CFBundleDisplayName: VaultScan
+        INFOPLIST_KEY_CFBundleDisplayName: Pen Name
         INFOPLIST_KEY_UIUserInterfaceStyle: Light
-        INFOPLIST_KEY_NSCameraUsageDescription: VaultScan reads your bill on this device.
-        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: VaultScan reads your bill on this device.
+        INFOPLIST_KEY_NSCameraUsageDescription: Pen Name reads your bill on this device.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Pen Name reads your bill on this device.
         SWIFT_VERSION: "6.0"
         CODE_SIGNING_ALLOWED: NO
     dependencies:
-      - package: VaultScanEngine
+      - package: PenNameEngine
       - package: Firebase
         product: FirebaseAILogic
       - package: Firebase

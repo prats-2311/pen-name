@@ -32,7 +32,7 @@ struct SpikeView: View {
           .padding()
           .textSelection(.enabled)
       }
-      .navigationTitle("VaultScan spike")
+      .navigationTitle("Pen Name spike")
       .task { if ProcessInfo.processInfo.arguments.contains("-autorun") { await run() } }
       .toolbar { Button(running ? "Running…" : "Run spike") { Task { await run() } }.disabled(running) }
     }

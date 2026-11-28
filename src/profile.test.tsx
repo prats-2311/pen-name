@@ -23,7 +23,7 @@ function makeDeps(overrides: Partial<AppDeps> = {}): AppDeps {
   };
 }
 
-describe('VaultScan privacy profile (Checkpoint E)', () => {
+describe('Pen Name privacy profile (Checkpoint E)', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/');
     localStorage.clear();
@@ -58,7 +58,7 @@ describe('VaultScan privacy profile (Checkpoint E)', () => {
     await user.click(alwaysBtn);
 
     expect(
-      screen.getByText(/VaultScan will remember this on this device only\. You can see and delete everything in Your privacy profile\./i)
+      screen.getByText(/Pen Name will remember this on this device only\. You can see and delete everything in Your privacy profile\./i)
     ).toBeInTheDocument();
 
     const stored = loadProfile(localStorage);
@@ -126,7 +126,7 @@ describe('VaultScan privacy profile (Checkpoint E)', () => {
     await user.click(screen.getByRole('link', { name: /Your privacy profile/i }));
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Your privacy profile/i);
-    expect(screen.getByText(/Your profile lives only on this device\. VaultScan never uploads it\./i)).toBeInTheDocument();
+    expect(screen.getByText(/Your profile lives only on this device\. Pen Name never uploads it\./i)).toBeInTheDocument();
     expect(screen.getByText('Acme Corp')).toBeInTheDocument();
     expect(screen.getByText('Clinic Alpha')).toBeInTheDocument();
 

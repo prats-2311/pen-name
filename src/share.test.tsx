@@ -23,7 +23,7 @@ function makeDeps(overrides: Partial<AppDeps> = {}): AppDeps {
   };
 }
 
-describe('VaultScan "Take it to any AI" flow (Checkpoint D)', () => {
+describe('Pen Name "Take it to any AI" flow (Checkpoint D)', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/');
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
@@ -126,11 +126,11 @@ describe('VaultScan "Take it to any AI" flow (Checkpoint D)', () => {
       expect(document.body.textContent ?? '').not.toMatch(/HIPAA compliant|de-identified|anonymous/i);
 
       await user.click(screen.getByRole('button', { name: /Download \(\.txt\)/i }));
-      expect(capturedDownloads).toContain('vaultscan-safe-copy.txt');
+      expect(capturedDownloads).toContain('penname-safe-copy.txt');
 
       // Check receipt reflects share path facts
       const sidebar = screen.getByRole('complementary', { name: /How this ran/i });
-      expect(within(sidebar).getByText(/Nothing sent anywhere by VaultScan/i)).toBeInTheDocument();
+      expect(within(sidebar).getByText(/Nothing sent anywhere by Pen Name/i)).toBeInTheDocument();
       expect(within(sidebar).getByText(/2 documents/i)).toBeInTheDocument();
 
       // Go to S4
@@ -151,11 +151,11 @@ describe('VaultScan "Take it to any AI" flow (Checkpoint D)', () => {
         screen.getByText((_, el) => el?.tagName === 'SPAN' && /Filled in 2 details on this device\./i.test(el.textContent ?? ''))
       ).toBeInTheDocument();
       expect(
-        screen.getByText(/The AI used 1 token VaultScan didn't create: \[PERSON_NAME_9\]\. We left it as it is\./i)
+        screen.getByText(/The AI used 1 token Pen Name didn't create: \[PERSON_NAME_9\]\. We left it as it is\./i)
       ).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: /Download \(\.txt\)/i }));
-      expect(capturedDownloads).toContain('vaultscan-reply.txt');
+      expect(capturedDownloads).toContain('penname-reply.txt');
     } finally {
       createSpy.mockRestore();
     }

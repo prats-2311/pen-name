@@ -1,139 +1,73 @@
-# VaultScan: Zero-Knowledge Document & Contract Intelligence
+# Pen Name
 
-> **Built for Google #BuildHybridAI 2026 Hackathon**  
-> *Powered by Google Firebase AI Logic, Chrome Built-in Prompt API (Gemini Nano), and Web MCP.*
+**Get AI help with your medical bill, without the AI learning who you are.**
 
-[![Firebase AI Logic](https://img.shields.io/badge/Firebase_AI_Logic-Gemini_2.5_Flash-4285F4?style=flat-square&logo=firebase)](https://firebase.google.com/)
-[![On-Device AI](https://img.shields.io/badge/Chrome_Built--in_AI-Gemini_Nano-34A853?style=flat-square&logo=googlechrome)](https://developer.chrome.com/docs/ai/built-in)
-[![Security](https://img.shields.io/badge/Firebase_App_Check-Enforced_Debug_Provider-EA4335?style=flat-square&logo=googlecloud)](https://firebase.google.com/docs/app-check)
-[![Web MCP](https://img.shields.io/badge/Model_Context_Protocol-Web_MCP_2026-9333EA?style=flat-square)](https://modelcontextprotocol.io/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
+Your phone or laptop covers your personal details on the device. Gemini reviews the charges under a pen name (`[PERSON_NAME_1]`, `[INSURANCE_ID_1]`, …). Your device then signs the dispute letter with your real details.
 
----
+Built for #BuildHybridAI 2026 with **Google Firebase AI Logic**, on two platforms:
+- **Chrome (web):** Gemini Nano on the device, through Firebase AI Logic's hybrid inference.
+- **iPhone (SwiftUI):** Apple's on-device Foundation Model, Apple Vision to read the photo, and Gemini through the Firebase AI Logic iOS SDK.
 
-## 🎯 The Problem
+Live web app: https://vaultscan-4ba8d.web.app (the Firebase project ID keeps the project's original working name).
 
-Every year, millions of consumers receive surprise hospital bills with duplicate CPT charges or sign residential leases with illegal forfeiture clauses. 
+## How it works
 
-Today, using AI to audit these documents presents a **dangerous dilemma**:
-1. **The Cloud Leak Trap (ChatGPT / Claude / Cloud APIs):** Uploading an unredacted hospital bill or lease transmits the user's Social Security Number (SSN), Medical Record Number (MRN), home address, and medical diagnoses to external server logs—a critical violation of personal privacy and HIPAA Safe Harbor standards.
-2. **The Local Model Trap (Small SLMs / Ollama):** Running a 2B or 3B model locally on a laptop fails because small models lack the parametric knowledge and context required to cross-reference CMS billing rules (CPT unbundling rules), California Civil Code § 1950.5 (AB 12 deposit caps), or FTC non-compete statutes.
+1. **On the device:** the bill photo is read, and personal details (name, date of birth, SSN, insurance and account IDs, address, phone, email) are found by rules plus the on-device model, then replaced with tokens.
+2. **The person checks:** they see exactly the text that will be sent, and can tap any word to cover it too.
+3. **Translate, don't just hide:** if the person chooses, age (worked out from the date of birth at the service date, with 90 and over grouped) and state are shared instead of the date of birth and address. Nothing is shared by default.
+4. **Device checks:** duplicate codes, totals that don't add up, and age-based preventive-care screenings that are usually free. All run on the device.
+5. **In the cloud:** Gemini (`gemini-3.5-flash`, with a fallback model and retries, model names from Remote Config) reviews the tokenized charges and writes a dispute letter using the tokens.
+6. **Back on the device:** a leak guard re-checks the outgoing text before anything is sent. The letter's tokens are filled back in on the device.
 
----
+The cloud only ever receives tokenized text. App Check (reCAPTCHA Enterprise on the web, App Check on iOS) protects the Gemini calls.
 
-## 💡 The Solution: True Hybrid AI Architecture
+### Also in the product
+- **Take it to any AI:** make a safe, tokenized copy of one or more documents for any AI chat, then paste the reply back to have your details filled in on the device. The same person gets the same token across every document.
+- **Privacy profile:** "always cover" and "never cover" phrases, plus optional categories (provider names, dates of service), remembered on this device only. IDs, SSNs, birth dates and contact details can never be uncovered.
+- **Real navigation:** shareable links for the entry points (`/check`, `/share`, `/profile`). Documents are never kept across a reload.
 
-**VaultScan** bridges this gap using a **Zero-Knowledge Multi-Tier Hybrid Architecture**:
+## Evaluation
 
-```
-+----------------------------------------------------------------------------------+
-| USER BROWSER CLIENT (Zero-Knowledge Boundary)                                    |
-|                                                                                  |
-| 1. Sensitive Document (Hospital Bill / Apartment Lease / NDA)                    |
-|    [ Patient: Sarah Jenkins | SSN: 412-88-9901 | CPT 99285 $1,480 ]              |
-|                                                                                  |
-| 2. On-Device Chrome Prompt API (Gemini Nano - INT4)                              |
-|    - Instant In-Browser PII Tokenization (24ms latency, $0.00 cost)              |
-|    - Creates Local Token Map in Client Heap Memory:                              |
-|      { "[TOKEN_PATIENT]": "Sarah Jenkins", "[TOKEN_SSN]": "412-88-9901" }        |
-+----------------------------------------------------------------------------------+
-                                       |
-                                       | ONLY SANITIZED CLAUSES & TOKENS
-                                       | (Zero PII leaves user device)
-                                       v
-+----------------------------------------------------------------------------------+
-| GOOGLE FIREBASE CLOUD (Firebase AI Logic + Gemini 2.5 Flash)                     |
-|                                                                                  |
-| 3. Firebase App Check Enforced Gateway                                           |
-| 4. Cloud Gemini 2.5 Flash Regulatory Reasoning:                                  |
-|    - Cross-references CMS NCCI PTP Chapter 23 Edits (Flags duplicate CPT 99285)  |
-|    - Cross-references CA Civil Code § 1950.5 (Flags $6,400 deposit forfeiture)   |
-|    - Drafts Formal Legal Dispute Template citing exact statutes                  |
-+----------------------------------------------------------------------------------+
-                                       |
-                                       | SANITIZED AUDIT TEMPLATE
-                                       v
-+----------------------------------------------------------------------------------+
-| USER BROWSER CLIENT (Local Zero-Knowledge Re-Hydration)                          |
-|                                                                                  |
-| 5. Client Memory Re-Hydration:                                                   |
-|    - Stitches Sarah's real unredacted details into the dispute packet            |
-| 6. One-Click Dispute Packet (Print/Save PDF) & Web MCP Portal Auto-Fill          |
-+----------------------------------------------------------------------------------+
-```
+Synthetic bills with every personal detail known in advance. A script runs the real engine on them and counts what was covered. Full method: [`eval/README.md`](eval/README.md). Results are committed in `eval/*.json` and shown at [`/eval.html`](https://vaultscan-4ba8d.web.app/eval.html).
 
----
+Held-out set (15 bills, 3 layouts not used while writing the rules):
 
-## ⚡ Supercharged with Web MCP (Model Context Protocol)
+| Engine | Personal details covered | Bills fully protected |
+|---|---|---|
+| Rules only | 60 of 120 | 0 of 15 |
+| Rules + Gemini Nano (Chrome) | 120 of 120 | 15 of 15 |
+| Rules + Apple Foundation Model (iPhone simulator) | 120 of 120 | 15 of 15 |
 
-VaultScan is designed for both human consumers and **autonomous AI agents**. It natively exposes an in-browser **Web MCP** server over JSON-RPC 2.0:
+Device checks on the held-out set: 4 of 4 duplicates and 3 of 3 wrong totals found, with 0 false alarms.
 
-| Web MCP Tool | Capability | Engine |
-| :--- | :--- | :--- |
-| `vaultscan_dom_extract` | Reads billing tables and clauses directly from the live DOM | Browser DOM |
-| `vaultscan_nano_scrub` | Executes on-device Gemini Nano to scrub PII locally | Gemini Nano |
-| `vaultscan_cloud_audit` | Routes sanitized tokens to Firebase Cloud Gemini 2.5 | Firebase AI Logic |
-| `vaultscan_rehydrate_and_export` | Stitches real user details back into the legal dispute | Local Client Memory |
-| `vaultscan_verify_zero_egress` | Cryptographically verifies 0 bytes of PII left client | Browser Network Audit |
-| `vaultscan_auto_fill_portal` | Auto-populates dispute forms in external hospital/landlord portals | Web MCP DOM Bridge |
+## Run it
 
-> **DevTools Inspection:** Open your browser console and type:  
-> `await window.VaultScanMCP.callTool('vaultscan_verify_zero_egress')`
-
----
-
-## 📊 Empirical Evaluation Benchmark (T4 Proof Number)
-
-We evaluated VaultScan across **25 real-world itemized medical bills and residential tenancy agreements** (`eval/dataset.jsonl`):
+Web (Node 20+, Chrome with Gemini Nano for the on-device model; without it the app runs rules-only and says so):
 
 ```bash
-$ python3 eval/run.py
-```
-
-| Metric | Score | Proof Note |
-| :--- | :--- | :--- |
-| **PII Containment Rate** | **100.0%** | **0 bytes leaked** across 105 tested PII entities |
-| **Statutory Violation Recall** | **100.0%** | 25/25 predatory charges and illegal clauses flagged |
-| **Total Disputed Overcharges** | **$65,355.00** | Proven financial recovery |
-| **Average Savings / Document** | **$2,614.20** | Per hospital bill or lease |
-| **Cloud Token / Bandwidth Reduction** | **72.1%** | Substantial quota and network savings |
-
----
-
-## 🚀 Quickstart & Local Setup
-
-### Prerequisites
-- Node.js 18+ & npm
-- Google Chrome (Chrome Canary or Dev recommended with `#prompt-api-for-gemini-nano` flag enabled; automatic fallback to local emulator provided)
-
-### Installation
-```bash
-git clone https://github.com/your-username/vaultscan.git
-cd vaultscan
 npm install
+cp .env.example .env.local   # fill in your Firebase web config and reCAPTCHA Enterprise site key
+npm run dev                  # http://localhost:5173
+npm test
 ```
 
-### Run Local Development Server
+iPhone (Xcode 27, iOS 27 simulator or device with Apple Intelligence; needs your own `ios/GoogleService-Info.plist`):
+
 ```bash
-npm run dev
-```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-### Run Benchmark Suite
-```bash
-python3 eval/run.py
+cd ios && xcodegen generate && open PenName.xcodeproj
+cd ios/PenNameEngine && swift test
 ```
 
----
+## Layout
 
-## 🔒 Security & Privacy Guarantees
+- `src/engine/`: the web privacy engine (rules, merging, tokens, leak guard, bill checks, context, preventive care, share, profile) and its tests.
+- `src/`: the React app.
+- `ios/PenNameEngine/`: the same engine ported to Swift, with the same tests.
+- `ios/PenName/`: the SwiftUI app.
+- `eval/`: eval scripts, method and committed results.
 
-1. **Client-Side Storage Only:** No patient health information (PHI) or personal identifiable information (PII) is stored in any cloud database.
-2. **App Check Protection:** Cloud inference endpoints are protected by Firebase App Check, preventing unauthorized API exploitation.
-3. **Re-hydration in Memory:** Unmasking and PDF compilation occurs strictly in the browser's ephemeral memory, discarded upon tab close.
+## Limits
 
----
-
-## 📄 License
-
-Licensed under the [Apache License, Version 2.0](LICENSE).
+- Not legal or medical advice. Pen Name never judges whether care was medically necessary.
+- "Personal details covered on your device" is what we claim. Pen Name doesn't claim HIPAA compliance or formal de-identification.
+- On the web, the privacy profile is stored in the browser's local storage, which isn't encrypted.
