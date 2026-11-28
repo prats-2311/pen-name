@@ -33,10 +33,15 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: Pen Name reads your bill on this device.
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Pen Name reads your bill on this device.
         SWIFT_VERSION: "6.0"
-        CODE_SIGNING_ALLOWED: NO
+        # Ad-hoc signing ("Sign to Run Locally"): without a signature the simulator denies keychain access,
+        # and Firebase Installations (needed by Remote Config) fails with -34018.
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
     dependencies:
       - package: PenNameEngine
       - package: Firebase
         product: FirebaseAILogic
       - package: Firebase
         product: FirebaseAppCheck
+      - package: Firebase
+        product: FirebaseRemoteConfig

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0C8C3D2866211D9095713A26 /* SampleBills.swift in Sources */ = {isa = PBXBuildFile; fileRef = D468890811FDC94BE2F8FE98 /* SampleBills.swift */; };
 		1CB3E970272F7EA5F3592CB2 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = 83108E8AD226F75394D4CEF1 /* FirebaseAILogic */; };
+		1E87689136A442E5C092AD41 /* ShareAndProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437EF272302538877A59776E /* ShareAndProfile.swift */; };
 		64735FB3643F49FAEF44A5EB /* AppleDeps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B45FF67ED28175DD77F1567 /* AppleDeps.swift */; };
 		67BE6DE402B66A067E97E550 /* AtkinsonHyperlegibleNext.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3447DEEAA72C52315D62AC0C /* AtkinsonHyperlegibleNext.ttf */; };
 		6A970D3B40A0D04E7DB78655 /* bills-dev.json in Resources */ = {isa = PBXBuildFile; fileRef = 623972591A16CF9F71B03D16 /* bills-dev.json */; };
@@ -21,6 +22,7 @@
 		C23370FB0D518ECC18A890B4 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = CCA3DC4BDEC3775509669C4E /* OFL.txt */; };
 		C4883C830A5D68758CCEE58E /* PenNameApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 573E1641C46A2BF6784D9891 /* PenNameApp.swift */; };
 		DB1378A6409B2C2F2AF26AF1 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = A6C31F2A7BD152D44AF8273B /* FirebaseAppCheck */; };
+		DD22D55EFA7D5B5A0086375E /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = E8FA18088C7C972DB374BEFE /* FirebaseRemoteConfig */; };
 		F21B6B648FADEAD26AB603EB /* PenNameEngine in Frameworks */ = {isa = PBXBuildFile; productRef = DCAF0C921565AA16AF6E21E1 /* PenNameEngine */; };
 /* End PBXBuildFile section */
 
@@ -31,6 +33,7 @@
 		2ADD963F0068304FCA49F69E /* bills-heldout.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "bills-heldout.json"; sourceTree = "<group>"; };
 		33E96A76899E4846C93E782B /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		3447DEEAA72C52315D62AC0C /* AtkinsonHyperlegibleNext.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = AtkinsonHyperlegibleNext.ttf; sourceTree = "<group>"; };
+		437EF272302538877A59776E /* ShareAndProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareAndProfile.swift; sourceTree = "<group>"; };
 		4D4DB883FABD178995A4B59C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		573E1641C46A2BF6784D9891 /* PenNameApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PenNameApp.swift; sourceTree = "<group>"; };
 		623972591A16CF9F71B03D16 /* bills-dev.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "bills-dev.json"; sourceTree = "<group>"; };
@@ -50,6 +53,7 @@
 				F21B6B648FADEAD26AB603EB /* PenNameEngine in Frameworks */,
 				1CB3E970272F7EA5F3592CB2 /* FirebaseAILogic in Frameworks */,
 				DB1378A6409B2C2F2AF26AF1 /* FirebaseAppCheck in Frameworks */,
+				DD22D55EFA7D5B5A0086375E /* FirebaseRemoteConfig in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -80,6 +84,7 @@
 				D468890811FDC94BE2F8FE98 /* SampleBills.swift */,
 				7A579FAD96EDF17ED3469359 /* ScanModel.swift */,
 				245562651E35DF6FB3181E5D /* Screens.swift */,
+				437EF272302538877A59776E /* ShareAndProfile.swift */,
 				4D4DB883FABD178995A4B59C /* Theme.swift */,
 			);
 			path = UI;
@@ -153,6 +158,7 @@
 				DCAF0C921565AA16AF6E21E1 /* PenNameEngine */,
 				83108E8AD226F75394D4CEF1 /* FirebaseAILogic */,
 				A6C31F2A7BD152D44AF8273B /* FirebaseAppCheck */,
+				E8FA18088C7C972DB374BEFE /* FirebaseRemoteConfig */,
 			);
 			productName = PenName;
 			productReference = 23F4F0E31BDB2F7490933BE3 /* PenName.app */;
@@ -167,6 +173,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					98D210323BFA1FBEB81ED156 = {
+						ProvisioningStyle = Manual;
+					};
 				};
 			};
 			buildConfigurationList = 4B925A9711498D4D0D05AEF8 /* Build configuration list for PBXProject "PenName" */;
@@ -217,6 +226,7 @@
 				0C8C3D2866211D9095713A26 /* SampleBills.swift in Sources */,
 				7D1252C713EA0B3F53F4FA7A /* ScanModel.swift in Sources */,
 				7B942E407C71F7EE9E09566E /* Screens.swift in Sources */,
+				1E87689136A442E5C092AD41 /* ShareAndProfile.swift in Sources */,
 				8F0917BACDD6A2CB2182FEC9 /* SpikeView.swift in Sources */,
 				96461D45DA453E62E646F088 /* Theme.swift in Sources */,
 			);
@@ -285,8 +295,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGNING_ALLOWED = NO;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PenName/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Pen Name";
@@ -309,8 +319,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGNING_ALLOWED = NO;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PenName/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Pen Name";
@@ -447,6 +457,11 @@
 		DCAF0C921565AA16AF6E21E1 /* PenNameEngine */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PenNameEngine;
+		};
+		E8FA18088C7C972DB374BEFE /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 49B53F7F7E19AA42E5756ADD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -176,3 +176,18 @@ describe('mergeDetections drops parts of a longer detail', () => {
   });
 });
 
+
+describe('dates the on-device model mistakes for a birth date', () => {
+  const text = 'Patient: Maria Alvarez   DOB: 06/14/1982\nAccount #: MRH-882019   Billing Date: 11/04/2026\nClaim Date: 11/04/2026';
+  it('drops a model-only birth date that only appears after a billing, claim or service date label', () => {
+    const out = mergeDetections(text, [{ type: 'DATE_OF_BIRTH', value: '06/14/1982', source: 'rules' }], [
+      { type: 'DATE_OF_BIRTH', value: '06/14/1982', source: 'nano' },
+      { type: 'DATE_OF_BIRTH', value: '11/04/2026', source: 'nano' },
+    ]);
+    expect(out.map((d) => d.value)).toEqual(['06/14/1982']);
+  });
+  it('keeps a model-only birth date that appears anywhere without such a label', () => {
+    const t = 'Born 03/02/1990\nStatement Date: 03/02/1990';
+    expect(mergeDetections(t, [], [{ type: 'DATE_OF_BIRTH', value: '03/02/1990', source: 'nano' }]).length).toBe(1);
+  });
+});

@@ -185,3 +185,18 @@ struct FakeModel: ScanDeps {
     #expect(Set(out.map(\.value)) == ["Maria Alvarez", "Maria Alvarez Ruiz"])
   }
 }
+
+// Same cases as the web "dates the on-device model mistakes for a birth date".
+@Suite struct OtherDateTests {
+  @Test func dropsBillingDateCalledBirthDate() {
+    let text = "Patient: Maria Alvarez   DOB: 06/14/1982\nAccount #: MRH-882019   Billing Date: 11/04/2026\nClaim Date: 11/04/2026"
+    let out = mergeDetections(text, rules: [Detection(type: .dateOfBirth, value: "06/14/1982", source: .rules)],
+                              model: [Detection(type: .dateOfBirth, value: "06/14/1982", source: .model),
+                                      Detection(type: .dateOfBirth, value: "11/04/2026", source: .model)])
+    #expect(out.map(\.value) == ["06/14/1982"])
+  }
+  @Test func keepsUnlabelledDate() {
+    let t = "Born 03/02/1990\nStatement Date: 03/02/1990"
+    #expect(mergeDetections(t, rules: [], model: [Detection(type: .dateOfBirth, value: "03/02/1990", source: .model)]).count == 1)
+  }
+}

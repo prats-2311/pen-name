@@ -14,7 +14,7 @@ export function mergeDetections(text: string, rules: Detection[], nano: Detectio
     if (!prev) byValue.set(value, { ...d, value });
     else if (prev.source !== d.source && prev.source !== 'person') prev.source = 'both';
   }
-  const all = [...byValue.values()];
+  const all = [...byValue.values()].filter((d) => !(d.type === 'DATE_OF_BIRTH' && d.source === 'nano' && onlyOtherDates(text, d.value)));
   // Drop a value that only ever appears inside a longer detected value (the street line of a full
   // address): the longer one already covers it, and listing it again only adds noise.
   return all.filter((d) => !onlyInsideLonger(text, d.value, all.map((o) => o.value).filter((o) => o.length > d.value.length && o.includes(d.value))));
@@ -30,4 +30,12 @@ function onlyInsideLonger(text: string, v: string, longer: string[]): boolean {
   if (!longer.length) return false;
   const spans = longer.flatMap((l) => positions(text, l).map((start) => [start, start + l.length] as const));
   return positions(text, v).every((p) => spans.some(([a, b]) => p >= a && p + v.length <= b));
+}
+
+// The on-device model sometimes calls the billing date a birth date. A date it alone found is dropped when every
+// occurrence follows a billing, statement, claim or service date label; the rules still catch real "DOB:" dates.
+const OTHER_DATE = /(billing|statement|claim|service|admission|discharge|due|visit|processed)\s*date\s*[:#]?\s*$|date of service\s*[:#]?\s*$|\bDOS\s*[:#]?\s*$/i;
+
+function onlyOtherDates(text: string, v: string): boolean {
+  return positions(text, v).every((p) => OTHER_DATE.test(text.slice(text.lastIndexOf('\n', p - 1) + 1, p).slice(-40)));
 }

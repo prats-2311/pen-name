@@ -104,3 +104,24 @@ public func parseProfile(_ data: Data?) -> PrivacyProfile {
   return PrivacyProfile(alwaysCover: strings(raw["alwaysCover"]), neverCover: strings(raw["neverCover"]),
                         categories: Set(ProfileCategory.allCases.filter { (cats[$0.rawValue] as? Bool) == true }))
 }
+
+// MARK: Storage on the phone
+
+/// Missing or damaged file gives an empty profile.
+public func loadProfile(from url: URL) -> PrivacyProfile { parseProfile(try? Data(contentsOf: url)) }
+
+/// Written with complete file protection: unreadable while the phone is locked. Never synced or uploaded by Pen Name.
+/// An empty profile removes the file, so "Forget everything" leaves nothing behind.
+public func saveProfile(_ p: PrivacyProfile, to url: URL) throws {
+  let fm = FileManager.default
+  if p.isEmpty {
+    if fm.fileExists(atPath: url.path) { try fm.removeItem(at: url) }
+    return
+  }
+  try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+  #if os(iOS)
+  try encodeProfile(p).write(to: url, options: [.atomic, .completeFileProtection])
+  #else
+  try encodeProfile(p).write(to: url, options: [.atomic])
+  #endif
+}

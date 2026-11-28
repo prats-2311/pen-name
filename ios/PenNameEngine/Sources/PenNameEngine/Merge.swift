@@ -14,7 +14,7 @@ public func mergeDetections(_ text: String, rules: [Detection], model: [Detectio
       order.append(v)
     }
   }
-  let all = order.compactMap { byValue[$0] }
+  let all = order.compactMap { byValue[$0] }.filter { !($0.type == .dateOfBirth && $0.source == .model && onlyOtherDates(text, $0.value)) }
   // Drop a value that only ever appears inside a longer detected value (the street line of a full address).
   return all.filter { d in !onlyInsideLonger(text, d.value, all.map(\.value).filter { $0.count > d.value.count && $0.contains(d.value) }) }
 }
@@ -33,4 +33,16 @@ private func onlyInsideLonger(_ text: String, _ v: String, _ longer: [String]) -
   guard !longer.isEmpty else { return false }
   let spans = longer.flatMap { positions(text, $0) }
   return positions(text, v).allSatisfy { p in spans.contains { $0.lowerBound <= p.lowerBound && p.upperBound <= $0.upperBound } }
+}
+
+// Same as merge.ts: the on-device model sometimes calls the billing date a birth date. A date it alone found is dropped
+// when every occurrence follows a billing, statement, claim or service date label; the rules still catch real "DOB:" dates.
+private let otherDate = Pattern(#"(billing|statement|claim|service|admission|discharge|due|visit|processed)\s*date\s*[:#]?\s*$|date of service\s*[:#]?\s*$|\bDOS\s*[:#]?\s*$"#, [.caseInsensitive])
+
+private func onlyOtherDates(_ text: String, _ v: String) -> Bool {
+  positions(text, v).allSatisfy { r in
+    let lineStart = text[..<r.lowerBound].lastIndex(of: "\n").map { text.index(after: $0) } ?? text.startIndex
+    let before = String(text[lineStart..<r.lowerBound].suffix(40))
+    return otherDate.firstMatch(before) != nil
+  }
 }

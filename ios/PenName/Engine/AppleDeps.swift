@@ -8,6 +8,7 @@ import Vision
 import FoundationModels
 import FirebaseCore
 import FirebaseAILogic
+import FirebaseRemoteConfig
 import PenNameEngine
 
 @Generable struct AuditFinding {
@@ -22,10 +23,37 @@ import PenNameEngine
   @Guide(description: "A short, polite dispute letter to the billing office") var letter: String
 }
 
-enum Models {
-  static let audit = "gemini-3.5-flash"
-  static let auditFallback = "gemini-3.5-flash-lite"
-  static let explain = "gemini-3.5-flash-lite"
+enum ModelSource: Sendable { case `default`, remote }
+
+/// Cloud model names come from Firebase Remote Config (same keys as the web app), so the review model can be
+/// switched on both platforms without a new build. Defaults keep the app working if Remote Config is empty or slow.
+actor Models {
+  static let shared = Models()
+  static let defaults = ["cloud_model": "gemini-3.5-flash", "cloud_fallback_model": "gemini-3.5-flash-lite", "explain_cloud_model": "gemini-3.5-flash-lite"]
+  private var values = Models.defaults
+  private(set) var source: ModelSource = .default
+
+  func load() async {
+    guard FirebaseApp.app() != nil else { return }
+    let rc = RemoteConfig.remoteConfig()
+    let settings = RemoteConfigSettings(); settings.minimumFetchInterval = 600
+    rc.configSettings = settings
+    rc.setDefaults(Models.defaults as [String: NSObject])
+    // Runs in the background at launch; a review that starts first uses the current (default or cached) names.
+    do { _ = try await rc.fetchAndActivate() } catch {
+      #if DEBUG
+      print("[config] fetch failed: \(error)")
+      #endif
+    }
+    for k in Models.defaults.keys {
+      let v = rc.configValue(forKey: k).stringValue.trimmingCharacters(in: .whitespaces)
+      if !v.isEmpty { values[k] = v }
+    }
+    source = Models.defaults.keys.contains { rc.configValue(forKey: $0).source == .remote } ? .remote : .default
+  }
+  var audit: String { values["cloud_model"]! }
+  var auditFallback: String { values["cloud_fallback_model"]! }
+  var explain: String { values["explain_cloud_model"]! }
 }
 
 private let auditInstructions = """
@@ -70,7 +98,7 @@ struct AppleDeps: ScanDeps {
     guard let ai else { throw CloudError.notConfigured }
     var attempts = 0
     var last: Error = CloudError.notConfigured
-    for name in [Models.audit, Models.auditFallback] {
+    for name in [await Models.shared.audit, await Models.shared.auditFallback] {
       for retry in 0...1 {
         attempts += 1
         do {
@@ -101,7 +129,7 @@ struct AppleDeps: ScanDeps {
       return (local, true)
     }
     guard let ai else { throw CloudError.notConfigured }
-    return (try await LanguageModelSession(model: ai.geminiLanguageModel(name: Models.explain)).respond(to: prompt).content, false)
+    return (try await LanguageModelSession(model: ai.geminiLanguageModel(name: await Models.shared.explain)).respond(to: prompt).content, false)
   }
 }
 

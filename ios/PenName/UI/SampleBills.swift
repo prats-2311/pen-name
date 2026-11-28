@@ -25,7 +25,7 @@ let sampleBills: [SampleBill] = [
   ]),
   SampleBill(id: "xray", title: "Urgent care, wrist X-ray", subtitle: "Northside Urgent Care · $1,385.00", lines: [
     "NORTHSIDE URGENT CARE",
-    "Patient: Daniel Kowalski   DOB: 11/22/1968",
+    "Patient: Daniel Romero   DOB: 11/22/1968",
     "Member ID: UHC-901275   Account No: NUC-310442",
     "Phone: (212) 555-0147",
     "Statement Date: 10/18/2026",

@@ -17,6 +17,11 @@ struct RootView: View {
           case .send: SendView(model: model)
           case .findings: FindingsView(model: model, showReceipt: $showReceipt)
           case .letter: LetterView(model: model, showReceipt: $showReceipt)
+          case .shareAdd: ShareAddView(model: model, share: model.share)
+          case .shareCovered: ShareCoveredView(model: model, share: model.share)
+          case .shareCopy: ShareCopyView(model: model)
+          case .shareReply: ShareReplyView(share: model.share)
+          case .profile: ProfileView(profiles: model.profiles)
           }
         }
         .padding(.horizontal, 24).padding(.vertical, 20)
@@ -28,6 +33,7 @@ struct RootView: View {
     .foregroundStyle(Color.ink)
     .sheet(isPresented: $showReceipt) { ReceiptView(model: model).presentationDetents([.medium, .large]) }
     .animation(.easeOut(duration: 0.25), value: model.step)
+    .task { await model.loadModels() }
     #if DEBUG
     .task { await autoflow() }
     #endif
@@ -38,6 +44,27 @@ struct RootView: View {
   private func autoflow() async {
     let args = ProcessInfo.processInfo.arguments
     if let i = args.firstIndex(of: "-eval"), args.indices.contains(i + 1) { await runEval(args[i + 1]); return }
+    if args.contains("-profile") { model.step = .profile; return }
+    // `-shareflow add|covered|copy|reply` walks the safe-copy path with the sample bill and insurance letter.
+    if let i = args.firstIndex(of: "-shareflow"), args.indices.contains(i + 1) {
+      let stop = args[i + 1]
+      model.step = .shareAdd
+      model.share.addSamples()
+      guard stop != "add" else { return }
+      await model.share.coverAll()
+      model.step = .shareCovered
+      let b = model.share.bundle
+      print("[share] docs=\(b?.docs.count ?? 0) covered=\(b?.tokenMap.count ?? 0) engine=\(b?.localEngine.rawValue ?? "-") acrossDocs=\(model.share.coveredAcrossDocs)")
+      guard stop != "covered" else { return }
+      model.step = .shareCopy
+      print("[share] safeCopy:\n\(model.share.safeCopy.text ?? "BLOCKED \(model.share.safeCopy.blocked ?? "")")")
+      guard stop != "copy" else { return }
+      model.share.reply = "Dear [person_name_1], about member \\[INSURANCE\\_ID\\_1\\] and [PERSON_NAME_9]."
+      model.share.fillIn()
+      model.step = .shareReply
+      print("[share] restored=\(model.share.restored?.restored ?? -1) unknown=\(model.share.restored?.unknown ?? []) text=\(model.share.restored?.text ?? "")")
+      return
+    }
     guard let i = args.firstIndex(of: "-autoflow"), args.indices.contains(i + 1),
           let bill = sampleBills.first(where: { $0.id == args[i + 1] }) else { return }
     let stopAt = args.firstIndex(of: "-stopAt").flatMap { args.indices.contains($0 + 1) ? Int(args[$0 + 1]) : nil } ?? 5
@@ -54,6 +81,8 @@ struct RootView: View {
     await model.sendForReview()
     print("[flow] result model=\(model.result?.model ?? "-") findings=\(model.result?.findings.count ?? 0) error=\(model.error ?? "none") blocked=\(model.blocked)")
     for f in model.result?.findings ?? [] { print("[flow] finding [\(f.source.rawValue)] \(f.issue) | \(f.line) | \(f.amount)") }
+    print("[flow] safeLetter:\n\(model.result?.safeLetter ?? "")")
+    print("[flow] tokenMap: \(model.prepared?.tokenMap ?? [:])")
     print("[flow] letter:\n\(model.result?.letter ?? "")")
     if stopAt >= 5 { model.step = .letter }
   }
@@ -83,10 +112,14 @@ struct Header: View {
           .accessibilityLabel("Back").disabled(model.step == .findings || model.step == .letter ? false : model.sending)
         Text("Pen Name").font(.atkinson(18, .bold))
         Spacer()
-        Text("Step \(model.step.rawValue) of 5").font(.atkinson(15, .bold)).foregroundStyle(Color.ink3)
+        Text(model.step.label).font(.atkinson(15, .bold)).foregroundStyle(Color.ink3)
       }
       HStack {
-        if let sent = model.sentSummary {
+        if model.step.isShare || model.step == .profile {
+          StatusChip(text: "Pen Name sends nothing on this path", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
+        } else if model.sending {
+          StatusChip(text: "Sending to Google, no personal details", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
+        } else if let sent = model.sentSummary {
           StatusChip(text: sent, icon: "checkmark.shield.fill", fg: .vaultInk, bg: .vaultTint)
         } else {
           StatusChip(text: "Nothing sent yet", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
@@ -103,6 +136,11 @@ struct Header: View {
     case .onDevice, .send: model.step = model.step == .send ? .onDevice : .add
     case .findings: model.step = .send
     case .letter: model.step = .findings
+    case .shareAdd: model.step = .landing
+    case .shareCovered: model.step = .shareAdd
+    case .shareCopy: model.step = .shareCovered
+    case .shareReply: model.step = .shareCopy
+    case .profile: model.step = model.profileReturn
     case .landing: break
     }
   }
@@ -119,6 +157,9 @@ struct LandingView: View {
       Text("Your phone covers your personal details. Google only sees the charges.").font(.bodyLarge).foregroundStyle(Color.ink2)
       ComparisonCard()
       Button("Check a bill") { model.step = .add }.buttonStyle(PrimaryButton())
+      Button("Get a safe copy for ChatGPT or Gemini") { model.share.reset(); model.step = .shareAdd }.buttonStyle(SecondaryButton())
+      Text("Audit it here, or take the safe copy to any AI you already use.").font(.small).foregroundStyle(Color.ink2)
+      Button("Your privacy profile") { model.profileReturn = .landing; model.step = .profile }.font(.atkinson(16)).underline()
       HStack(alignment: .top, spacing: 10) {
         Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.covered)
         Text("On 15 bill layouts it had never seen, the web version's on-device model covered 120 of 120 personal details.").font(.small)
@@ -218,17 +259,9 @@ struct OnDeviceView: View {
       }
       if let error = model.error { Notice(text: error, icon: "exclamationmark.triangle.fill", fg: .blockedInk, bg: .blockedTint) }
       if let p = model.prepared {
-        Panel {
-          Text("Stays on this phone").font(.section)
-          ForEach(Array(p.detections.enumerated()), id: \.offset) { _, d in
-            HStack(spacing: 10) {
-              TokenChip(label: friendlyToken(p.tokenMap.first { $0.value == d.value }?.key ?? ""))
-              Text(d.value).font(.bodyText).lineLimit(1)
-              Spacer()
-              Text(sourceLabel(d.source)).font(.atkinson(14)).foregroundStyle(Color.ink3)
-            }
-          }
-        }
+        let profileCount = p.detections.filter { $0.source == .profile }.count
+        if profileCount > 0 { Text("\(profileCount) item\(profileCount == 1 ? "" : "s") covered from your profile.").font(.small).foregroundStyle(Color.ink2) }
+        CoveredList(tokenMap: p.tokenMap, detections: p.detections, profiles: model.profiles, onShowThisTime: { model.showThisTime($0) })
         if p.localEngine == .rules {
           Notice(text: model.onDeviceAvailable
                  ? "Apple's on-device model couldn't run just now, so Pen Name used its built-in rules only. Nothing has been sent. Check the next screen carefully."
@@ -260,6 +293,7 @@ struct SendView: View {
   @State private var selected: Set<Int> = []
   @State private var typed = ""
   @State private var exact = false
+  @State private var lastCovered: String?
   var body: some View {
     VStack(alignment: .leading, spacing: 18) {
       Text("What we'll send to Google").font(.screenTitle)
@@ -281,14 +315,18 @@ struct SendView: View {
           }
         }
         if !selected.isEmpty {
-          Button("Cover \"\(phrase(p.safeText))\"") { model.cover(phrase(p.safeText)); selected = [] }.buttonStyle(SecondaryButton())
+          Button("Cover \"\(phrase(p.safeText))\"") { let ph = phrase(p.safeText); model.cover(ph); lastCovered = ph; selected = [] }.buttonStyle(SecondaryButton())
         }
+        if let last = lastCovered, !model.profiles.profile.alwaysCover.contains(where: { $0.caseInsensitiveCompare(last) == .orderedSame }) {
+          Button("Always cover \"\(last)\" on future bills") { model.profiles.remember(last, .always) }.font(.atkinson(16)).underline()
+        }
+        if model.profiles.showFirstSaveNotice { FirstSaveNotice() }
         Panel {
           Text("Is anything else private?").font(.section)
           HStack {
             TextField("Type a word or name to cover", text: $typed).font(.bodyText).textInputAutocapitalization(.never)
               .padding(12).background(RoundedRectangle(cornerRadius: 14).stroke(Color.lineStrong))
-            Button("Cover") { model.cover(typed); typed = "" }.font(.atkinson(17, .bold)).disabled(typed.isEmpty)
+            Button("Cover") { model.cover(typed); lastCovered = typed; typed = "" }.font(.atkinson(17, .bold)).disabled(typed.isEmpty)
           }
           if !model.history.isEmpty { Button("Undo last cover") { model.undoCover() }.font(.atkinson(16)).underline() }
         }
@@ -302,7 +340,6 @@ struct SendView: View {
           if model.sending { HStack { ProgressView().tint(.white); Text("Gemini is reviewing the charges…") } } else { Text("Send for review") }
         }
         .buttonStyle(PrimaryButton()).disabled(model.sending)
-        if model.sending { Text("Usually 15 to 20 seconds.").font(.small).foregroundStyle(Color.ink3) }
       }
     }
   }
@@ -471,19 +508,21 @@ struct LetterView: View {
         }
         Button("How this ran") { showReceipt = true }.font(.atkinson(16)).underline().frame(maxWidth: .infinity)
         Button("Check another bill") { model.reset() }.font(.atkinson(16)).underline().frame(maxWidth: .infinity)
-          .task { await fillIn(r.safeLetter, p.tokenMap) }
+          // Animate over the same letter that gets copied: Gemini's text plus what the phone's own checks found.
+          .task { await fillIn(withDeviceFindings(r.safeLetter, p.deviceFindings), p.tokenMap, final: r.letter) }
       }
     }
   }
   /// The hero moment: tokens turn into the person's real details, one by one, on the phone.
-  func fillIn(_ safe: String, _ map: TokenMap) async {
+  func fillIn(_ safe: String, _ map: TokenMap, final: String) async {
     shown = safe
-    guard !reduceMotion else { shown = restore(safe, map); return }
+    guard !reduceMotion else { shown = final; return }
     try? await Task.sleep(for: .milliseconds(700))
     for (token, value) in map.sorted(by: { $0.key < $1.key }) where shown.contains(token) {
       withAnimation(.easeOut(duration: 0.5)) { shown = shown.replacingOccurrences(of: token, with: value) }
       try? await Task.sleep(for: .milliseconds(450))
     }
+    shown = final
   }
 }
 
@@ -505,7 +544,10 @@ struct ReceiptView: View {
           row("Review", "\(r.model), in the cloud via Firebase AI Logic", String(format: "%.1f s · %d characters sent · attempt %d", r.cloudSeconds, r.sentChars, r.attempts))
           row("Letter filled in", "On this phone", "\(model.prepared?.tokenMap.count ?? 0) details restored")
         }
-        row("App Check", "Protected", "Requests without a valid token are refused")
+        if let p = model.prepared { row("Covered from your profile", "On this phone", "\(p.detections.filter { $0.source == .profile }.count)") }
+        if model.modelSource == .remote { row("Cloud model", "Set by Remote Config", model.auditModelName) }
+        row("App Check", model.result != nil ? "Verified by Firebase on the review request" : (model.error != nil ? "Review did not finish" : "Checked when the review is sent"),
+            "Requests without a valid App Check token are refused")
       }
       .navigationTitle("How this ran")
     }

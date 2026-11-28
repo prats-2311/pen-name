@@ -3,7 +3,21 @@ import SwiftUI
 import FoundationModels
 import PenNameEngine
 
-enum Step: Int { case landing, add, onDevice, send, findings, letter }
+enum Step: Int {
+  case landing, add, onDevice, send, findings, letter
+  case shareAdd, shareCovered, shareCopy, shareReply, profile
+
+  /// What the header says, e.g. "Step 3 of 5" or "Safe copy · 2 of 4".
+  var label: String {
+    switch self {
+    case .landing: ""
+    case .add, .onDevice, .send, .findings, .letter: "Step \(rawValue) of 5"
+    case .shareAdd, .shareCovered, .shareCopy, .shareReply: "Safe copy · \(rawValue - Step.shareAdd.rawValue + 1) of 4"
+    case .profile: "Your privacy profile"
+    }
+  }
+  var isShare: Bool { [.shareAdd, .shareCovered, .shareCopy, .shareReply].contains(self) }
+}
 
 struct StepTiming: Identifiable {
   let id: String, label: String
@@ -14,6 +28,25 @@ struct StepTiming: Identifiable {
 
 @MainActor @Observable final class ScanModel {
   let deps = AppleDeps()
+  let profiles: ProfileModel
+  let share: ShareModel
+  var modelSource: ModelSource = .default
+  var auditModelName = Models.defaults["cloud_model"]!
+  func loadModels() async {
+    await Models.shared.load()
+    modelSource = await Models.shared.source
+    auditModelName = await Models.shared.audit
+    #if DEBUG
+    print("[config] source=\(modelSource) audit=\(auditModelName)")
+    #endif
+  }
+  /// Where the profile screen's back arrow returns to.
+  var profileReturn: Step = .landing
+
+  init() {
+    profiles = ProfileModel()
+    share = ShareModel(deps: deps, profiles: profiles)
+  }
   var step: Step = .landing
   var billTitle = ""
   var steps: [StepTiming] = []
@@ -45,7 +78,7 @@ struct StepTiming: Identifiable {
       readSeconds = Date().timeIntervalSince(t)
       mark("read", .done, readSeconds)
       mark("find", .running)
-      let p = await prepare(text, deps)
+      let p = await prepare(text, deps, profile: profiles.profile)
       mark("find", .done, p.localSeconds)
       mark("check", .done, 0)
       prepared = p
@@ -61,6 +94,12 @@ struct StepTiming: Identifiable {
     if next.safeText != p.safeText { history.append(p); prepared = next }
   }
   func undoCover() { if let last = history.popLast() { prepared = last } }
+  /// Uncover for this bill only; the engine refuses IDs and contact details.
+  func showThisTime(_ value: String) {
+    guard let p = prepared else { return }
+    let next = uncover(p, value)
+    if next.safeText != p.safeText { history.append(p); prepared = next }
+  }
 
   var shareAge = false { didSet { applyContext() } }
   var shareState = false { didSet { applyContext() } }
