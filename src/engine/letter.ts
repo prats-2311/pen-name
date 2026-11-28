@@ -18,5 +18,5 @@ export function withDeviceFindings(letter: string, findings: Finding[]): string 
     'I also checked the bill myself and found:\n' + add.map((f) => `- ${f.issue}: ${f.reason}`).join('\n');
   const m = letter.match(SIGN_OFF);
   if (!m || m.index === undefined) return `${letter.trimEnd()}\n\n${para}`;
-  return `${letter.slice(0, m.index).trimEnd()}\n\n${para}\n${letter.slice(m.index)}`;
+  return `${letter.slice(0, m.index).trimEnd()}\n\n${para}\n\n${letter.slice(m.index).trimStart()}`;
 }

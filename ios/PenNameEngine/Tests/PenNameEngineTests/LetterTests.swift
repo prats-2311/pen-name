@@ -14,6 +14,7 @@ struct LetterTests {
     #expect(out.contains("but the listed charges add up to $1,040.00."))
     #expect(out.range(of: "$1,940.00")!.lowerBound < out.range(of: "Sincerely,")!.lowerBound)
     #expect(out.hasSuffix("Sincerely,\n\nDavid Chen"))
+    #expect(!out.contains("\n\n\n"))
   }
   @Test func skipsWhatTheLetterAlreadyCovers() {
     let covered = "Dear Billing Department,\n\nCPT code 99285 appears twice.\n\nSincerely,\nDavid Chen"

@@ -26,5 +26,7 @@ public func withDeviceFindings(_ letter: String, _ findings: [Finding]) -> Strin
 private func withSignOff(_ head: String, _ para: String, _ tail: String) -> String {
   var h = head
   while h.last?.isWhitespace == true { h.removeLast() }
-  return h + "\n\n" + para + "\n" + tail
+  var t = Substring(tail)
+  while t.first?.isWhitespace == true { t.removeFirst() }
+  return h + "\n\n" + para + "\n\n" + t
 }

@@ -18,6 +18,7 @@ describe('withDeviceFindings', () => {
     expect(out).toContain('The bill says $1,940.00, but the listed charges add up to $1,040.00.');
     expect(out.indexOf('$1,940.00')).toBeLessThan(out.indexOf('Sincerely,'));
     expect(out.endsWith('Sincerely,\n\nDavid Chen')).toBe(true);
+    expect(out).not.toMatch(/\n\s*\n\s*\n/); // one blank line between paragraphs, never two
   });
 
   it('skips a device finding the letter already covers (same code)', () => {
