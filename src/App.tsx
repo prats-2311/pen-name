@@ -18,6 +18,7 @@ import { ShareS3SafeCopy } from './screens/ShareS3SafeCopy';
 import { ShareS4Restore } from './screens/ShareS4Restore';
 import { prepareShare, uncoverInShare, type ShareBundle, type SourceDoc } from './engine/share';
 import type { RunTelemetry, ShareTelemetry } from './ui/ReceiptPanel';
+import { shrinkPhoto } from './ui/image';
 import {
   midFlowFallback,
   RELOAD_PRIVACY_NOTICE,
@@ -31,6 +32,8 @@ export interface AppDeps extends ScanDeps {
   nanoReadImage: (base64: string, mimeType: 'image/png' | 'image/jpeg') => Promise<string>;
   explainCharge?: (line: string) => Promise<{ text: string; inferenceSource?: 'on_device' | 'in_cloud' | undefined }>;
   modelConfig?: Promise<ModelConfig>;
+  /** Optional: load the on-device model and App Check token ahead of time. */
+  warmUp?: () => Promise<void>;
 }
 
 function readInitialRoute(): { screen: ScreenId; notice: string | null } {
@@ -63,10 +66,13 @@ async function loadFirebaseDeps(): Promise<AppDeps> {
     nanoReadImage: mod.nanoReadImage,
     explainCharge: mod.explainCharge,
     modelConfig: mod.modelConfig,
+    warmUp: mod.warmUp,
   };
 }
 
-function fileToBase64(file: File): Promise<{ base64: string; mimeType: 'image/png' | 'image/jpeg' }> {
+async function fileToBase64(file: File): Promise<{ base64: string; mimeType: 'image/png' | 'image/jpeg' }> {
+  const small = await shrinkPhoto(file);
+  if (small) return small;
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Could not read the image file.'));
@@ -191,6 +197,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     let active = true;
     resolveDeps()
       .then(async (d) => {
+        void d.warmUp?.().catch(() => undefined);
         const avail = await d.nanoAvailable().catch(() => false);
         if (active) setNanoReady(avail);
 

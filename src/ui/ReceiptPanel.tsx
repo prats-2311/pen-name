@@ -167,7 +167,7 @@ export function ReceiptPanel({
     reviewValue = /leak/i.test(sendError) ? 'Stopped on this device before sending' : 'Review did not finish';
   } else if (result) {
     const where = result.inferenceSource === 'on_device' ? 'on_device' : (result.inferenceSource ?? 'in_cloud');
-    reviewValue = `${result.model}, in the cloud (${where}) · ${formatSeconds(result.cloudMs)} · ${result.sentChars} characters sent · attempt ${result.attempts}`;
+    reviewValue = `${result.model}, in the cloud (${where}) · ${formatSeconds(result.cloudMs)} · ${result.sentChars} characters sent · attempt ${result.attempts}${result.appCheckMs !== undefined ? ` · App Check token ${formatSeconds(result.appCheckMs)}` : ''}`;
   }
 
   const letterValue = result ? 'On this device' : 'Waiting';

@@ -2,7 +2,7 @@
 // the local one is ONLY_ON_DEVICE (throws rather than ever falling back to the cloud),
 // the cloud one is ONLY_IN_CLOUD and only ever receives tokenized text.
 import { initializeApp } from 'firebase/app';
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
+import { initializeAppCheck, getToken, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema, ThinkingLevel } from 'firebase/ai';
 import { PII_TYPES, type AuditResult, type Detection, type Finding } from './types';
 import type { ScanDeps } from './pipeline';
@@ -24,11 +24,14 @@ export const app = initializeApp({
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: env.VITE_FIREBASE_APP_ID,
 });
-initializeAppCheck(app, {
+const appCheck = initializeAppCheck(app, {
   provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_SITE_KEY),
   isTokenAutoRefreshEnabled: true,
 });
 const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+// Get the App Check token while the person is still choosing a bill, so Send doesn't wait on reCAPTCHA.
+const appCheckReady: Promise<unknown> = getToken(appCheck).catch(() => undefined);
 
 // Cloud model names come from Remote Config (with safe defaults); fetched once, in the background.
 export const modelConfig: Promise<ModelConfig> = loadModelConfig(app);
@@ -138,6 +141,10 @@ const auditorFor = (name: string) => auditorCache.get(name) ?? auditorCache.set(
 
 export async function cloudAudit(safeText: string): Promise<AuditResult> {
   const cfg = await modelConfig;
+  // The SDK reuses a valid cached token; timing it here shows whether App Check or the model was slow.
+  const t0 = performance.now();
+  await getToken(appCheck).catch(() => undefined);
+  const appCheckMs = performance.now() - t0;
   const { value: res, model, attempts } = await withFallback(
     [cfg.audit, cfg.auditFallback].map((name) => ({ name, run: () => auditorFor(name).generateContent(safeText) })),
     { retries: 1, timeoutMs: 35_000 },
@@ -150,6 +157,7 @@ export async function cloudAudit(safeText: string): Promise<AuditResult> {
     sentChars: safeText.length,
     model,
     attempts,
+    appCheckMs,
   };
 }
 
@@ -171,3 +179,12 @@ export async function explainCharge(line: string) {
 }
 
 export const firebaseDeps: ScanDeps = { nanoAvailable, nanoFindPii, cloudAudit };
+
+// Chrome loads Nano into memory on its first request, and the SDK keeps it loaded afterwards.
+// One tiny request per on-device model at page load moves that first-load cost off the person's bill.
+export async function warmUp(): Promise<void> {
+  await appCheckReady;
+  if (!(await nanoAvailable())) return;
+  await localReader.generateContent('Reply with OK.').catch(() => undefined);
+  await localPii.generateContent('No personal details here.').catch(() => undefined);
+}

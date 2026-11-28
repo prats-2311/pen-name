@@ -31,4 +31,6 @@ export interface AuditResult {
   sentChars: number;
   model: string;
   attempts: number;
+  /** Time spent getting the App Check token before the request, measured separately from the model. */
+  appCheckMs?: number;
 }

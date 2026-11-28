@@ -39,6 +39,7 @@ export interface ScanResult {
   model: string;
   attempts: number;
   cloudMs: number;
+  appCheckMs?: number;
 }
 
 async function prepare(rawText: string, deps: ScanDeps, profile?: PrivacyProfile): Promise<Prepared> {
@@ -93,6 +94,7 @@ async function send(prepared: Prepared, deps: ScanDeps): Promise<ScanResult> {
     model: audit.model,
     attempts: audit.attempts,
     cloudMs: performance.now() - t0,
+    appCheckMs: audit.appCheckMs,
   };
 }
 
