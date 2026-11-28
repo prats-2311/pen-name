@@ -64,12 +64,30 @@ function fileToBase64(file: File): Promise<{ base64: string; mimeType: 'image/pn
   });
 }
 
+// Touching window.localStorage itself throws when site data is blocked, so every access goes through here.
+const deviceStorage: Pick<Storage, 'getItem' | 'setItem'> = {
+  getItem: (k) => {
+    try {
+      return window.localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (k, v) => {
+    try {
+      window.localStorage.setItem(k, v);
+    } catch {
+      // Not remembered in this browser.
+    }
+  },
+};
+
 export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [screen, setScreen] = useState<ScreenId>('landing');
   const didMountRef = useRef(false);
   const [prevScreen, setPrevScreen] = useState<ScreenId>('findings');
   const [profileReturnScreen, setProfileReturnScreen] = useState<ScreenId>('landing');
-  const [profile, setProfile] = useState<PrivacyProfile>(() => loadProfile(localStorage));
+  const [profile, setProfile] = useState<PrivacyProfile>(() => loadProfile(deviceStorage));
   const [showFirstSaveNotice, setShowFirstSaveNotice] = useState(false);
 
   useEffect(() => {
@@ -162,8 +180,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     : null;
 
   const persistProfile = (next: PrivacyProfile) => {
-    const isFirstSave = localStorage.getItem(PROFILE_KEY) === null;
-    saveProfile(localStorage, next);
+    const isFirstSave = deviceStorage.getItem(PROFILE_KEY) === null;
+    saveProfile(deviceStorage, next);
     setProfile(next);
     if (isFirstSave) {
       setShowFirstSaveNotice(true);
