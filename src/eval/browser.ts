@@ -4,6 +4,51 @@ import { runScan } from '../engine/pipeline';
 import { makeBills } from './bills';
 import { makeHeldoutBills } from './heldout';
 import { scoreBill, summarize, type BillScore } from './score';
+import heldRules from '../../eval/heldout-rules.json';
+import heldNano from '../../eval/heldout-rules-nano.json';
+import heldApple from '../../eval/heldout-rules-apple.json';
+import devRules from '../../eval/results-rules.json';
+import devNano from '../../eval/results-rules-nano.json';
+import devApple from '../../eval/results-rules-apple.json';
+
+// The committed results, exactly as the eval scripts wrote them.
+interface Summary {
+  engine: string; bills: number; piiValues: number; piiRecallPct: number; billsFullyProtected: number;
+  chargeLinesIntactPct: number; medianLocalMs: number; generatedAt: string;
+  deviceChecks: { duplicateRecall: string; totalMismatchRecall: string; falsePositives: number };
+}
+const NAMES: Record<string, string> = {
+  rules: 'Rules only (any browser)',
+  'rules+nano': 'Rules + Gemini Nano (Chrome)',
+  'rules+apple-foundation-models (iPhone simulator)': "Rules + Apple's on-device model (iPhone)",
+};
+const ms = (v: number) => (v < 50 ? 'under 0.1 s' : `${(v / 1000).toFixed(1)} s`);
+function table(el: HTMLElement, rows: Summary[]) {
+  const head = ['Engine', 'Personal details covered', 'Bills fully protected', 'Charge lines intact', 'Median time on device', 'Duplicates found', 'Wrong totals found', 'False alarms'];
+  const body = rows.map((s) => {
+    const covered = Math.round((s.piiRecallPct / 100) * s.piiValues);
+    return [
+      NAMES[s.engine] ?? s.engine,
+      `<span class="strong">${covered} of ${s.piiValues}</span> (${s.piiRecallPct}%)`,
+      `${s.billsFullyProtected} of ${s.bills}`,
+      `${s.chargeLinesIntactPct}%`,
+      ms(s.medianLocalMs),
+      s.deviceChecks.duplicateRecall.replace('/', ' of '),
+      s.deviceChecks.totalMismatchRecall.replace('/', ' of '),
+      String(s.deviceChecks.falsePositives),
+    ];
+  });
+  el.innerHTML = `<table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body
+    .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td class="num">${c}</td>`)).join('')}</tr>`)
+    .join('')}</tbody></table>`;
+}
+table(document.getElementById('heldout-table')!, [heldRules.summary, heldNano.summary, heldApple.summary]);
+table(document.getElementById('dev-table')!, [devRules.summary, devNano.summary, devApple.summary]);
+const day = (iso: string) => iso.slice(0, 16).replace('T', ' ') + ' UTC';
+document.getElementById('dev-note')!.textContent =
+  `The rules were written while looking at the development bills, which is why the held-out set is the fair test. ` +
+  `The Gemini Nano development run (${day(devNano.summary.generatedAt)}) is older than the latest rules-only run (${day(devRules.summary.generatedAt)}), ` +
+  `which added a rule for street addresses. That likely explains why rules alone score higher there; a fresh Nano run will replace this note.`;
 
 const out = document.getElementById('out')!;
 const dl = document.getElementById('dl') as HTMLAnchorElement;
@@ -12,7 +57,7 @@ const deps = { nanoAvailable, nanoFindPii, cloudAudit: async () => { throw new E
 async function run(heldout: boolean) {
   out.textContent = '';
   if (!(await nanoAvailable())) {
-    out.textContent = 'Gemini Nano is not available in this browser.';
+    out.textContent = 'Gemini Nano is not turned on in this browser, so the live run is unavailable here. The tables above are the committed results.';
     return;
   }
   const bills = heldout ? makeHeldoutBills() : makeBills();

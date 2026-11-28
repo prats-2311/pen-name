@@ -1,11 +1,55 @@
 <!doctype html>
 <html lang="en">
-  <head><meta charset="UTF-8" /><title>VaultScan eval</title></head>
-  <body style="font-family: system-ui; margin: 24px; max-width: 900px">
-    <h1>VaultScan eval: rules + Gemini Nano</h1>
-    <p>Runs the real on-device engine over 25 synthetic bills (no cloud calls). Takes about 1–2 minutes.</p>
-    <button id="run">Run eval (25 bills)</button> <button id="heldout">Run held-out (15 bills)</button> <a id="dl" style="display:none">Download results-rules-nano.json</a>
-    <pre id="out" style="white-space: pre-wrap; background: #f4f6f4; padding: 12px"></pre>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VaultScan eval</title>
+    <style>
+      :root { --ink: #1c2420; --muted: #56615b; --line: #dde3df; --ground: #f7f8f6; --card: #fff; --accent: #1f6f5c; }
+      body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, sans-serif; }
+      main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+      h1 { font-size: 28px; line-height: 1.25; margin: 0 0 8px; }
+      h2 { font-size: 20px; margin: 36px 0 8px; }
+      p { margin: 8px 0; color: var(--muted); }
+      a { color: var(--accent); }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 0; overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; min-width: 720px; }
+      th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { font-size: 14px; color: var(--muted); font-weight: 600; }
+      tr:last-child td { border-bottom: 0; }
+      td.num { font-variant-numeric: tabular-nums; }
+      .strong { font-weight: 700; }
+      .note { font-size: 15px; }
+      button { font: inherit; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; margin: 4px 8px 4px 0; }
+      button.secondary { background: transparent; color: var(--accent); }
+      pre { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: 14px; }
+      pre:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><a href="/">← Back to VaultScan</a></p>
+      <h1>How well does the on-device step protect you?</h1>
+      <p>
+        Each test bill is synthetic, with every personal detail known in advance. A script runs the real VaultScan
+        engine on the bill and counts how many of those details were covered before anything could be sent. It also
+        checks that no charge line was damaged, and that the device spotted the duplicate charges and wrong totals planted in the bills.
+      </p>
+      <h2>Held-out bills: 15 bills in 3 layouts never used while building the rules</h2>
+      <div class="card" id="heldout-table"></div>
+      <h2>Development bills: 25 bills in 5 layouts</h2>
+      <div class="card" id="dev-table"></div>
+      <p class="note" id="dev-note"></p>
+      <h2>Run it yourself</h2>
+      <p>
+        Runs the same on-device engine over the same bills in this browser. Nothing is sent to the cloud. It needs Chrome
+        with Gemini Nano turned on, and takes one to two minutes.
+      </p>
+      <button id="heldout">Run held-out (15 bills)</button>
+      <button id="run" class="secondary">Run development set (25 bills)</button>
+      <a id="dl" style="display: none"></a>
+      <pre id="out"></pre>
+    </main>
     <script type="module" src="/src/eval/browser.ts"></script>
   </body>
 </html>
