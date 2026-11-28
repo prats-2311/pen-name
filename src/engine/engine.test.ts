@@ -155,3 +155,24 @@ describe('pipeline', () => {
     expect(d.cloudAudit).not.toHaveBeenCalled();
   });
 });
+
+describe('mergeDetections drops parts of a longer detail', () => {
+  it('keeps the full address once, not also its street and city lines', () => {
+    const text = 'Address: 742 Oak Street, Austin, TX 78701\nPhone: (512) 555-0194';
+    const out = mergeDetections(text, [
+      { type: 'ADDRESS', value: '742 Oak Street, Austin, TX 78701', source: 'rules' },
+      { type: 'ADDRESS', value: '742 Oak Street', source: 'rules' },
+      { type: 'ADDRESS', value: 'Austin, TX 78701', source: 'rules' },
+    ], [{ type: 'PHONE', value: '(512) 555-0194', source: 'nano' }]);
+    expect(out.map((d) => d.value)).toEqual(['742 Oak Street, Austin, TX 78701', '(512) 555-0194']);
+  });
+  it('keeps a part that also appears on its own elsewhere', () => {
+    const text = 'Patient: Maria Alvarez\nGuarantor: Maria Alvarez Ruiz';
+    const out = mergeDetections(text, [
+      { type: 'PERSON_NAME', value: 'Maria Alvarez', source: 'rules' },
+      { type: 'PERSON_NAME', value: 'Maria Alvarez Ruiz', source: 'rules' },
+    ], []);
+    expect(out.map((d) => d.value).sort()).toEqual(['Maria Alvarez', 'Maria Alvarez Ruiz']);
+  });
+});
+
