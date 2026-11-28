@@ -25,6 +25,7 @@ function makeDeps(overrides: Partial<AppDeps> = {}): AppDeps {
 
 describe('VaultScan privacy profile (Checkpoint E)', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/');
     localStorage.clear();
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
     Object.defineProperty(window, 'matchMedia', {
@@ -48,7 +49,7 @@ describe('VaultScan privacy profile (Checkpoint E)', () => {
 
     expect(localStorage.getItem(PROFILE_KEY)).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
 
@@ -72,7 +73,7 @@ describe('VaultScan privacy profile (Checkpoint E)', () => {
     saveProfile(localStorage, initial);
 
     render(<App deps={makeDeps()} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
 
     // Screen 2 shows count line and "From your profile" label
@@ -103,7 +104,7 @@ describe('VaultScan privacy profile (Checkpoint E)', () => {
   it('4. Protected kinds (Insurance ID) never show uncover or never-cover actions', async () => {
     const user = userEvent.setup();
     render(<App deps={makeDeps()} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await screen.findByText('AET-441092');
 
@@ -122,7 +123,7 @@ describe('VaultScan privacy profile (Checkpoint E)', () => {
     saveProfile(localStorage, p);
 
     render(<App deps={makeDeps()} />);
-    await user.click(screen.getByRole('button', { name: /Your privacy profile/i }));
+    await user.click(screen.getByRole('link', { name: /Your privacy profile/i }));
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Your privacy profile/i);
     expect(screen.getByText(/Your profile lives only on this device\. VaultScan never uploads it\./i)).toBeInTheDocument();
@@ -149,7 +150,7 @@ describe('VaultScan privacy profile (Checkpoint E)', () => {
     saveProfile(localStorage, remember(emptyProfile(), 'Memorial Regional Health System', 'always'));
 
     render(<App deps={makeDeps()} />);
-    await user.click(screen.getByRole('button', { name: /Get a safe copy for ChatGPT or Gemini/i }));
+    await user.click(screen.getByRole('link', { name: /Get a safe copy for ChatGPT or Gemini/i }));
     await user.click(screen.getByRole('button', { name: /Add sample bill and insurance letter/i }));
     await user.click(screen.getByRole('button', { name: /Cover personal details/i }));
 

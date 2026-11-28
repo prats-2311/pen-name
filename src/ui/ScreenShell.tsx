@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ScanResult } from '../engine/pipeline';
 import { ArrowLeftIcon, CloudIcon, LockKeyIcon } from './icons';
 import { ReceiptPanel, type RunTelemetry, type ShareTelemetry } from './ReceiptPanel';
+import { isModifiedClick } from './routes';
 
 export function ShareStatusPill({ readyForUser }: { readyForUser: boolean }) {
   return (
@@ -84,14 +85,19 @@ export function ScreenShell({
           {stepLabel && <span className="ml-2 text-[16px] font-bold text-ink-3">{stepLabel}</span>}
         </div>
         {onOpenProfile ? (
-          <button
-            type="button"
-            onClick={onOpenProfile}
+          <a
+            href="/profile"
+            onClick={(e) => {
+              if (!isModifiedClick(e)) {
+                e.preventDefault();
+                onOpenProfile();
+              }
+            }}
             title="Open Your privacy profile"
-            className="min-h-[44px] rounded-full text-left hover:opacity-90"
+            className="inline-flex min-h-[44px] items-center rounded-full text-left no-underline hover:opacity-90"
           >
             {pill}
-          </button>
+          </a>
         ) : (
           pill
         )}

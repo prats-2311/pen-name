@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { isModifiedClick } from './routes';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'quiet';
 
@@ -19,4 +20,36 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; children: ReactNode }) {
   return <button type={type} {...props} className={`${BASE} ${VARIANTS[variant]} ${className}`} />;
+}
+
+export function ButtonLink({
+  variant = 'primary',
+  href,
+  onNavigate,
+  onClick,
+  className = '',
+  children,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement> & {
+  variant?: ButtonVariant;
+  href: string;
+  onNavigate?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      {...props}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented && onNavigate && !isModifiedClick(e)) {
+          e.preventDefault();
+          onNavigate();
+        }
+      }}
+      className={`${BASE} no-underline ${VARIANTS[variant]} ${className}`}
+    >
+      {children}
+    </a>
+  );
 }

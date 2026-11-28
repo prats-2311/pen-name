@@ -30,6 +30,7 @@ export function ShareS1AddDocs({
   docs,
   preparing,
   shareTelemetry,
+  routeNotice,
   onBack,
   onAddDoc,
   onAddSamples,
@@ -43,6 +44,7 @@ export function ShareS1AddDocs({
   docs: SourceDoc[];
   preparing: boolean;
   shareTelemetry: ShareTelemetry;
+  routeNotice?: string | null;
   onBack: () => void;
   onAddDoc: (doc: SourceDoc) => void;
   onAddSamples: (samples: SourceDoc[]) => void;
@@ -152,6 +154,12 @@ export function ShareS1AddDocs({
       <p className="mt-2.5 text-[18px] leading-relaxed text-ink-2">
         Add one or more bills, insurance letters, or notes. VaultScan removes personal details on your device so you choose where the safe copy goes.
       </p>
+
+      {routeNotice && (
+        <Notice tone="info" className="mt-4">
+          {routeNotice}
+        </Notice>
+      )}
 
       <div className="mt-5 flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row">

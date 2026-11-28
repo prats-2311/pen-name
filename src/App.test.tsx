@@ -72,6 +72,7 @@ function mockMatchMedia(reducedMotion: boolean) {
 
 describe('VaultScan five-screen flow', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/');
     mockMatchMedia(true);
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   });
@@ -96,14 +97,14 @@ describe('VaultScan five-screen flow', () => {
     expect(screen.getAllByText('$420.00')).toHaveLength(2);
     expect(screen.queryByText('$512')).not.toBeInTheDocument();
     expect(screen.getByText(/Nothing sent yet/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Check a bill/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Try a sample bill/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Check a bill/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Try a sample bill/i })).toBeInTheDocument();
   });
 
   it('Screen 2 hides Nano guide when nanoAvailable() is true and shows it with rules-only note when false', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App deps={makeDeps({ nanoAvailable: async () => true })} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
 
     await waitFor(() => {
@@ -111,9 +112,10 @@ describe('VaultScan five-screen flow', () => {
     });
     expect(screen.queryByText(/Turn on Gemini Nano in Chrome/i)).not.toBeInTheDocument();
     unmount();
+    window.history.replaceState(null, '', '/');
 
     render(<App deps={makeDeps({ nanoAvailable: async () => false })} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
 
     await waitFor(() => {
@@ -125,7 +127,7 @@ describe('VaultScan five-screen flow', () => {
   it('Screen 3 supports real tap-to-cover, fallback input, undo, and "Show exact text" toggle', async () => {
     const user = userEvent.setup();
     render(<App deps={makeDeps()} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
 
@@ -155,7 +157,7 @@ describe('VaultScan five-screen flow', () => {
     const user = userEvent.setup();
     const deps = makeDeps();
     render(<App deps={deps} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
     await user.click(screen.getByRole('button', { name: /Send for review/i }));
@@ -192,7 +194,7 @@ describe('VaultScan five-screen flow', () => {
       }),
     });
     render(<App deps={deps} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Urgent care/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
     await user.click(screen.getByRole('button', { name: /Send for review/i }));
@@ -211,7 +213,7 @@ describe('VaultScan five-screen flow', () => {
       },
     });
     render(<App deps={deps} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
     await user.click(screen.getByRole('button', { name: /Send for review/i }));
@@ -227,7 +229,7 @@ describe('VaultScan five-screen flow', () => {
     mockMatchMedia(false);
     const user = userEvent.setup();
     render(<App deps={makeDeps()} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
     await user.click(screen.getByRole('button', { name: /Send for review/i }));
@@ -261,7 +263,7 @@ describe('VaultScan five-screen flow', () => {
       explainCharge: explainMock,
     });
     render(<App deps={deps} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
     await user.click(screen.getByRole('button', { name: /Send for review/i }));
@@ -294,7 +296,7 @@ describe('VaultScan five-screen flow', () => {
       explainCharge: explainMock,
     });
     render(<App deps={deps} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
     await user.click(screen.getByRole('button', { name: /Send for review/i }));
@@ -316,7 +318,7 @@ describe('VaultScan five-screen flow', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<App deps={makeDeps()} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
 
@@ -350,7 +352,7 @@ describe('VaultScan five-screen flow', () => {
       }),
     });
     render(<App deps={deps} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
     await user.click(screen.getByRole('button', { name: /Send for review/i }));
@@ -371,9 +373,9 @@ describe('VaultScan five-screen flow', () => {
     // Skip link present
     expect(screen.getByRole('link', { name: /Skip to main content/i })).toHaveAttribute('href', '#main');
 
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await waitFor(() => {
-      expect(document.activeElement?.id).toBe('main');
+      expect(document.activeElement?.tagName).toBe('H1');
     });
 
     await user.click(screen.getByRole('button', { name: /Emergency room visit/i }));
@@ -412,7 +414,7 @@ describe('VaultScan five-screen flow', () => {
     });
 
     render(<App deps={deps} />);
-    await user.click(screen.getByRole('button', { name: /Try a sample bill/i }));
+    await user.click(screen.getByRole('link', { name: /Try a sample bill/i }));
     await user.click(screen.getByRole('button', { name: /Screening mammogram/i }));
     await user.click(await screen.findByRole('button', { name: /Review what will be sent/i }));
 
@@ -461,7 +463,7 @@ describe('VaultScan five-screen flow', () => {
   it('Screen 3 hides "Shared to improve the review" when pasted bill has neither age nor state', async () => {
     const user = userEvent.setup();
     render(<App deps={makeDeps()} />);
-    await user.click(screen.getByRole('button', { name: /Check a bill/i }));
+    await user.click(screen.getByRole('link', { name: /Check a bill/i }));
     await user.type(
       screen.getByLabelText(/Or paste bill text/i),
       'RIVER CLINIC\nCPT 80053 Comprehensive Metabolic Panel $420.00'

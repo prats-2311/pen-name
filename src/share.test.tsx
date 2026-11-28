@@ -25,6 +25,7 @@ function makeDeps(overrides: Partial<AppDeps> = {}): AppDeps {
 
 describe('VaultScan "Take it to any AI" flow (Checkpoint D)', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/');
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
@@ -48,10 +49,10 @@ describe('VaultScan "Take it to any AI" flow (Checkpoint D)', () => {
     expect(
       screen.getByText(/Audit it here, or take the safe copy to any AI you already use\./i)
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Get a safe copy for ChatGPT or Gemini/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Get a safe copy for ChatGPT or Gemini/i })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Check a bill/i }));
-    const linkBtn = screen.getByRole('button', { name: /Get a safe copy for ChatGPT or Gemini/i });
+    await user.click(screen.getByRole('link', { name: /Check a bill/i }));
+    const linkBtn = screen.getByRole('link', { name: /Get a safe copy for ChatGPT or Gemini/i });
     expect(linkBtn).toBeInTheDocument();
 
     await user.click(linkBtn);
@@ -86,7 +87,7 @@ describe('VaultScan "Take it to any AI" flow (Checkpoint D)', () => {
 
     try {
       render(<App deps={makeDeps()} />);
-      await user.click(screen.getByRole('button', { name: /Get a safe copy for ChatGPT or Gemini/i }));
+      await user.click(screen.getByRole('link', { name: /Get a safe copy for ChatGPT or Gemini/i }));
 
       // S1: add sample bill + EOB
       await user.click(screen.getByRole('button', { name: /Add sample bill and insurance letter/i }));
@@ -168,7 +169,7 @@ describe('VaultScan "Take it to any AI" flow (Checkpoint D)', () => {
 
     try {
       render(<App deps={makeDeps()} />);
-      await user.click(screen.getByRole('button', { name: /Get a safe copy for ChatGPT or Gemini/i }));
+      await user.click(screen.getByRole('link', { name: /Get a safe copy for ChatGPT or Gemini/i }));
       await user.click(screen.getByRole('button', { name: /Add sample bill and insurance letter/i }));
       await user.click(screen.getByRole('button', { name: /Cover personal details/i }));
       await user.click(await screen.findByRole('button', { name: /See your safe copy/i }));

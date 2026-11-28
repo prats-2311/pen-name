@@ -1,7 +1,8 @@
 import type { ScanResult } from '../engine/pipeline';
-import { Button } from '../ui/Button';
+import { ButtonLink } from '../ui/Button';
 import { Notice } from '../ui/Notice';
 import { PrivacyStatusPill } from '../ui/ScreenShell';
+import { isModifiedClick } from '../ui/routes';
 import { FileTextIcon, LockKeyIcon, ShieldCheckIcon } from '../ui/icons';
 
 export function Landing({
@@ -32,14 +33,19 @@ export function Landing({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {onOpenProfile ? (
-            <button
-              type="button"
-              onClick={onOpenProfile}
+            <a
+              href="/profile"
+              onClick={(e) => {
+                if (!isModifiedClick(e)) {
+                  e.preventDefault();
+                  onOpenProfile();
+                }
+              }}
               title="Open Your privacy profile"
-              className="min-h-[44px] rounded-full hover:opacity-90"
+              className="inline-flex min-h-[44px] items-center rounded-full no-underline hover:opacity-90"
             >
               <PrivacyStatusPill result={result} />
-            </button>
+            </a>
           ) : (
             <PrivacyStatusPill result={result} />
           )}
@@ -60,24 +66,34 @@ export function Landing({
               On Chrome with Gemini Nano, and on iPhone with Apple&apos;s on-device model. Audit it here, or take the safe copy to any AI you already use.
             </p>
             <div className="mt-1 flex flex-col gap-3 sm:flex-row">
-              <Button variant="primary" onClick={onCheckBill} className="sm:flex-1">
+              <ButtonLink href="/check" variant="primary" onNavigate={onCheckBill} className="sm:flex-1">
                 Check a bill
-              </Button>
-              <Button variant="secondary" onClick={onTrySample} className="sm:flex-1">
+              </ButtonLink>
+              <ButtonLink href="/check" variant="secondary" onNavigate={onTrySample} className="sm:flex-1">
                 Try a sample bill
-              </Button>
+              </ButtonLink>
             </div>
             {(onTakeToAnyAi || onOpenProfile) && (
               <div className="-mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">
                 {onTakeToAnyAi && (
-                  <Button variant="quiet" onClick={onTakeToAnyAi} className="w-auto justify-start px-0 text-left">
+                  <ButtonLink
+                    href="/share"
+                    variant="quiet"
+                    onNavigate={onTakeToAnyAi}
+                    className="w-auto justify-start px-0 text-left underline"
+                  >
                     Get a safe copy for ChatGPT or Gemini
-                  </Button>
+                  </ButtonLink>
                 )}
                 {onOpenProfile && (
-                  <Button variant="quiet" onClick={onOpenProfile} className="w-auto justify-start px-0 text-left">
+                  <ButtonLink
+                    href="/profile"
+                    variant="quiet"
+                    onNavigate={onOpenProfile}
+                    className="w-auto justify-start px-0 text-left underline"
+                  >
                     Your privacy profile
-                  </Button>
+                  </ButtonLink>
                 )}
               </div>
             )}

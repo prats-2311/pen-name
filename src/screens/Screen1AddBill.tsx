@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 import type { ScanResult } from '../engine/pipeline';
 import { SAMPLE_BILLS, type SampleBill } from '../samples/bills';
-import { Button } from '../ui/Button';
+import { Button, ButtonLink } from '../ui/Button';
 import { Notice } from '../ui/Notice';
 import { ScreenShell } from '../ui/ScreenShell';
 import { CameraIcon } from '../ui/icons';
@@ -9,6 +9,7 @@ import { CameraIcon } from '../ui/icons';
 export function Screen1AddBill({
   nanoReady,
   result,
+  routeNotice,
   onBack,
   onPickPhoto,
   onPickSample,
@@ -18,6 +19,7 @@ export function Screen1AddBill({
 }: {
   nanoReady: boolean | null;
   result?: ScanResult | null;
+  routeNotice?: string | null;
   onBack: () => void;
   onPickPhoto: (file: File) => void;
   onPickSample: (bill: SampleBill) => void;
@@ -66,6 +68,12 @@ export function Screen1AddBill({
       <p className="mt-2.5 text-[18px] leading-relaxed text-ink-2">
         Everything starts on this device. Nothing is sent to Google yet.
       </p>
+
+      {routeNotice && (
+        <Notice tone="info" className="mt-4">
+          {routeNotice}
+        </Notice>
+      )}
 
       <div className="mt-6 flex flex-col gap-3">
         <label className="inline-flex min-h-[58px] w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-vault px-5 text-[19px] font-bold text-white hover:bg-vault-dark">
@@ -140,9 +148,9 @@ export function Screen1AddBill({
           Continue with pasted text
         </Button>
         {onTakeToAnyAi && (
-          <Button variant="quiet" onClick={onTakeToAnyAi}>
+          <ButtonLink href="/share" variant="quiet" onNavigate={onTakeToAnyAi} className="underline">
             Get a safe copy for ChatGPT or Gemini
-          </Button>
+          </ButtonLink>
         )}
       </div>
     </ScreenShell>

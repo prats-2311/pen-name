@@ -13,6 +13,7 @@ const deps: AppDeps = {
 describe('blocked site data', () => {
   afterEach(() => vi.restoreAllMocks());
   it('still opens when touching localStorage throws (Chrome with site data blocked)', () => {
+    window.history.replaceState(null, '', '/');
     vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
       throw new DOMException('The operation is insecure.', 'SecurityError');
     });

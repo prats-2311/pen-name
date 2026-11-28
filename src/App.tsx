@@ -18,6 +18,14 @@ import { ShareS3SafeCopy } from './screens/ShareS3SafeCopy';
 import { ShareS4Restore } from './screens/ShareS4Restore';
 import { prepareShare, uncoverInShare, type ShareBundle, type SourceDoc } from './engine/share';
 import type { RunTelemetry, ShareTelemetry } from './ui/ReceiptPanel';
+import {
+  midFlowFallback,
+  RELOAD_PRIVACY_NOTICE,
+  ROUTE_PATHS,
+  SCREEN_TITLES,
+  screenFromPath,
+  type ScreenId,
+} from './ui/routes';
 
 export interface AppDeps extends ScanDeps {
   nanoReadImage: (base64: string, mimeType: 'image/png' | 'image/jpeg') => Promise<string>;
@@ -25,20 +33,28 @@ export interface AppDeps extends ScanDeps {
   modelConfig?: Promise<ModelConfig>;
 }
 
-type ScreenId =
-  | 'landing'
-  | 'profile'
-  | 'add'
-  | 'device'
-  | 'consent'
-  | 'findings'
-  | 'letter'
-  | 'receipt'
-  | 'share-add'
-  | 'share-covered'
-  | 'share-copy'
-  | 'share-restore'
-  | 'share-receipt';
+function readInitialRoute(): { screen: ScreenId; notice: string | null } {
+  const raw = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const parsed = screenFromPath(raw);
+  if (!parsed) {
+    if (typeof window !== 'undefined') window.history.replaceState(null, '', '/');
+    return { screen: 'landing', notice: null };
+  }
+  const fallback = midFlowFallback(parsed);
+  if (fallback) {
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', ROUTE_PATHS[fallback]);
+    }
+    return { screen: fallback, notice: RELOAD_PRIVACY_NOTICE };
+  }
+  if (
+    typeof window !== 'undefined' &&
+    (window.location.pathname !== ROUTE_PATHS[parsed] || window.location.search || window.location.hash)
+  ) {
+    window.history.replaceState(null, '', ROUTE_PATHS[parsed]);
+  }
+  return { screen: parsed, notice: null };
+}
 
 async function loadFirebaseDeps(): Promise<AppDeps> {
   const mod = await import('./engine/firebase');
@@ -83,22 +99,49 @@ const deviceStorage: Pick<Storage, 'getItem' | 'setItem'> = {
 };
 
 export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
-  const [screen, setScreen] = useState<ScreenId>('landing');
+  const [initialRoute] = useState(readInitialRoute);
+  const [screen, setScreen] = useState<ScreenId>(initialRoute.screen);
+  const [routeNotice, setRouteNotice] = useState<string | null>(initialRoute.notice);
   const didMountRef = useRef(false);
+  const historyDepthRef = useRef(0);
+  const canRenderRef = useRef<(target: ScreenId) => boolean>(() => true);
   const [prevScreen, setPrevScreen] = useState<ScreenId>('findings');
   const [profileReturnScreen, setProfileReturnScreen] = useState<ScreenId>('landing');
   const [profile, setProfile] = useState<PrivacyProfile>(() => loadProfile(deviceStorage));
   const [showFirstSaveNotice, setShowFirstSaveNotice] = useState(false);
 
   useEffect(() => {
+    document.title = SCREEN_TITLES[screen];
     if (!didMountRef.current) {
       didMountRef.current = true;
       return;
     }
     window.scrollTo?.({ top: 0, behavior: 'auto' });
-    const main = document.getElementById('main');
-    main?.focus({ preventScroll: true });
+    const h1 = document.querySelector<HTMLElement>('main h1, h1');
+    if (h1) {
+      if (!h1.hasAttribute('tabindex')) h1.setAttribute('tabindex', '-1');
+      h1.classList.add('focus:outline-none');
+      h1.focus({ preventScroll: true });
+    }
   }, [screen]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      historyDepthRef.current = Math.max(0, historyDepthRef.current - 1);
+      const parsed = screenFromPath(window.location.pathname) ?? 'landing';
+      if (canRenderRef.current(parsed)) {
+        setRouteNotice(null);
+        setScreen(parsed);
+        return;
+      }
+      const fallback = midFlowFallback(parsed) ?? 'landing';
+      window.history.replaceState(null, '', ROUTE_PATHS[fallback]);
+      setRouteNotice(null);
+      setScreen(fallback);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   const [nanoReady, setNanoReady] = useState<boolean | null>(null);
   const [modelConfig, setModelConfig] = useState<ModelConfig | null>(null);
   const [explanations, setExplanations] = useState<
@@ -178,6 +221,52 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const prepared: Prepared | null = adjustedPrepared
     ? setContext(adjustedPrepared, contextOn, contextSex)
     : null;
+
+  canRenderRef.current = (target: ScreenId): boolean => {
+    if (target === 'landing' || target === 'add' || target === 'share-add' || target === 'profile') {
+      return true;
+    }
+    if (target === 'device') {
+      return preparing || photoReading || Boolean(readError) || Boolean(basePrepared);
+    }
+    if (target === 'consent') {
+      return Boolean(prepared);
+    }
+    if (target === 'findings') {
+      return sending || Boolean(sendError) || Boolean(result);
+    }
+    if (target === 'letter') {
+      return Boolean(prepared && result);
+    }
+    if (target === 'share-covered' || target === 'share-copy' || target === 'share-restore') {
+      return Boolean(shareBundle);
+    }
+    if (target === 'receipt') {
+      return Boolean(basePrepared || photoReading || preparing || result || shareBundle || shareDocs.length > 0);
+    }
+    return false;
+  };
+
+  const navigate = (next: ScreenId, options?: { replace?: boolean }) => {
+    setRouteNotice(null);
+    setScreen(next);
+    const targetPath = ROUTE_PATHS[next];
+    if (typeof window === 'undefined') return;
+    if (options?.replace) {
+      window.history.replaceState(null, '', targetPath);
+    } else if (window.location.pathname !== targetPath || window.location.search || window.location.hash) {
+      window.history.pushState(null, '', targetPath);
+      historyDepthRef.current += 1;
+    }
+  };
+
+  const goBack = (fallback: ScreenId) => {
+    if (typeof window !== 'undefined' && historyDepthRef.current > 0) {
+      window.history.back();
+      return;
+    }
+    navigate(fallback);
+  };
 
   const persistProfile = (next: PrivacyProfile) => {
     const isFirstSave = deviceStorage.getItem(PROFILE_KEY) === null;
@@ -284,7 +373,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       );
       setShareBundle(b);
       setShareRestoredCount(null);
-      setScreen('share-covered');
+      navigate('share-covered');
     } finally {
       setSharePreparing(false);
     }
@@ -330,7 +419,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const startWithText = async (rawText: string, kind: 'sample' | 'paste') => {
     resetRunState();
     setInputKind(kind);
-    setScreen('device');
+    setPreparing(true);
+    navigate('device');
     const t0 = performance.now();
     const d = await resolveDeps();
     const avail = await d.nanoAvailable();
@@ -342,7 +432,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const startWithSample = async (bill: SampleBill) => {
     resetRunState();
     setInputKind('sample');
-    setScreen('device');
+    setPreparing(true);
+    navigate('device');
 
     const d = await resolveDeps();
     const avail = await d.nanoAvailable();
@@ -385,8 +476,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     resetRunState();
     setInputKind('photo');
     setPendingPhotoFile(file);
-    setScreen('device');
     setPhotoReading(true);
+    navigate('device');
     setLocalStepTimes({ readStatus: 'running', coverStatus: 'pending', checkStatus: 'pending' });
 
     try {
@@ -407,10 +498,10 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
 
   const runCloudSend = async () => {
     if (!prepared) return;
-    setScreen('findings');
     setSending(true);
     setSendError(null);
     setResult(null);
+    navigate('findings');
 
     try {
       const d = await resolveDeps();
@@ -425,12 +516,12 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
 
   const openReceiptFrom = (from: ScreenId) => {
     setPrevScreen(from);
-    setScreen('receipt');
+    navigate('receipt');
   };
 
   const openProfileFrom = (from: ScreenId) => {
     setProfileReturnScreen(from);
-    setScreen('profile');
+    navigate('profile');
   };
 
   if (screen === 'profile') {
@@ -438,7 +529,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       <ProfileScreen
         profile={profile}
         onSave={persistProfile}
-        onBack={() => setScreen(profileReturnScreen)}
+        onBack={() => goBack(profileReturnScreen)}
       />
     );
   }
@@ -447,9 +538,9 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     return (
       <Landing
         result={result}
-        onCheckBill={() => setScreen('add')}
-        onTrySample={() => setScreen('add')}
-        onTakeToAnyAi={() => setScreen('share-add')}
+        onCheckBill={() => navigate('add')}
+        onTrySample={() => navigate('add')}
+        onTakeToAnyAi={() => navigate('share-add')}
         onOpenProfile={() => openProfileFrom('landing')}
       />
     );
@@ -460,11 +551,12 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       <Screen1AddBill
         nanoReady={nanoReady}
         result={result}
-        onBack={() => setScreen('landing')}
+        routeNotice={routeNotice}
+        onBack={() => goBack('landing')}
         onPickPhoto={startWithPhoto}
         onPickSample={startWithSample}
         onSubmitPaste={(text) => startWithText(text, 'paste')}
-        onTakeToAnyAi={() => setScreen('share-add')}
+        onTakeToAnyAi={() => navigate('share-add')}
         onOpenProfile={() => openProfileFrom('add')}
       />
     );
@@ -477,9 +569,9 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         telemetry={telemetry}
         localStepTimes={localStepTimes}
         readError={readError}
-        onBack={() => setScreen('add')}
+        onBack={() => goBack('add')}
         onRetryRead={pendingPhotoFile ? () => startWithPhoto(pendingPhotoFile) : undefined}
-        onContinue={() => setScreen('consent')}
+        onContinue={() => navigate('consent')}
         onOpenReceipt={() => openReceiptFrom('device')}
         onOpenProfile={() => openProfileFrom('device')}
         onUncover={handleAuditUncover}
@@ -513,7 +605,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
           setContextOn(nextPrepared.contextOn);
           setContextSex(nextPrepared.context.sex);
         }}
-        onBack={() => setScreen('device')}
+        onBack={() => goBack('device')}
         onSend={runCloudSend}
         onOpenReceipt={() => openReceiptFrom('consent')}
         onOpenProfile={() => openProfileFrom('consent')}
@@ -530,11 +622,10 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         sendError={sendError}
         onBackToConsent={() => {
           setSendError(null);
-          setResult(null);
-          setScreen('consent');
+          goBack('consent');
         }}
         onRetry={runCloudSend}
-        onSeeLetter={() => setScreen('letter')}
+        onSeeLetter={() => navigate('letter')}
         onOpenReceipt={() => openReceiptFrom('findings')}
         onOpenProfile={() => openProfileFrom('findings')}
         onExplainCharge={async (line) => {
@@ -557,10 +648,10 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         prepared={prepared}
         result={result}
         telemetry={telemetry}
-        onBack={() => setScreen('findings')}
+        onBack={() => goBack('findings')}
         onStartOver={() => {
           resetRunState();
-          setScreen('add');
+          navigate('add');
         }}
         onOpenReceipt={() => openReceiptFrom('letter')}
         onOpenProfile={() => openProfileFrom('letter')}
@@ -575,7 +666,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         docs={shareDocs}
         preparing={sharePreparing}
         shareTelemetry={shareTelemetry}
-        onBack={() => setScreen('landing')}
+        routeNotice={routeNotice}
+        onBack={() => goBack('landing')}
         onAddDoc={(doc) => setShareDocs((prev) => [...prev, doc])}
         onAddSamples={(samples) => {
           setShareDocs((prev) => {
@@ -603,8 +695,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onRememberAlways={handleShareRememberAlways}
         onForgetPhrase={handleShareForgetPhrase}
         onNeverCover={handleShareNeverCover}
-        onBack={() => setScreen('share-add')}
-        onNext={() => setScreen('share-copy')}
+        onBack={() => goBack('share-add')}
+        onNext={() => navigate('share-copy')}
         onOpenReceipt={() => openReceiptFrom('share-covered')}
         onOpenProfile={() => openProfileFrom('share-covered')}
       />
@@ -616,8 +708,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       <ShareS3SafeCopy
         bundle={shareBundle}
         shareTelemetry={shareTelemetry}
-        onBack={() => setScreen('share-covered')}
-        onHaveReply={() => setScreen('share-restore')}
+        onBack={() => goBack('share-covered')}
+        onHaveReply={() => navigate('share-restore')}
         onOpenReceipt={() => openReceiptFrom('share-copy')}
         onOpenProfile={() => openProfileFrom('share-copy')}
       />
@@ -630,10 +722,10 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         bundle={shareBundle}
         shareTelemetry={shareTelemetry}
         onRecordRestored={setShareRestoredCount}
-        onBack={() => setScreen('share-copy')}
+        onBack={() => goBack('share-copy')}
         onStartOver={() => {
           resetShareState();
-          setScreen('share-add');
+          navigate('share-add');
         }}
         onOpenReceipt={() => openReceiptFrom('share-restore')}
         onOpenProfile={() => openProfileFrom('share-restore')}
@@ -647,7 +739,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       telemetry={isShareReceipt ? undefined : telemetry}
       shareTelemetry={isShareReceipt ? shareTelemetry : undefined}
       result={isShareReceipt ? undefined : result}
-      onBack={() => setScreen(prevScreen)}
+      onBack={() => goBack(prevScreen)}
       onOpenProfile={() => openProfileFrom('receipt')}
     />
   );
