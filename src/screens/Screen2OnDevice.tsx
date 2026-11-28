@@ -122,7 +122,7 @@ export function Screen2OnDevice({
               <PauseIcon aria-hidden="true" size={22} weight="bold" className="flex-none text-vault" />
             )}
             <span className={localStepTimes.checkStatus === 'done' ? 'text-covered-ink' : 'text-ink'}>
-              Checking the arithmetic
+              Checking the charges
             </span>
           </div>
           <span className="tabular text-[16px] text-ink-3">

@@ -186,8 +186,14 @@ export function ShareS2Covered({
           Type any phrase or name to cover it across all documents.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          <label htmlFor="share-manual-cover" className="sr-only">
+            Word or phrase to cover
+          </label>
           <input
+            id="share-manual-cover"
+            name="share-manual-cover"
             type="text"
+            autoComplete="off"
             value={manualInput}
             onChange={(e) => setManualInput(e.target.value)}
             onKeyDown={(e) => {
@@ -197,7 +203,6 @@ export function ShareS2Covered({
               }
             }}
             placeholder="Example: MEMORIAL REGIONAL"
-            aria-label="Word or phrase to cover"
             className="min-h-[48px] min-w-[180px] flex-1 rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
           />
           <button

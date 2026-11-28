@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Prepared, ScanResult } from '../engine/pipeline';
+import { DEVICE_FINDINGS_INTRO } from '../engine/letter';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Notice } from '../ui/Notice';
@@ -11,6 +12,45 @@ import { CopyIcon, DownloadSimpleIcon, PrinterIcon } from '../ui/icons';
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function renderLetterContent(
+  text: string,
+  isCloud: boolean,
+  restoredValues: string[],
+  animateSettle: boolean
+) {
+  const renderSegment = (segment: string) =>
+    isCloud ? segment : renderHighlightedValues(segment, restoredValues, animateSettle);
+
+  const idx = text.indexOf(DEVICE_FINDINGS_INTRO);
+  if (idx === -1) {
+    return renderSegment(text);
+  }
+
+  const before = text.slice(0, idx).replace(/\n+$/, '');
+  const rest = text.slice(idx);
+  const gapMatch = rest.match(/\n\s*\n/);
+  const devicePara =
+    gapMatch && gapMatch.index !== undefined ? rest.slice(0, gapMatch.index) : rest;
+  const after =
+    gapMatch && gapMatch.index !== undefined
+      ? rest.slice(gapMatch.index).replace(/^\n+/, '')
+      : '';
+
+  return (
+    <>
+      {before && <div>{renderSegment(before)}</div>}
+      <div
+        data-testid="device-added-paragraph"
+        className="my-4 rounded-r-control border-l-[3px] border-vault bg-vault-tint/40 px-3.5 py-2.5"
+      >
+        <div className="mb-1 text-[16px] font-bold text-vault-ink">Added on your device</div>
+        <div>{renderSegment(devicePara)}</div>
+      </div>
+      {after && <div>{renderSegment(after)}</div>}
+    </>
+  );
 }
 
 export function Screen5Letter({
@@ -135,9 +175,12 @@ export function Screen5Letter({
         aria-live="polite"
         className="mt-4 whitespace-pre-wrap break-words rounded-panel border border-line bg-surface p-5 text-[17px] leading-[1.58] text-ink"
       >
-        {viewMode === 'cloud'
-          ? result.safeLetter
-          : renderHighlightedValues(result.letter, restoredValues, !reducedMotion)}
+        {renderLetterContent(
+          viewMode === 'cloud' ? result.safeLetter : result.letter,
+          viewMode === 'cloud',
+          restoredValues,
+          !reducedMotion
+        )}
       </article>
 
       <div data-print-hide className="mt-5 flex flex-col gap-3 sm:flex-row">

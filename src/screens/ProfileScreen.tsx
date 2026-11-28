@@ -52,8 +52,13 @@ export function ProfileScreen({
       <Card className="mt-5">
         <h2 className="m-0 text-[19px] font-bold text-ink">Automatic categories</h2>
         <div className="mt-3 flex flex-col gap-3.5">
-          <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
+          <label
+            htmlFor="profile-provider-category"
+            className="flex min-h-[44px] cursor-pointer items-start gap-3"
+          >
             <input
+              id="profile-provider-category"
+              name="profile-provider-category"
               type="checkbox"
               checked={Boolean(profile.categories.PROVIDER_NAME)}
               onChange={(e) => handleCategory('PROVIDER_NAME', e.target.checked)}
@@ -67,8 +72,13 @@ export function ProfileScreen({
             </span>
           </label>
 
-          <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
+          <label
+            htmlFor="profile-service-date-category"
+            className="flex min-h-[44px] cursor-pointer items-start gap-3"
+          >
             <input
+              id="profile-service-date-category"
+              name="profile-service-date-category"
               type="checkbox"
               checked={Boolean(profile.categories.SERVICE_DATE)}
               onChange={(e) => handleCategory('SERVICE_DATE', e.target.checked)}
@@ -91,12 +101,17 @@ export function ProfileScreen({
       <Card className="mt-4">
         <h2 className="m-0 text-[19px] font-bold text-ink">Add a word or phrase</h2>
         <div className="mt-3 flex flex-col gap-2.5">
+          <label htmlFor="profile-add-phrase" className="sr-only">
+            Word or phrase for your privacy profile
+          </label>
           <input
+            id="profile-add-phrase"
+            name="profile-add-phrase"
             type="text"
+            autoComplete="off"
             value={newPhrase}
             onChange={(e) => setNewPhrase(e.target.value)}
             placeholder="Example: Acme Corp"
-            aria-label="Word or phrase for your privacy profile"
             className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
           />
           <div className="flex flex-wrap gap-2">

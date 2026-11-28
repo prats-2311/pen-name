@@ -90,6 +90,7 @@ export function ShareS4Restore({
         </label>
         <textarea
           id="ai-reply-input"
+          name="ai-reply-input"
           value={replyInput}
           onChange={(e) => setReplyInput(e.target.value)}
           rows={6}

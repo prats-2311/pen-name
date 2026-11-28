@@ -163,10 +163,15 @@ export function ShareS1AddDocs({
 
       <div className="mt-5 flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row">
-          <label className="inline-flex min-h-[58px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-control border-2 border-ink bg-surface px-4 text-[18px] font-bold text-ink hover:bg-neutral-tint">
+          <label
+            htmlFor="share-photo-input"
+            className="inline-flex min-h-[58px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-control border-2 border-ink bg-surface px-4 text-[18px] font-bold text-ink hover:bg-neutral-tint"
+          >
             <CameraIcon aria-hidden="true" size={22} weight="bold" />
             <span>{readingPhoto ? 'Reading photo…' : 'Add photo'}</span>
             <input
+              id="share-photo-input"
+              name="share-photo-input"
               type="file"
               accept="image/jpeg,image/png"
               capture="environment"
@@ -176,10 +181,15 @@ export function ShareS1AddDocs({
             />
           </label>
 
-          <label className="inline-flex min-h-[58px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-control border-2 border-ink bg-surface px-4 text-[18px] font-bold text-ink hover:bg-neutral-tint">
+          <label
+            htmlFor="share-txt-input"
+            className="inline-flex min-h-[58px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-control border-2 border-ink bg-surface px-4 text-[18px] font-bold text-ink hover:bg-neutral-tint"
+          >
             <FileTextIcon aria-hidden="true" size={22} weight="bold" />
             <span>Add .txt file</span>
             <input
+              id="share-txt-input"
+              name="share-txt-input"
               type="file"
               accept=".txt,text/plain"
               onChange={handleTxtChange}
@@ -243,6 +253,7 @@ export function ShareS1AddDocs({
         </label>
         <textarea
           id="share-paste-text"
+          name="share-paste-text"
           value={pasteText}
           onChange={(e) => setPasteText(e.target.value)}
           rows={4}

@@ -1,5 +1,6 @@
 import { PROTECTED } from '../engine/profile';
 import type { Detection } from '../engine/types';
+import { detailLabel } from './labels';
 import { formatTokenLabel } from './TokenText';
 
 export interface CoveredItemRow {
@@ -16,20 +17,6 @@ function detectorLabel(source: Detection['source']): string {
   if (source === 'profile') return 'From your profile';
   return 'You';
 }
-
-const KIND_LABELS: Record<Detection['type'], string> = {
-  PERSON_NAME: 'Name',
-  DATE_OF_BIRTH: 'Date of birth',
-  SERVICE_DATE: 'Date',
-  SSN: 'SSN',
-  PHONE: 'Phone',
-  EMAIL: 'Email',
-  ADDRESS: 'Address',
-  ACCOUNT_NUMBER: 'Account ID',
-  INSURANCE_ID: 'Member ID',
-  PROVIDER_NAME: 'Provider',
-  OTHER: 'Added detail',
-};
 
 export function CoveredDetailsList({
   items,
@@ -72,7 +59,7 @@ export function CoveredDetailsList({
                           : 'bg-covered-tint text-covered-ink'
                     }`}
                   >
-                    {d.token ? formatTokenLabel(d.token) : KIND_LABELS[d.type]}
+                    {d.token ? formatTokenLabel(d.token) : detailLabel(d.type)}
                   </span>
                   <span className="ml-2 break-words text-ink-2">{d.value}</span>
                 </div>

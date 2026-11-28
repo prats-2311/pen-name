@@ -76,10 +76,15 @@ export function Screen1AddBill({
       )}
 
       <div className="mt-6 flex flex-col gap-3">
-        <label className="inline-flex min-h-[58px] w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-vault px-5 text-[19px] font-bold text-white hover:bg-vault-dark">
+        <label
+          htmlFor="audit-photo-input"
+          className="inline-flex min-h-[58px] w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-vault px-5 text-[19px] font-bold text-white hover:bg-vault-dark"
+        >
           <CameraIcon aria-hidden="true" size={22} weight="bold" />
           <span>Take or choose a photo</span>
           <input
+            id="audit-photo-input"
+            name="audit-photo-input"
             type="file"
             accept="image/jpeg,image/png"
             capture="environment"
@@ -135,6 +140,7 @@ export function Screen1AddBill({
         </label>
         <textarea
           id="paste-bill-text"
+          name="paste-bill-text"
           value={pastedText}
           onChange={(e) => setPastedText(e.target.value)}
           rows={5}

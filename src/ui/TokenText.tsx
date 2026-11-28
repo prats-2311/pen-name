@@ -1,19 +1,6 @@
 import type { Detection } from '../engine/types';
 import type { TokenMap } from '../engine/tokens';
-
-const TYPE_LABELS: Record<string, string> = {
-  PERSON_NAME: 'Name',
-  DATE_OF_BIRTH: 'Date of birth',
-  SSN: 'SSN',
-  INSURANCE_ID: 'Insurance ID',
-  ADDRESS: 'Address',
-  ACCOUNT_NUMBER: 'Account #',
-  PHONE: 'Phone',
-  EMAIL: 'Email',
-  PROVIDER_NAME: 'Doctor or hospital',
-  SERVICE_DATE: 'Service date',
-  OTHER: 'Covered by you',
-};
+import { detailLabel } from './labels';
 
 export function renderHighlightedValues(text: string, values: string[], animateSettle = false) {
   const unique = Array.from(new Set(values.filter((v) => v && text.includes(v)))).sort(
@@ -44,8 +31,7 @@ export function renderHighlightedValues(text: string, values: string[], animateS
 export function formatTokenLabel(token: string): string {
   const m = token.match(/^\[([A-Z_]+)_(\d+)\]$/);
   if (!m) return token;
-  const label = TYPE_LABELS[m[1]] ?? m[1].toLowerCase().replace(/_/g, ' ');
-  return `${label} ${m[2]}`;
+  return `${detailLabel(m[1])} ${m[2]}`;
 }
 
 export function TokenText({

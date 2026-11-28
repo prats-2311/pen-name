@@ -18,8 +18,13 @@ export function ContextControls({
       <h2 className="m-0 text-[19px] font-bold text-ink">Shared to improve the review</h2>
       <div className="mt-3 flex flex-col gap-3.5">
         {context.age !== undefined && (
-          <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
+          <label
+            htmlFor="context-age-checkbox"
+            className="flex min-h-[44px] cursor-pointer items-start gap-3"
+          >
             <input
+              id="context-age-checkbox"
+              name="context-age"
               type="checkbox"
               checked={Boolean(contextOn.age)}
               onChange={(e) =>
@@ -40,8 +45,13 @@ export function ContextControls({
         )}
 
         {context.state && (
-          <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
+          <label
+            htmlFor="context-state-checkbox"
+            className="flex min-h-[44px] cursor-pointer items-start gap-3"
+          >
             <input
+              id="context-state-checkbox"
+              name="context-state"
               type="checkbox"
               checked={Boolean(contextOn.state)}
               onChange={(e) =>
@@ -65,6 +75,7 @@ export function ContextControls({
           </label>
           <select
             id="context-sex-select"
+            name="context-sex"
             value={context.sex ?? ''}
             onChange={(e) => {
               const val = e.target.value as Sex | '';
