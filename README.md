@@ -8,7 +8,7 @@ Built for #BuildHybridAI 2026 with **Google Firebase AI Logic**, on two platform
 - **Chrome (web):** Gemini Nano on the device, through Firebase AI Logic's hybrid inference.
 - **iPhone (SwiftUI):** Apple's on-device Foundation Model, Apple Vision to read the photo, and Gemini through the Firebase AI Logic iOS SDK.
 
-Live web app: https://vaultscan-4ba8d.web.app (the Firebase project ID keeps the project's original working name).
+Live web app: https://penname-app.web.app
 
 ## How it works
 
@@ -28,7 +28,7 @@ The cloud only ever receives tokenized text. App Check (reCAPTCHA Enterprise on 
 
 ## Evaluation
 
-Synthetic bills with every personal detail known in advance. A script runs the real engine on them and counts what was covered. Full method: [`eval/README.md`](eval/README.md). Results are committed in `eval/*.json` and shown at [`/eval.html`](https://vaultscan-4ba8d.web.app/eval.html).
+Synthetic bills with every personal detail known in advance. A script runs the real engine on them and counts what was covered. Full method: [`eval/README.md`](eval/README.md). Results are committed in `eval/*.json` and shown at [`/eval.html`](https://penname-app.web.app/eval.html).
 
 Held-out set (15 bills, 3 layouts not used while writing the rules):
 

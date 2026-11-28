@@ -15,7 +15,29 @@ export function ShareStatusPill({ readyForUser }: { readyForUser: boolean }) {
   );
 }
 
-export function PrivacyStatusPill({ result }: { result?: ScanResult | null }) {
+export function PrivacyStatusPill({
+  result,
+  sending,
+  sendError,
+}: {
+  result?: ScanResult | null;
+  sending?: boolean;
+  sendError?: string | null;
+}) {
+  if (sending || (sendError && !result)) {
+    // The leak guard throws before anything leaves; any other error happened after the covered text was sent.
+    const text = sending
+      ? 'Sending to Google, no personal details'
+      : /^Blocked:|leak/i.test(sendError ?? '')
+        ? 'Nothing sent'
+        : 'Review did not finish, no personal details sent';
+    return (
+      <div className="inline-flex min-h-[34px] max-w-full items-center gap-2 rounded-full bg-covered-tint px-3 py-1 text-[16px] font-bold leading-tight text-covered-ink">
+        <LockKeyIcon aria-hidden="true" size={18} weight="bold" className="flex-none" />
+        <span className="break-words">{text}</span>
+      </div>
+    );
+  }
   if (result) {
     return (
       <div className="inline-flex min-h-[34px] max-w-full items-center gap-2 rounded-full bg-vault-tint px-3 py-1 text-[16px] font-bold leading-tight text-vault-ink">
@@ -59,7 +81,9 @@ export function ScreenShell({
   onOpenProfile?: () => void;
   children: ReactNode;
 }) {
-  const pill = statusPill ?? <PrivacyStatusPill result={result} />;
+  const pill = statusPill ?? (
+    <PrivacyStatusPill result={result} sending={telemetry?.sending} sendError={telemetry?.sendError} />
+  );
   return (
     <div className="min-h-screen bg-ground text-ink">
       <a

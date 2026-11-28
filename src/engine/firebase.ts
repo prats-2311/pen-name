@@ -140,7 +140,7 @@ export async function cloudAudit(safeText: string): Promise<AuditResult> {
   const cfg = await modelConfig;
   const { value: res, model, attempts } = await withFallback(
     [cfg.audit, cfg.auditFallback].map((name) => ({ name, run: () => auditorFor(name).generateContent(safeText) })),
-    { retries: 1 },
+    { retries: 1, timeoutMs: 35_000 },
   );
   const parsed = JSON.parse(res.response.text()) as { findings: Finding[]; letter: string };
   return {
