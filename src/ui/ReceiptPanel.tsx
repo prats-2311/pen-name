@@ -205,16 +205,24 @@ export function ReceiptPanel({
     });
   }
 
+  // Only report what Firebase told us: a review it accepted, or an App Check rejection.
+  const appCheckFailed = !!sendError && /app ?check/i.test(sendError);
+  const appCheck = result
+    ? { chip: 'App Check: verified', tone: 'covered' as const, row: 'Verified by Firebase on the review request' }
+    : appCheckFailed
+      ? { chip: 'App Check: failed', tone: 'blocked' as const, row: 'Firebase rejected this browser’s App Check token' }
+      : { chip: 'App Check: on', tone: 'neutral' as const, row: 'Checked when the review is sent' };
+
   rows.push(
     { label: 'Letter filled in', value: letterValue },
-    { label: 'App Check', value: 'Protected' },
+    { label: 'App Check', value: appCheck.row },
   );
 
   return (
     <Card className={compact ? 'p-4' : 'p-5'}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <h2 className="text-[19px] font-bold text-ink">How this ran</h2>
-        <Chip tone="covered">App Check: protected</Chip>
+        <Chip tone={appCheck.tone}>{appCheck.chip}</Chip>
       </div>
       <dl className="divide-y divide-line">
         {rows.map((row) => (
