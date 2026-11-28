@@ -13,12 +13,14 @@ export function ShareS3SafeCopy({
   onBack,
   onHaveReply,
   onOpenReceipt,
+  onOpenProfile,
 }: {
   bundle: ShareBundle;
   shareTelemetry: ShareTelemetry;
   onBack: () => void;
   onHaveReply: () => void;
   onOpenReceipt: () => void;
+  onOpenProfile?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
@@ -71,6 +73,7 @@ export function ShareS3SafeCopy({
       }}
       showReceiptSidebar
       onOpenReceipt={onOpenReceipt}
+      onOpenProfile={onOpenProfile}
     >
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
         Your safe copy

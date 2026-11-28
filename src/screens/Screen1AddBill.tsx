@@ -14,6 +14,7 @@ export function Screen1AddBill({
   onPickSample,
   onSubmitPaste,
   onTakeToAnyAi,
+  onOpenProfile,
 }: {
   nanoReady: boolean | null;
   result?: ScanResult | null;
@@ -22,6 +23,7 @@ export function Screen1AddBill({
   onPickSample: (bill: SampleBill) => void;
   onSubmitPaste: (text: string) => void;
   onTakeToAnyAi?: () => void;
+  onOpenProfile?: () => void;
 }) {
   const [pastedText, setPastedText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +59,7 @@ export function Screen1AddBill({
   };
 
   return (
-    <ScreenShell stepLabel="Step 1 of 5" onBack={onBack} backLabel="Back to home" result={result}>
+    <ScreenShell stepLabel="Step 1 of 5" onBack={onBack} backLabel="Back to home" result={result} onOpenProfile={onOpenProfile}>
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
         Add your medical bill
       </h1>

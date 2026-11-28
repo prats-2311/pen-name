@@ -9,11 +9,13 @@ export function Landing({
   onCheckBill,
   onTrySample,
   onTakeToAnyAi,
+  onOpenProfile,
 }: {
   result?: ScanResult | null;
   onCheckBill: () => void;
   onTrySample: () => void;
   onTakeToAnyAi?: () => void;
+  onOpenProfile?: () => void;
 }) {
   return (
     <div className="min-h-screen bg-ground text-ink">
@@ -29,7 +31,18 @@ export function Landing({
           <span>VaultScan</span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <PrivacyStatusPill result={result} />
+          {onOpenProfile ? (
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              title="Open Your privacy profile"
+              className="min-h-[44px] rounded-full hover:opacity-90"
+            >
+              <PrivacyStatusPill result={result} />
+            </button>
+          ) : (
+            <PrivacyStatusPill result={result} />
+          )}
           <span className="text-[16px] text-ink-2">Built with Google Firebase AI Logic</span>
         </div>
       </header>
@@ -54,13 +67,23 @@ export function Landing({
                 Try a sample bill
               </Button>
             </div>
-            {onTakeToAnyAi && (
-              <div className="-mt-1">
-                <Button variant="quiet" onClick={onTakeToAnyAi} className="w-auto justify-start px-0 text-left">
-                  Get a safe copy for ChatGPT or Gemini
-                </Button>
+            {(onTakeToAnyAi || onOpenProfile) && (
+              <div className="-mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">
+                {onTakeToAnyAi && (
+                  <Button variant="quiet" onClick={onTakeToAnyAi} className="w-auto justify-start px-0 text-left">
+                    Get a safe copy for ChatGPT or Gemini
+                  </Button>
+                )}
+                {onOpenProfile && (
+                  <Button variant="quiet" onClick={onOpenProfile} className="w-auto justify-start px-0 text-left">
+                    Your privacy profile
+                  </Button>
+                )}
               </div>
             )}
+            <p className="m-0 text-[16px] text-ink-3">
+              It learns what you keep private, and that learning never leaves this device.
+            </p>
             <Notice tone="safe" className="mt-1">
               <span>
                 On 15 bill layouts it had never seen, the on-device step covered 120 of 120 personal details, on both Chrome (Gemini Nano) and iPhone (Apple Foundation Models).{' '}

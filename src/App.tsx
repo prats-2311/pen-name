@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { addCover, runScan, setContext, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
+import { addCover, runScan, setContext, uncover, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
+import { forget, loadProfile, remember, saveProfile, PROFILE_KEY, type PrivacyProfile } from './engine/profile';
 import type { ContextChoices, Sex } from './engine/context';
 import type { ModelConfig } from './engine/config';
 import { SAMPLE_BILLS, drawBillImage, type SampleBill } from './samples/bills';
 import { Landing } from './screens/Landing';
+import { ProfileScreen } from './screens/ProfileScreen';
 import { Screen1AddBill } from './screens/Screen1AddBill';
 import { Screen2OnDevice } from './screens/Screen2OnDevice';
 import { Screen3Consent } from './screens/Screen3Consent';
@@ -14,7 +16,7 @@ import { ShareS1AddDocs } from './screens/ShareS1AddDocs';
 import { ShareS2Covered } from './screens/ShareS2Covered';
 import { ShareS3SafeCopy } from './screens/ShareS3SafeCopy';
 import { ShareS4Restore } from './screens/ShareS4Restore';
-import { prepareShare, type ShareBundle, type SourceDoc } from './engine/share';
+import { prepareShare, uncoverInShare, type ShareBundle, type SourceDoc } from './engine/share';
 import type { RunTelemetry, ShareTelemetry } from './ui/ReceiptPanel';
 
 export interface AppDeps extends ScanDeps {
@@ -25,6 +27,7 @@ export interface AppDeps extends ScanDeps {
 
 type ScreenId =
   | 'landing'
+  | 'profile'
   | 'add'
   | 'device'
   | 'consent'
@@ -65,6 +68,9 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [screen, setScreen] = useState<ScreenId>('landing');
   const didMountRef = useRef(false);
   const [prevScreen, setPrevScreen] = useState<ScreenId>('findings');
+  const [profileReturnScreen, setProfileReturnScreen] = useState<ScreenId>('landing');
+  const [profile, setProfile] = useState<PrivacyProfile>(() => loadProfile(localStorage));
+  const [showFirstSaveNotice, setShowFirstSaveNotice] = useState(false);
 
   useEffect(() => {
     if (!didMountRef.current) {
@@ -90,6 +96,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [preparing, setPreparing] = useState(false);
   const [basePrepared, setBasePrepared] = useState<Prepared | null>(null);
   const [personCovers, setPersonCovers] = useState<string[]>([]);
+  const [perBillUncovers, setPerBillUncovers] = useState<string[]>([]);
   const [contextOn, setContextOn] = useState<ContextChoices>({});
   const [contextSex, setContextSex] = useState<Sex | undefined>(undefined);
 
@@ -143,13 +150,67 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     };
   }, [injectedDeps]);
 
-  // Recompute Prepared dynamically from basePrepared + active personCovers + user context choices
+  // Recompute Prepared dynamically from basePrepared + active personCovers + per-bill uncovers + user context choices
   const coveredPrepared: Prepared | null = basePrepared
     ? personCovers.reduce((acc, phrase) => addCover(acc, phrase), basePrepared)
     : null;
-  const prepared: Prepared | null = coveredPrepared
-    ? setContext(coveredPrepared, contextOn, contextSex)
+  const adjustedPrepared: Prepared | null = coveredPrepared
+    ? perBillUncovers.reduce((acc, phrase) => uncover(acc, phrase), coveredPrepared)
     : null;
+  const prepared: Prepared | null = adjustedPrepared
+    ? setContext(adjustedPrepared, contextOn, contextSex)
+    : null;
+
+  const persistProfile = (next: PrivacyProfile) => {
+    const isFirstSave = localStorage.getItem(PROFILE_KEY) === null;
+    saveProfile(localStorage, next);
+    setProfile(next);
+    if (isFirstSave) {
+      setShowFirstSaveNotice(true);
+    }
+  };
+
+  const handleAuditUncover = (value: string) => {
+    setPersonCovers((prev) => prev.filter((p) => p !== value));
+    if (prepared) {
+      const next = uncover(prepared, value);
+      if (next !== prepared) {
+        setPerBillUncovers((prev) => (prev.includes(value) ? prev : [...prev, value]));
+      }
+    }
+  };
+
+  const handleAuditRememberAlways = (value: string) => {
+    persistProfile(remember(profile, value, 'always'));
+  };
+
+  const handleAuditNeverCover = (value: string) => {
+    persistProfile(remember(profile, value, 'never'));
+    handleAuditUncover(value);
+  };
+
+  const handleAuditForgetPhrase = (value: string) => {
+    persistProfile(forget(profile, value));
+    handleAuditUncover(value);
+  };
+
+  const handleShareRememberAlways = (phrase: string) => {
+    persistProfile(remember(profile, phrase, 'always'));
+  };
+
+  const handleShareNeverCover = (phrase: string) => {
+    persistProfile(remember(profile, phrase, 'never'));
+    if (shareBundle) {
+      setShareBundle(uncoverInShare(shareBundle, phrase));
+    }
+  };
+
+  const handleShareForgetPhrase = (phrase: string) => {
+    persistProfile(forget(profile, phrase));
+    if (shareBundle) {
+      setShareBundle(uncoverInShare(shareBundle, phrase));
+    }
+  };
 
   const telemetry: RunTelemetry = {
     inputKind,
@@ -176,6 +237,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSharePreparing(false);
     setShareBundle(null);
     setShareRestoredCount(null);
+    setShowFirstSaveNotice(false);
   };
 
   const handleShareReadPhoto = async (file: File) => {
@@ -194,10 +256,14 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSharePreparing(true);
     try {
       const d = await resolveDeps();
-      const b = await prepareShare(shareDocs, {
-        nanoAvailable: d.nanoAvailable,
-        nanoFindPii: d.nanoFindPii,
-      });
+      const b = await prepareShare(
+        shareDocs,
+        {
+          nanoAvailable: d.nanoAvailable,
+          nanoFindPii: d.nanoFindPii,
+        },
+        profile
+      );
       setShareBundle(b);
       setShareRestoredCount(null);
       setScreen('share-covered');
@@ -213,6 +279,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setPreparing(false);
     setBasePrepared(null);
     setPersonCovers([]);
+    setPerBillUncovers([]);
+    setShowFirstSaveNotice(false);
     setContextOn({});
     setContextSex(undefined);
     setSending(false);
@@ -230,7 +298,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       coverStatus: 'running',
       checkStatus: 'pending',
     });
-    const nextPrepared = await runScan.prepare(rawText, d);
+    const nextPrepared = await runScan.prepare(rawText, d, profile);
     setBasePrepared(nextPrepared);
     setPreparing(false);
     setLocalStepTimes({
@@ -342,6 +410,21 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setScreen('receipt');
   };
 
+  const openProfileFrom = (from: ScreenId) => {
+    setProfileReturnScreen(from);
+    setScreen('profile');
+  };
+
+  if (screen === 'profile') {
+    return (
+      <ProfileScreen
+        profile={profile}
+        onSave={persistProfile}
+        onBack={() => setScreen(profileReturnScreen)}
+      />
+    );
+  }
+
   if (screen === 'landing') {
     return (
       <Landing
@@ -349,6 +432,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onCheckBill={() => setScreen('add')}
         onTrySample={() => setScreen('add')}
         onTakeToAnyAi={() => setScreen('share-add')}
+        onOpenProfile={() => openProfileFrom('landing')}
       />
     );
   }
@@ -363,6 +447,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onPickSample={startWithSample}
         onSubmitPaste={(text) => startWithText(text, 'paste')}
         onTakeToAnyAi={() => setScreen('share-add')}
+        onOpenProfile={() => openProfileFrom('add')}
       />
     );
   }
@@ -378,6 +463,10 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onRetryRead={pendingPhotoFile ? () => startWithPhoto(pendingPhotoFile) : undefined}
         onContinue={() => setScreen('consent')}
         onOpenReceipt={() => openReceiptFrom('device')}
+        onOpenProfile={() => openProfileFrom('device')}
+        onUncover={handleAuditUncover}
+        onForgetPhrase={handleAuditForgetPhrase}
+        onNeverCover={handleAuditNeverCover}
         result={result}
       />
     );
@@ -389,12 +478,19 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         prepared={prepared}
         telemetry={telemetry}
         result={result}
+        profile={profile}
+        showFirstSaveNotice={showFirstSaveNotice}
         onAddCover={(phrase) => {
+          setPerBillUncovers((prev) => prev.filter((p) => p !== phrase));
           setPersonCovers((prev) => (prev.includes(phrase) ? prev : [...prev, phrase]));
         }}
         onUndoCover={(phrase) => {
           setPersonCovers((prev) => prev.filter((p) => p !== phrase));
         }}
+        onRememberAlways={handleAuditRememberAlways}
+        onUncover={handleAuditUncover}
+        onForgetPhrase={handleAuditForgetPhrase}
+        onNeverCover={handleAuditNeverCover}
         onUpdateContext={(nextPrepared) => {
           setContextOn(nextPrepared.contextOn);
           setContextSex(nextPrepared.context.sex);
@@ -402,6 +498,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onBack={() => setScreen('device')}
         onSend={runCloudSend}
         onOpenReceipt={() => openReceiptFrom('consent')}
+        onOpenProfile={() => openProfileFrom('consent')}
       />
     );
   }
@@ -421,6 +518,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onRetry={runCloudSend}
         onSeeLetter={() => setScreen('letter')}
         onOpenReceipt={() => openReceiptFrom('findings')}
+        onOpenProfile={() => openProfileFrom('findings')}
         onExplainCharge={async (line) => {
           const d = await resolveDeps();
           if (!d.explainCharge) throw new Error('No explainCharge dependency available.');
@@ -447,6 +545,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
           setScreen('add');
         }}
         onOpenReceipt={() => openReceiptFrom('letter')}
+        onOpenProfile={() => openProfileFrom('letter')}
       />
     );
   }
@@ -470,6 +569,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onReadPhoto={handleShareReadPhoto}
         onCoverAll={handleShareCoverAll}
         onOpenReceipt={() => openReceiptFrom('share-add')}
+        onOpenProfile={() => openProfileFrom('share-add')}
       />
     );
   }
@@ -479,10 +579,16 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       <ShareS2Covered
         bundle={shareBundle}
         shareTelemetry={shareTelemetry}
+        profile={profile}
+        showFirstSaveNotice={showFirstSaveNotice}
         onUpdateBundle={setShareBundle}
+        onRememberAlways={handleShareRememberAlways}
+        onForgetPhrase={handleShareForgetPhrase}
+        onNeverCover={handleShareNeverCover}
         onBack={() => setScreen('share-add')}
         onNext={() => setScreen('share-copy')}
         onOpenReceipt={() => openReceiptFrom('share-covered')}
+        onOpenProfile={() => openProfileFrom('share-covered')}
       />
     );
   }
@@ -495,6 +601,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onBack={() => setScreen('share-covered')}
         onHaveReply={() => setScreen('share-restore')}
         onOpenReceipt={() => openReceiptFrom('share-copy')}
+        onOpenProfile={() => openProfileFrom('share-copy')}
       />
     );
   }
@@ -511,6 +618,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
           setScreen('share-add');
         }}
         onOpenReceipt={() => openReceiptFrom('share-restore')}
+        onOpenProfile={() => openProfileFrom('share-restore')}
       />
     );
   }
@@ -522,6 +630,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       shareTelemetry={isShareReceipt ? shareTelemetry : undefined}
       result={isShareReceipt ? undefined : result}
       onBack={() => setScreen(prevScreen)}
+      onOpenProfile={() => openProfileFrom('receipt')}
     />
   );
 }

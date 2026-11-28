@@ -14,6 +14,7 @@ export function ShareS4Restore({
   onBack,
   onStartOver,
   onOpenReceipt,
+  onOpenProfile,
 }: {
   bundle: ShareBundle;
   shareTelemetry: ShareTelemetry;
@@ -21,6 +22,7 @@ export function ShareS4Restore({
   onBack: () => void;
   onStartOver: () => void;
   onOpenReceipt: () => void;
+  onOpenProfile?: () => void;
 }) {
   const [replyInput, setReplyInput] = useState('');
   const [restored, setRestored] = useState<RestoredReply | null>(null);
@@ -73,6 +75,7 @@ export function ShareS4Restore({
       shareTelemetry={shareTelemetry}
       showReceiptSidebar
       onOpenReceipt={onOpenReceipt}
+      onOpenProfile={onOpenProfile}
     >
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
         Fill your details back in

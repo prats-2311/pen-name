@@ -43,6 +43,7 @@ export function ScreenShell({
   shareTelemetry,
   showReceiptSidebar = false,
   onOpenReceipt,
+  onOpenProfile,
   children,
 }: {
   stepLabel?: string;
@@ -54,8 +55,10 @@ export function ScreenShell({
   shareTelemetry?: ShareTelemetry;
   showReceiptSidebar?: boolean;
   onOpenReceipt?: () => void;
+  onOpenProfile?: () => void;
   children: ReactNode;
 }) {
+  const pill = statusPill ?? <PrivacyStatusPill result={result} />;
   return (
     <div className="min-h-screen bg-ground text-ink">
       <a
@@ -80,7 +83,18 @@ export function ScreenShell({
           <span className="text-[18px] font-bold text-ink">VaultScan</span>
           {stepLabel && <span className="ml-2 text-[16px] font-bold text-ink-3">{stepLabel}</span>}
         </div>
-        {statusPill ?? <PrivacyStatusPill result={result} />}
+        {onOpenProfile ? (
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            title="Open Your privacy profile"
+            className="min-h-[44px] rounded-full text-left hover:opacity-90"
+          >
+            {pill}
+          </button>
+        ) : (
+          pill
+        )}
       </header>
 
       <div

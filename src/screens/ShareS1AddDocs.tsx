@@ -37,6 +37,7 @@ export function ShareS1AddDocs({
   onReadPhoto,
   onCoverAll,
   onOpenReceipt,
+  onOpenProfile,
 }: {
   nanoReady: boolean | null;
   docs: SourceDoc[];
@@ -49,6 +50,7 @@ export function ShareS1AddDocs({
   onReadPhoto: (file: File) => Promise<void>;
   onCoverAll: () => void;
   onOpenReceipt: () => void;
+  onOpenProfile?: () => void;
 }) {
   const [pasteText, setPasteText] = useState('');
   const [pasteCount, setPasteCount] = useState(1);
@@ -142,6 +144,7 @@ export function ShareS1AddDocs({
       shareTelemetry={shareTelemetry}
       showReceiptSidebar
       onOpenReceipt={onOpenReceipt}
+      onOpenProfile={onOpenProfile}
     >
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
         Add your documents

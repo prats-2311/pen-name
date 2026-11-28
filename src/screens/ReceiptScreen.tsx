@@ -8,16 +8,19 @@ export function ReceiptScreen({
   shareTelemetry,
   result,
   onBack,
+  onOpenProfile,
 }: {
   telemetry?: RunTelemetry;
   shareTelemetry?: ShareTelemetry;
   result?: ScanResult | null;
   onBack: () => void;
+  onOpenProfile?: () => void;
 }) {
   return (
     <ScreenShell
       onBack={onBack}
       result={result}
+      onOpenProfile={onOpenProfile}
       statusPill={shareTelemetry ? <ShareStatusPill readyForUser={Boolean(shareTelemetry.bundle)} /> : undefined}
     >
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">

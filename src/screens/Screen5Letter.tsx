@@ -20,6 +20,7 @@ export function Screen5Letter({
   onBack,
   onStartOver,
   onOpenReceipt,
+  onOpenProfile,
 }: {
   prepared: Prepared;
   result: ScanResult;
@@ -27,6 +28,7 @@ export function Screen5Letter({
   onBack: () => void;
   onStartOver: () => void;
   onOpenReceipt: () => void;
+  onOpenProfile?: () => void;
 }) {
   const reducedMotion = useMemo(() => prefersReducedMotion(), []);
   // Requirement (6): play token-to-details fill-in once automatically on arrival (unless reduced motion), then show toggle
@@ -90,6 +92,7 @@ export function Screen5Letter({
       telemetry={telemetry}
       showReceiptSidebar
       onOpenReceipt={onOpenReceipt}
+      onOpenProfile={onOpenProfile}
     >
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
         Your letter is ready

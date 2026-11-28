@@ -38,17 +38,20 @@ function summarizeDetections(prepared: Prepared): string {
   let nano = 0;
   let both = 0;
   let person = 0;
+  let profile = 0;
   for (const d of prepared.detections) {
     if (d.source === 'rules') rules += 1;
     else if (d.source === 'nano') nano += 1;
     else if (d.source === 'both') both += 1;
     else if (d.source === 'person') person += 1;
+    else if (d.source === 'profile') profile += 1;
   }
   const parts: string[] = [];
   if (rules > 0) parts.push(`${rules} rules`);
   if (nano > 0) parts.push(`${nano} Nano`);
   if (both > 0) parts.push(`${both} both`);
   if (person > 0) parts.push(`${person} you`);
+  if (profile > 0) parts.push(`${profile} profile`);
   return `${total} ${total === 1 ? 'detail' : 'details'} covered (${parts.join(', ')})`;
 }
 
@@ -65,6 +68,9 @@ export function ReceiptPanel({
     const { docCount, preparing, bundle, safeCopyChars, safeCopyBlocked, restoredCount } = shareTelemetry;
     const tokenCount = bundle ? Object.keys(bundle.tokenMap).length : 0;
     const engineLabel = bundle?.localEngine === 'rules+nano' ? 'Rules + Gemini Nano' : 'Rules only';
+    const shareProfileCount = bundle
+      ? new Set(bundle.docs.flatMap((d) => d.detections.filter((x) => x.source === 'profile').map((x) => x.value))).size
+      : 0;
     const rows = [
       {
         label: 'Sending',
@@ -85,6 +91,10 @@ export function ReceiptPanel({
       {
         label: 'Details covered',
         value: bundle ? `${tokenCount} ${tokenCount === 1 ? 'detail' : 'details'}` : 'Waiting',
+      },
+      {
+        label: 'Covered from your profile',
+        value: bundle ? `${shareProfileCount}` : '0',
       },
       {
         label: 'Safe copy',
@@ -162,9 +172,12 @@ export function ReceiptPanel({
 
   const letterValue = result ? 'On this device' : 'Waiting';
 
+  const profileCount = prepared ? prepared.detections.filter((d) => d.source === 'profile').length : 0;
+
   const rows = [
     { label: 'Reading the photo', value: photoValue },
     { label: 'Covering details', value: coverValue },
+    { label: 'Covered from your profile', value: prepared ? `${profileCount}` : '0' },
     { label: 'Bill checks', value: checksValue },
     { label: 'Review', value: reviewValue },
   ];

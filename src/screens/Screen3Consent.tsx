@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { outgoing, setContext, type Prepared, type ScanResult } from '../engine/pipeline';
 import { contextLine } from '../engine/context';
+import type { PrivacyProfile } from '../engine/profile';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { ContextControls } from '../ui/ContextControls';
+import { CoveredDetailsList } from '../ui/CoveredDetailsList';
 import { Notice } from '../ui/Notice';
 import type { RunTelemetry } from '../ui/ReceiptPanel';
 import { ScreenShell } from '../ui/ScreenShell';
@@ -14,22 +16,36 @@ export function Screen3Consent({
   prepared,
   telemetry,
   result,
+  profile,
+  showFirstSaveNotice,
   onAddCover,
   onUndoCover,
+  onRememberAlways,
+  onUncover,
+  onForgetPhrase,
+  onNeverCover,
   onUpdateContext,
   onBack,
   onSend,
   onOpenReceipt,
+  onOpenProfile,
 }: {
   prepared: Prepared;
   telemetry: RunTelemetry;
   result?: ScanResult | null;
+  profile: PrivacyProfile;
+  showFirstSaveNotice?: boolean;
   onAddCover: (value: string) => void;
   onUndoCover: (value: string) => void;
+  onRememberAlways: (value: string) => void;
+  onUncover: (value: string) => void;
+  onForgetPhrase: (value: string) => void;
+  onNeverCover: (value: string) => void;
   onUpdateContext: (next: Prepared) => void;
   onBack: () => void;
   onSend: () => void;
   onOpenReceipt: () => void;
+  onOpenProfile?: () => void;
 }) {
   const [showExactText, setShowExactText] = useState(false);
   const [selectedPhrase, setSelectedPhrase] = useState('');
@@ -52,6 +68,8 @@ export function Screen3Consent({
   const personCovered = prepared.detections.filter((d) => d.source === 'person');
   const exactOutgoing = outgoing(prepared);
   const sharedContextLine = contextLine(prepared.context, prepared.contextOn);
+  const isRememberedAlways = (v: string) =>
+    profile.alwaysCover.some((x) => x.toLowerCase() === v.trim().toLowerCase());
 
   const handleMouseOrTouchEnd = () => {
     const sel = window.getSelection()?.toString().trim() ?? '';
@@ -86,6 +104,7 @@ export function Screen3Consent({
       telemetry={telemetry}
       showReceiptSidebar
       onOpenReceipt={onOpenReceipt}
+      onOpenProfile={onOpenProfile}
     >
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
         What we&apos;ll send to Google
@@ -217,26 +236,56 @@ export function Screen3Consent({
         </Notice>
 
         {personCovered.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-col gap-2">
             {personCovered.map((d) => (
-              <span
-                key={d.value}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-person-tint py-1 pl-3 pr-2 text-[16px] font-bold text-person-cover"
-              >
-                <span>{d.value}</span>
-                <button
-                  type="button"
-                  aria-label={`Undo covering ${d.value}`}
-                  onClick={() => onUndoCover(d.value)}
-                  className="min-h-[36px] rounded-full px-2 text-[16px] font-medium underline underline-offset-2 hover:bg-surface"
-                >
-                  Undo
-                </button>
-              </span>
+              <div key={d.value} className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-person-tint py-1 pl-3 pr-2 text-[16px] font-bold text-person-cover">
+                  <span>{d.value}</span>
+                  <button
+                    type="button"
+                    aria-label={`Undo covering ${d.value}`}
+                    onClick={() => onUndoCover(d.value)}
+                    className="min-h-[36px] rounded-full px-2 text-[16px] font-medium underline underline-offset-2 hover:bg-surface"
+                  >
+                    Undo
+                  </button>
+                </span>
+                {!isRememberedAlways(d.value) && (
+                  <button
+                    type="button"
+                    onClick={() => onRememberAlways(d.value)}
+                    className="min-h-[44px] px-2 text-[16px] font-bold text-vault underline underline-offset-4 hover:text-vault-dark"
+                  >
+                    Always cover this
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         )}
+
+        {showFirstSaveNotice && (
+          <Notice tone="safe" className="mt-3">
+            VaultScan will remember this on this device only. You can see and delete everything in Your privacy profile.
+          </Notice>
+        )}
       </Card>
+
+      {prepared.detections.length > 0 && (
+        <Card className="mt-4">
+          <h2 className="m-0 text-[19px] font-bold text-ink">Covered on this bill</h2>
+          <CoveredDetailsList
+            items={prepared.detections.map((d) => ({
+              value: d.value,
+              type: d.type,
+              source: d.source,
+            }))}
+            onUncover={onUncover}
+            onForgetPhrase={onForgetPhrase}
+            onNeverCover={onNeverCover}
+          />
+        </Card>
+      )}
 
       <Notice tone="covered" className="mt-4">
         <span>

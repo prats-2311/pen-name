@@ -69,14 +69,18 @@ export function TokenText({
       {parts.map((part, idx) => {
         if (/^\[[A-Z_]+_\d+\]$/.test(part)) {
           const original = tokenMap?.[part];
-          const isPerson = Boolean(original && personValues.has(original)) || part.startsWith('[OTHER_');
-          const pillCls =
-            isPerson && (highlightPerson ?? true)
+          const matchedDet = original ? detections.find((d) => d.value === original) : undefined;
+          const isPerson = matchedDet?.source === 'person' || part.startsWith('[OTHER_') && matchedDet?.source !== 'profile';
+          const isProfile = matchedDet?.source === 'profile';
+          const pillCls = isProfile
+            ? 'border border-covered bg-covered-tint/35 text-covered-ink underline decoration-covered/70 underline-offset-2'
+            : isPerson && (highlightPerson ?? true)
               ? 'bg-person-tint text-person-cover'
               : 'bg-covered-tint text-covered-ink';
           return (
             <span
               key={idx}
+              title={isProfile ? 'From your profile' : undefined}
               className={`mx-0.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[16px] font-bold leading-snug ${pillCls}`}
             >
               {formatTokenLabel(part)}

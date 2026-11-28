@@ -1,27 +1,42 @@
 import { useState, useRef } from 'react';
-import { coverInShare, setShareContext, type ShareBundle } from '../engine/share';
+import { coverInShare, setShareContext, uncoverInShare, type ShareBundle } from '../engine/share';
+import type { PrivacyProfile } from '../engine/profile';
+import type { Detection } from '../engine/types';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { ContextControls } from '../ui/ContextControls';
+import { CoveredDetailsList, type CoveredItemRow } from '../ui/CoveredDetailsList';
 import { Notice } from '../ui/Notice';
 import { formatSeconds, type ShareTelemetry } from '../ui/ReceiptPanel';
 import { ScreenShell, ShareStatusPill } from '../ui/ScreenShell';
-import { TokenText, formatTokenLabel } from '../ui/TokenText';
+import { TokenText } from '../ui/TokenText';
 
 export function ShareS2Covered({
   bundle,
   shareTelemetry,
+  profile,
+  showFirstSaveNotice,
   onUpdateBundle,
+  onRememberAlways,
+  onForgetPhrase,
+  onNeverCover,
   onBack,
   onNext,
   onOpenReceipt,
+  onOpenProfile,
 }: {
   bundle: ShareBundle;
   shareTelemetry: ShareTelemetry;
+  profile: PrivacyProfile;
+  showFirstSaveNotice?: boolean;
   onUpdateBundle: (next: ShareBundle) => void;
+  onRememberAlways: (phrase: string) => void;
+  onForgetPhrase: (phrase: string) => void;
+  onNeverCover: (phrase: string) => void;
   onBack: () => void;
   onNext: () => void;
   onOpenReceipt: () => void;
+  onOpenProfile?: () => void;
 }) {
   const [selectedPhrase, setSelectedPhrase] = useState('');
   const [manualInput, setManualInput] = useState('');
@@ -58,6 +73,24 @@ export function ShareS2Covered({
 
   const engineLabel = bundle.localEngine === 'rules+nano' ? 'Rules + Gemini Nano' : 'Rules only';
   const tokenEntries = Object.entries(bundle.tokenMap);
+  const allDetections = bundle.docs.flatMap((d) => d.detections);
+  const findDetectionMeta = (val: string): Pick<Detection, 'type' | 'source'> => {
+    const match = allDetections.find((d) => d.value === val);
+    return match ? { type: match.type, source: match.source } : { type: 'OTHER', source: 'rules' };
+  };
+  const coveredItems: CoveredItemRow[] = tokenEntries.map(([token, value]) => ({
+    token,
+    value,
+    ...findDetectionMeta(value),
+  }));
+  const personCoveredValues = Array.from(
+    new Set(allDetections.filter((d) => d.source === 'person').map((d) => d.value))
+  );
+  const profileCoveredCount = new Set(
+    allDetections.filter((d) => d.source === 'profile').map((d) => d.value)
+  ).size;
+  const isRememberedAlways = (v: string) =>
+    profile.alwaysCover.some((x) => x.toLowerCase() === v.trim().toLowerCase());
 
   return (
     <ScreenShell
@@ -67,6 +100,7 @@ export function ShareS2Covered({
       shareTelemetry={shareTelemetry}
       showReceiptSidebar
       onOpenReceipt={onOpenReceipt}
+      onOpenProfile={onOpenProfile}
     >
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
         What we covered
@@ -75,6 +109,12 @@ export function ShareS2Covered({
         Personal details removed on your device in{' '}
         <strong className="tabular text-ink">{formatSeconds(bundle.localMs)}</strong> using {engineLabel}. Tap any word to cover it across every document.
       </p>
+
+      {profileCoveredCount > 0 && (
+        <Notice tone="safe" className="mt-4">
+          {profileCoveredCount} {profileCoveredCount === 1 ? 'item' : 'items'} covered from your profile.
+        </Notice>
+      )}
 
       {bundle.localError && (
         <Notice tone="caution" className="mt-4">
@@ -171,6 +211,33 @@ export function ShareS2Covered({
         <Notice tone="caution" className="mt-3">
           {coverFeedback}
         </Notice>
+
+        {personCoveredValues.length > 0 && (
+          <div className="mt-3 flex flex-col gap-2">
+            {personCoveredValues.map((val) => (
+              <div key={val} className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-person-tint px-3.5 text-[16px] font-bold text-person-cover">
+                  <span>{val}</span>
+                </span>
+                {!isRememberedAlways(val) && (
+                  <button
+                    type="button"
+                    onClick={() => onRememberAlways(val)}
+                    className="min-h-[44px] px-2 text-[16px] font-bold text-vault underline underline-offset-4 hover:text-vault-dark"
+                  >
+                    Always cover this
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {showFirstSaveNotice && (
+          <Notice tone="safe" className="mt-3">
+            VaultScan will remember this on this device only. You can see and delete everything in Your privacy profile.
+          </Notice>
+        )}
       </Card>
 
       {/* Covered details summary */}
@@ -181,22 +248,18 @@ export function ShareS2Covered({
         <p className="mt-1 text-[16px] text-ink-2">
           Stays in memory on this device while this tab is open.
         </p>
-        {tokenEntries.length === 0 ? (
-          <p className="mt-2.5 text-[16px] text-ink-3">No personal details detected automatically.</p>
-        ) : (
-          <ul className="mt-3 divide-y divide-line">
-            {tokenEntries.map(([tok, val]) => (
-              <li key={tok} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[16px]">
-                <div className="min-w-0">
-                  <span className="inline-flex items-center rounded-full bg-covered-tint px-2.5 py-0.5 font-bold text-covered-ink">
-                    {formatTokenLabel(tok)}
-                  </span>
-                  <span className="ml-2 break-words text-ink-2">{val}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <CoveredDetailsList
+          items={coveredItems}
+          onUncover={(val) => onUpdateBundle(uncoverInShare(bundle, val))}
+          onForgetPhrase={(val) => {
+            onForgetPhrase(val);
+            onUpdateBundle(uncoverInShare(bundle, val));
+          }}
+          onNeverCover={(val) => {
+            onNeverCover(val);
+            onUpdateBundle(uncoverInShare(bundle, val));
+          }}
+        />
       </Card>
 
       {/* Optional context toggles */}

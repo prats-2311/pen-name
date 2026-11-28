@@ -27,6 +27,7 @@ export function Screen4Findings({
   onRetry,
   onSeeLetter,
   onOpenReceipt,
+  onOpenProfile,
   onExplainCharge,
 }: {
   telemetry: RunTelemetry;
@@ -37,6 +38,7 @@ export function Screen4Findings({
   onRetry: () => void;
   onSeeLetter: () => void;
   onOpenReceipt: () => void;
+  onOpenProfile?: () => void;
   onExplainCharge?: (line: string) => Promise<{ text: string; inferenceSource?: 'on_device' | 'in_cloud' | undefined }>;
 }) {
   const isLeakBlock = Boolean(sendError && /leak/i.test(sendError));
@@ -81,6 +83,7 @@ export function Screen4Findings({
       telemetry={telemetry}
       showReceiptSidebar
       onOpenReceipt={onOpenReceipt}
+      onOpenProfile={onOpenProfile}
     >
       {sending && (
         <section aria-live="polite" className="mt-5">

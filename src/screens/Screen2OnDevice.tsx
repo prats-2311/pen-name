@@ -1,19 +1,12 @@
 import type { Prepared, ScanResult } from '../engine/pipeline';
-import type { Detection } from '../engine/types';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { CoveredDetailsList } from '../ui/CoveredDetailsList';
 import { Notice } from '../ui/Notice';
 import { formatSeconds, type RunTelemetry } from '../ui/ReceiptPanel';
 import { ScreenShell } from '../ui/ScreenShell';
-import { TokenText, formatTokenLabel } from '../ui/TokenText';
+import { TokenText } from '../ui/TokenText';
 import { CheckCircleIcon, PauseIcon } from '../ui/icons';
-
-function detectorLabel(source: Detection['source']): string {
-  if (source === 'rules') return 'Rules';
-  if (source === 'nano') return 'Gemini Nano';
-  if (source === 'both') return 'Both';
-  return 'You';
-}
 
 export function Screen2OnDevice({
   nanoReady,
@@ -24,6 +17,10 @@ export function Screen2OnDevice({
   onRetryRead,
   onContinue,
   onOpenReceipt,
+  onOpenProfile,
+  onUncover,
+  onForgetPhrase,
+  onNeverCover,
   result,
 }: {
   nanoReady: boolean | null;
@@ -39,6 +36,10 @@ export function Screen2OnDevice({
   onRetryRead?: () => void;
   onContinue: () => void;
   onOpenReceipt: () => void;
+  onOpenProfile?: () => void;
+  onUncover?: (value: string) => void;
+  onForgetPhrase?: (value: string) => void;
+  onNeverCover?: (value: string) => void;
   result?: ScanResult | null;
 }) {
   const { prepared } = telemetry;
@@ -50,6 +51,7 @@ export function Screen2OnDevice({
       reverseToken.set(val, tok);
     }
   }
+  const profileCount = prepared ? prepared.detections.filter((d) => d.source === 'profile').length : 0;
 
   return (
     <ScreenShell
@@ -59,6 +61,7 @@ export function Screen2OnDevice({
       telemetry={telemetry}
       showReceiptSidebar
       onOpenReceipt={onOpenReceipt}
+      onOpenProfile={onOpenProfile}
     >
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
         Covering your personal details on this device
@@ -190,31 +193,28 @@ export function Screen2OnDevice({
 
       {prepared && (
         <>
+          {profileCount > 0 && (
+            <Notice tone="safe" className="mt-5">
+              {profileCount} {profileCount === 1 ? 'item' : 'items'} covered from your profile.
+            </Notice>
+          )}
+
           <Card className="mt-5">
             <h2 className="m-0 text-[19px] font-bold text-ink">Stays on this device</h2>
             <p className="mt-1 text-[16px] text-ink-2">
               Name, date of birth, SSN, insurance ID, address, account number: covered before anything is sent.
             </p>
-            {prepared.detections.length === 0 ? (
-              <p className="mt-3 text-[16px] text-ink-3">No personal details detected automatically. You can cover any word on the next screen.</p>
-            ) : (
-              <ul className="mt-3 divide-y divide-line">
-                {prepared.detections.map((d, i) => {
-                  const tok = reverseToken.get(d.value);
-                  return (
-                    <li key={`${d.type}-${d.value}-${i}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[16px]">
-                      <div className="min-w-0">
-                        <span className="inline-flex items-center rounded-full bg-covered-tint px-2.5 py-0.5 font-bold text-covered-ink">
-                          {tok ? formatTokenLabel(tok) : d.type}
-                        </span>
-                        <span className="ml-2 break-words text-ink-2">{d.value}</span>
-                      </div>
-                      <span className="text-[16px] text-ink-3">{detectorLabel(d.source)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <CoveredDetailsList
+              items={prepared.detections.map((d) => ({
+                token: reverseToken.get(d.value),
+                value: d.value,
+                type: d.type,
+                source: d.source,
+              }))}
+              onUncover={onUncover}
+              onForgetPhrase={onForgetPhrase}
+              onNeverCover={onNeverCover}
+            />
           </Card>
 
           <Card className="mt-4">
