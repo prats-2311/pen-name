@@ -347,7 +347,7 @@ describe('Pen Name five-screen flow', () => {
       modelConfig: Promise.resolve({
         audit: 'gemini-3.5-flash-custom',
         auditFallback: 'gemini-3.5-flash-lite',
-        explain: 'gemini-3.5-flash-lite',
+        explain: 'gemini-3.5-flash-lite', thinking: 'minimal' as const,
         source: 'remote' as const,
       }),
     });

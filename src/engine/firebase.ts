@@ -83,7 +83,8 @@ const auditSchema = Schema.object({
   },
 });
 
-const auditor = (model: string) =>
+const LEVELS = { minimal: ThinkingLevel.MINIMAL, low: ThinkingLevel.LOW, medium: ThinkingLevel.MEDIUM, high: ThinkingLevel.HIGH };
+const auditor = (model: string, thinking: keyof typeof LEVELS) =>
   getGenerativeModel(ai, {
     mode: InferenceMode.ONLY_IN_CLOUD,
     inCloudParams: {
@@ -92,7 +93,7 @@ const auditor = (model: string) =>
           responseMimeType: 'application/json',
           responseSchema: auditSchema,
           temperature: 0.2,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          thinkingConfig: { thinkingLevel: LEVELS[thinking] },
         },
       systemInstruction:
         'You help US patients check itemized medical bills for possible billing errors: duplicate charges, ' +
@@ -137,7 +138,10 @@ export async function nanoFindPii(text: string): Promise<Detection[]> {
 }
 
 const auditorCache = new Map<string, ReturnType<typeof auditor>>();
-const auditorFor = (name: string) => auditorCache.get(name) ?? auditorCache.set(name, auditor(name)).get(name)!;
+const auditorFor = (name: string, thinking: keyof typeof LEVELS) => {
+  const key = `${name}:${thinking}`;
+  return auditorCache.get(key) ?? auditorCache.set(key, auditor(name, thinking)).get(key)!;
+};
 
 export async function cloudAudit(safeText: string): Promise<AuditResult> {
   const cfg = await modelConfig;
@@ -146,8 +150,8 @@ export async function cloudAudit(safeText: string): Promise<AuditResult> {
   await getToken(appCheck).catch(() => undefined);
   const appCheckMs = performance.now() - t0;
   const { value: res, model, attempts } = await withFallback(
-    [cfg.audit, cfg.auditFallback].map((name) => ({ name, run: () => auditorFor(name).generateContent(safeText) })),
-    { retries: 1, timeoutMs: 35_000 },
+    [cfg.audit, cfg.auditFallback].map((name) => ({ name, run: () => auditorFor(name, cfg.thinking).generateContent(safeText) })),
+    { retries: 1, timeoutMs: 25_000 },
   );
   const parsed = JSON.parse(res.response.text()) as { findings: Finding[]; letter: string };
   return {

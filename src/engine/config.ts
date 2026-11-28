@@ -6,19 +6,26 @@ export const MODEL_DEFAULTS = {
   cloud_model: 'gemini-3.5-flash',
   cloud_fallback_model: 'gemini-3.5-flash-lite',
   explain_cloud_model: 'gemini-3.5-flash-lite',
+  // How long the review model thinks before answering. 'minimal' is fastest; raise it here without a new build.
+  cloud_thinking_level: 'minimal',
 };
+const THINKING = ['minimal', 'low', 'medium', 'high'] as const;
+export type Thinking = (typeof THINKING)[number];
 type Key = keyof typeof MODEL_DEFAULTS;
 
 export interface ModelConfig {
   audit: string;
   auditFallback: string;
   explain: string;
+  thinking: Thinking;
   source: 'remote' | 'default';
 }
 
 export function resolveModels(values: Partial<Record<Key, string>>, source: ModelConfig['source']): ModelConfig {
   const pick = (k: Key) => values[k]?.trim() || MODEL_DEFAULTS[k];
-  return { audit: pick('cloud_model'), auditFallback: pick('cloud_fallback_model'), explain: pick('explain_cloud_model'), source };
+  const level = values.cloud_thinking_level?.trim().toLowerCase() as Thinking;
+  const thinking = THINKING.includes(level) ? level : (MODEL_DEFAULTS.cloud_thinking_level as Thinking);
+  return { audit: pick('cloud_model'), auditFallback: pick('cloud_fallback_model'), explain: pick('explain_cloud_model'), thinking, source };
 }
 
 export async function loadModelConfig(app: FirebaseApp, timeoutMs = 3000): Promise<ModelConfig> {
