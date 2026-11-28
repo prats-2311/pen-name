@@ -5,12 +5,33 @@ export type TokenMap = Record<string, string>;
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export function tokenize(text: string, detections: Detection[]): { safeText: string; tokenMap: TokenMap } {
-  const counts: Record<string, number> = {};
+  const { safeTexts, tokenMap } = tokenizeAll([{ text, detections }]);
+  return { safeText: safeTexts[0], tokenMap };
+}
+
+/**
+ * One token map across several documents: a value found in any document is covered in all of them,
+ * and the same value gets the same token everywhere. Tokens in `keep` hold their numbers, so text the
+ * person already pasted somewhere still restores after they cover one more phrase.
+ */
+export function tokenizeAll(
+  docs: { text: string; detections: Detection[] }[],
+  keep: TokenMap = {},
+): { safeTexts: string[]; tokenMap: TokenMap } {
+  const all = docs.flatMap((d) => d.detections);
+  const joined = docs.map((d) => d.text).join('\n');
   const tokenMap: TokenMap = {};
-  const sorted = [...detections].sort((a, b) => b.value.length - a.value.length);
-  // Assign tokens in reading order so [PERSON_NAME_1] is the first name on the page.
-  const ordered = [...detections].sort((a, b) => text.indexOf(a.value) - text.indexOf(b.value));
   const tokenFor = new Map<string, string>();
+  const counts: Record<string, number> = {};
+  for (const [token, value] of Object.entries(keep)) {
+    if (!all.some((d) => d.value === value)) continue;
+    tokenFor.set(value, token);
+    tokenMap[token] = value;
+    const m = token.match(/^\[([A-Z_]+)_(\d+)\]$/);
+    if (m) counts[m[1]] = Math.max(counts[m[1]] ?? 0, Number(m[2]));
+  }
+  // Assign tokens in reading order so [PERSON_NAME_1] is the first name on the first page.
+  const ordered = [...all].sort((a, b) => joined.indexOf(a.value) - joined.indexOf(b.value));
   for (const d of ordered) {
     if (tokenFor.has(d.value)) continue;
     counts[d.type] = (counts[d.type] ?? 0) + 1;
@@ -18,9 +39,13 @@ export function tokenize(text: string, detections: Detection[]): { safeText: str
     tokenFor.set(d.value, token);
     tokenMap[token] = d.value;
   }
-  let safeText = text;
-  for (const d of sorted) safeText = safeText.replace(new RegExp(escape(d.value), 'g'), tokenFor.get(d.value)!);
-  return { safeText, tokenMap };
+  const longestFirst = [...tokenFor.keys()].sort((a, b) => b.length - a.length);
+  const safeTexts = docs.map((d) => {
+    let safe = d.text;
+    for (const v of longestFirst) safe = safe.replace(new RegExp(escape(v), 'g'), tokenFor.get(v)!);
+    return safe;
+  });
+  return { safeTexts, tokenMap };
 }
 
 export function restore(text: string, tokenMap: TokenMap): string {
