@@ -29,7 +29,8 @@ private let freePatterns: [(PiiType, Pattern)] = [
   (.email, Pattern(#"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b"#)),
   (.phone, Pattern(#"(?:\(\d{3}\)\s?|\b\d{3}[-. ])\d{3}[-. ]\d{4}\b"#)),
   (.address, Pattern(#"\b\d{1,6}(?: [A-Z][a-z]+\.?){1,4} (?:Street|St|Avenue|Ave|Road|Rd|Lane|Ln|Drive|Dr|Boulevard|Blvd|Court|Ct|Way|Place|Pl|Parkway|Pkwy|Hill|Row|Terrace|Ter|Circle|Cir|Highway|Hwy|Square|Sq|Trail|Trl)\b\.?(?:,? (?:Apt|Unit|Suite|Ste|#)\.? ?\w+)?"#)),
-  (.address, Pattern(#"\b[A-Z][a-zA-Z.]+(?: [A-Z][a-zA-Z.]+){0,3}, [A-Z]{2} \d{5}(?:-\d{4})?\b"#)),
+  // City, ST 12345 (a photo reader may break the line after the comma or before the ZIP)
+  (.address, Pattern(#"\b[A-Z][a-zA-Z.]+(?: [A-Z][a-zA-Z.]+){0,3},[ \t]*\n?[ \t]*[A-Z]{2}[ \t]*\n?[ \t]*\d{5}(?:-\d{4})?\b"#)),
 ]
 
 public func findByRules(_ text: String) -> [Detection] {

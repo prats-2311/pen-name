@@ -259,3 +259,12 @@ struct FormatFixTests {
     #expect(c.age == .years(51))
   }
 }
+
+// Same cases as src/engine/photoWrap.test.ts.
+struct PhotoWrapTests {
+  @Test func wrappedCityStateZip() {
+    #expect(findByRules("Mailing  58 Larch Road, Salem,\nOR 97301\nAccount  PT1").contains { $0.value.contains("Salem") && $0.value.contains("97301") })
+    #expect(findByRules("who lives at 9 Ridge Way, Flagstaff, AZ\n86001.").contains { $0.value.contains("Flagstaff") && $0.value.contains("86001") })
+    #expect(!findByRules("Salem, OR 97301\nCPT 99283 Emergency Dept Visit $890.00").contains { $0.value.contains("CPT") })
+  }
+}
