@@ -131,6 +131,17 @@ struct AppleDeps: ScanDeps {
     guard let ai else { throw CloudError.notConfigured }
     return (try await LanguageModelSession(model: ai.geminiLanguageModel(name: await Models.shared.explain)).respond(to: prompt).content, false)
   }
+
+  /// Translation for the patient: Apple's on-device model first, Gemini through Firebase AI Logic if it can't.
+  /// The engine (Translate.swift) has already swapped personal details for stand-ins, so the fallback never sees them.
+  func translateAsk(_ prompt: String, _ lang: String) async throws -> (String, Bool) {
+    if SystemLanguageModel.default.isAvailable,
+       let local = try? await LanguageModelSession(model: SystemLanguageModel.default).respond(to: prompt).content {
+      return (local, true)
+    }
+    guard let ai else { throw CloudError.notConfigured }
+    return (try await LanguageModelSession(model: ai.geminiLanguageModel(name: await Models.shared.explain)).respond(to: prompt).content, false)
+  }
 }
 
 enum CloudError: LocalizedError {

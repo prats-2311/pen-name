@@ -79,6 +79,7 @@ struct StepTiming: Identifiable {
     billTitle = title; billTotal = total; savedCheckId = nil
     shareAge = false; shareState = false; sex = nil
     result = nil; error = nil; blocked = false; explanations = [:]; history = []
+    lang = "en"; letterLang = "en"; translatedFindings = [:]; translatedLetters = [:]; translateError = nil
     steps = [StepTiming(id: "read", label: "Reading your bill"), StepTiming(id: "find", label: "Finding personal details"),
              StepTiming(id: "check", label: "Checking the charges")]
     step = .onDevice
@@ -140,6 +141,30 @@ struct StepTiming: Identifiable {
     } catch {
       self.error = "The review didn't finish. Your bill is still covered and nothing personal was sent. Try again."
     }
+  }
+
+  // Translation: the findings, and a copy of the letter to read. The letter that is copied or shared stays English.
+  var lang = "en"
+  var letterLang = "en"
+  var translatedFindings: [String: (items: [(issue: String, reason: String)], onDevice: Bool)] = [:]
+  var translatedLetters: [String: (text: String, onDevice: Bool)] = [:]
+  var translating = false
+  var translateError: String?
+  func translate(to code: String) async {
+    lang = code; letterLang = code; translateError = nil
+    guard code != "en", translatedFindings[code] == nil, let r = result, let p = prepared else { return }
+    translating = true; defer { translating = false }
+    let d = deps
+    do { translatedFindings[code] = try await translateFindings(r.findings, lang: code, tokenMap: p.tokenMap) { try await d.translateAsk($0, $1) } }
+    catch { translateError = "We couldn't translate these reliably, so we're showing them in English."; lang = "en" }
+  }
+  func translateLetterCopy(to code: String) async {
+    letterLang = code; translateError = nil
+    guard code != "en", translatedLetters[code] == nil, let r = result, let p = prepared else { return }
+    translating = true; defer { translating = false }
+    let d = deps
+    do { translatedLetters[code] = try await translateLetter(r.letter, lang: code, tokenMap: p.tokenMap) { try await d.translateAsk($0, $1) } }
+    catch { translateError = "We couldn't translate your letter reliably, so we're showing it in English."; letterLang = "en" }
   }
 
   func explain(_ line: String) async {

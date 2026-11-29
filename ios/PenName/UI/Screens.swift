@@ -87,6 +87,16 @@ struct RootView: View {
     print("[flow] tokenMap: \(model.prepared?.tokenMap ?? [:])")
     print("[flow] letter:\n\(model.result?.letter ?? "")")
     if stopAt >= 5 { model.step = .letter }
+    // `-translate es` translates the findings and a copy of the letter, then shows the findings.
+    if let i = args.firstIndex(of: "-translate"), args.indices.contains(i + 1) {
+      await model.translate(to: args[i + 1])
+      await model.translateLetterCopy(to: args[i + 1])
+      let t = model.translatedFindings[args[i + 1]]
+      print("[flow] translate onDevice=\(t?.onDevice ?? false) items=\(t?.items.map(\.issue) ?? []) error=\(model.translateError ?? "none")")
+      print("[flow] letterCopy onDevice=\(model.translatedLetters[args[i + 1]]?.onDevice ?? false) hasName=\(model.translatedLetters[args[i + 1]]?.text.contains("Maria Alvarez") ?? false)")
+      print("[flow] letterCopyText:\n\(model.translatedLetters[args[i + 1]]?.text ?? "-")")
+      model.step = .findings
+    }
     // `-keepcheck` presses "Keep it" and opens Your past checks.
     if args.contains("-keepcheck") {
       model.keepCheck(); model.keepCheck()
@@ -507,7 +517,13 @@ struct FindingsView: View {
         } else {
           Text("\(money(total)) in charges worth asking about, across distinct lines.").font(.bodyLarge).foregroundStyle(Color.ink2)
         }
-        ForEach(Array(r.findings.enumerated()), id: \.offset) { _, f in FindingCard(model: model, finding: f) }
+        if !r.findings.isEmpty { LanguageRow(label: "Explain these in", selection: model.lang) { code in Task { await model.translate(to: code) } } }
+        if !r.findings.isEmpty { Text("Your letter stays in English for the billing office.").font(.small).foregroundStyle(Color.ink3) }
+        if model.translating { HStack { ProgressView(); Text("Translating…").font(.small) } }
+        if let e = model.translateError { Notice(text: e, icon: "exclamationmark.triangle.fill", fg: .cautionInk, bg: .cautionTint) }
+        let t = model.lang == "en" ? nil : model.translatedFindings[model.lang]
+        ForEach(Array(r.findings.enumerated()), id: \.offset) { i, f in FindingCard(model: model, finding: f, translated: t.flatMap { $0.items.indices.contains(i) ? $0.items[i] : nil }) }
+        if let t { Text(t.onDevice ? "Translated on your phone" : "Translated in the cloud (no personal details sent)").font(.small).foregroundStyle(Color.ink3) }
         Button("See your letter") { model.step = .letter }.buttonStyle(PrimaryButton())
         Button("How this ran") { showReceipt = true }.font(.atkinson(16)).underline().frame(maxWidth: .infinity)
       }
@@ -515,9 +531,27 @@ struct FindingsView: View {
   }
 }
 
+/// A language menu for translations.
+struct LanguageRow: View {
+  let label: String
+  let selection: String
+  let choose: (String) -> Void
+  var body: some View {
+    HStack {
+      Text(label).font(.atkinson(16, .bold))
+      Picker(label, selection: Binding(get: { selection }, set: { choose($0) })) {
+        ForEach(translationLanguages) { Text($0.name).tag($0.code) }
+      }
+      .pickerStyle(.menu).tint(.vault)
+      if selection != "en" { Button("Show English") { choose("en") }.font(.atkinson(16)).underline() }
+    }
+  }
+}
+
 struct FindingCard: View {
   let model: ScanModel
   let finding: Finding
+  var translated: (issue: String, reason: String)? = nil
   var body: some View {
     Panel {
       HStack {
@@ -529,9 +563,9 @@ struct FindingCard: View {
         Spacer()
         if finding.amount > 0 { Text(money(finding.amount)).font(.atkinson(18, .heavy)).monospacedDigit() }
       }
-      Text(finding.issue).font(.atkinson(18, .bold))
+      Text(translated?.issue ?? finding.issue).font(.atkinson(18, .bold))
       Text(finding.line).font(.atkinson(15)).padding(10).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 10).fill(Color.ground))
-      Text(finding.reason).font(.bodyText).foregroundStyle(Color.ink2)
+      Text(translated?.reason ?? finding.reason).font(.bodyText).foregroundStyle(Color.ink2)
       Text("Confidence: \(finding.confidence.rawValue.capitalized)").font(.small).foregroundStyle(Color.ink3)
       if let ex = model.explanations[finding.line] {
         VStack(alignment: .leading, spacing: 4) {
@@ -564,8 +598,15 @@ struct LetterView: View {
           Text("As Google wrote it").tag(true)
         }
         .pickerStyle(.segmented)
+        LanguageRow(label: "Read it in", selection: model.letterLang) { code in Task { await model.translateLetterCopy(to: code) } }
+        if model.translating { HStack { ProgressView(); Text("Translating…").font(.small) } }
+        if let e = model.translateError { Notice(text: e, icon: "exclamationmark.triangle.fill", fg: .cautionInk, bg: .cautionTint) }
         Panel {
-          if asWritten {
+          if let copy = model.letterLang == "en" ? nil : model.translatedLetters[model.letterLang] {
+            Text("Translated copy to read · Your letter is sent in English").font(.atkinson(15, .bold)).foregroundStyle(Color.vaultInk)
+            Text(copy.text).font(.bodyText).textSelection(.enabled)
+            Text(copy.onDevice ? "Translated on your phone" : "Translated in the cloud (no personal details sent)").font(.small).foregroundStyle(Color.ink3)
+          } else if asWritten {
             Text(r.safeLetter).font(.bodyText).textSelection(.enabled)
           } else {
             LetterBody(text: shown)
