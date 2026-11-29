@@ -278,3 +278,13 @@ struct SharedSexScreeningTests {
     #expect(checkPreventive(bill, age: 70, sex: .female).count == 1)
   }
 }
+
+// Same cases as the web: streets and model detections wrapped across lines.
+struct WrappedStreetTests {
+  let text = "This statement is for Ana Ruiz, who lives at 44 Mesa\nBoulevard, Santa Fe, NM 87501."
+  @Test func streetRule() { #expect(findByRules(text).map(\.value).contains("44 Mesa\nBoulevard")) }
+  @Test func modelDetectionOnOneLine() {
+    #expect(mergeDetections(text, rules: [], model: [Detection(type: .address, value: "44 Mesa Boulevard", source: .model)]).map(\.value).contains("44 Mesa\nBoulevard"))
+    #expect(mergeDetections(text, rules: [], model: [Detection(type: .address, value: "12 Invented Road", source: .model)]).isEmpty)
+  }
+}

@@ -8,8 +8,8 @@ const ALLOWED = new Set<string>(PII_TYPES);
 export function mergeDetections(text: string, rules: Detection[], nano: Detection[]): Detection[] {
   const byValue = new Map<string, Detection>();
   for (const d of [...rules, ...nano]) {
-    const value = d.value?.trim();
-    if (!value || value.length < 2 || !ALLOWED.has(d.type) || !text.includes(value)) continue;
+    const value = inText(text, d.value?.trim());
+    if (!value || value.length < 2 || !ALLOWED.has(d.type)) continue;
     const prev = byValue.get(value);
     if (!prev) byValue.set(value, { ...d, value });
     else if (prev.source !== d.source && prev.source !== 'person') prev.source = 'both';
@@ -53,4 +53,15 @@ function onlyChargeCodes(text: string, v: string): boolean {
     const end = text.indexOf('\n', p);
     return CODE_PREFIX.test(text.slice(start, p)) && PRICED.test(text.slice(p, end === -1 ? undefined : end));
   });
+}
+
+// A value as it occurs in the text. A photo reader can wrap a line inside a detail ("44 Mesa\nBoulevard") while the
+// model reports it on one line; then the text's own wrapped form is the one to cover. A value not in the text at all
+// (a model can invent one) gives undefined.
+function inText(text: string, value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  if (text.includes(value)) return value;
+  if (!/\s/.test(value)) return undefined;
+  const loose = new RegExp(value.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'));
+  return text.match(loose)?.[0];
 }

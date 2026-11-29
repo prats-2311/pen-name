@@ -5,8 +5,7 @@ public func mergeDetections(_ text: String, rules: [Detection], model: [Detectio
   var order: [String] = []
   var byValue: [String: Detection] = [:]
   for d in rules + model {
-    let v = d.value.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard v.count >= 2, text.contains(v) else { continue }
+    guard let v = inText(text, d.value.trimmingCharacters(in: .whitespacesAndNewlines)), v.count >= 2 else { continue }
     if var prev = byValue[v] {
       if prev.source != d.source && prev.source != .person { prev.source = .both; byValue[v] = prev }
     } else {
@@ -60,4 +59,14 @@ private func onlyChargeCodes(_ text: String, _ v: String) -> Bool {
     let lineEnd = text[r.lowerBound...].firstIndex(of: "\n") ?? text.endIndex
     return codePrefix.firstMatch(String(text[lineStart..<r.lowerBound])) != nil && priced.firstMatch(String(text[r.lowerBound..<lineEnd])) != nil
   }
+}
+
+/// A value as it occurs in the text. A photo reader can wrap a line inside a detail ("44 Mesa\nBoulevard") while the
+/// model reports it on one line; then the text's own wrapped form is the one to cover. Not in the text at all: nil.
+private func inText(_ text: String, _ value: String) -> String? {
+  if value.isEmpty { return nil }
+  if text.contains(value) { return value }
+  let words = value.split(whereSeparator: \.isWhitespace).map(String.init)
+  guard words.count > 1 else { return nil }
+  return Pattern(words.map(escapeRegex).joined(separator: #"\s+"#)).firstMatch(text)?[0] ?? nil
 }

@@ -16,3 +16,18 @@ describe('addresses wrapped across lines by a photo reader', () => {
     expect(v.some((x) => x.includes('CPT'))).toBe(false);
   });
 });
+
+describe('streets and model detections wrapped across lines', async () => {
+  const { mergeDetections } = await import('./merge');
+  const text = 'This statement is for Ana Ruiz, who lives at 44 Mesa\nBoulevard, Santa Fe, NM 87501.';
+  it('the street rule covers a street name broken across lines', () => {
+    expect(findByRules(text).map((d) => d.value)).toContain('44 Mesa\nBoulevard');
+  });
+  it('a model detection written on one line still covers the wrapped text', () => {
+    const merged = mergeDetections(text, [], [{ type: 'ADDRESS', value: '44 Mesa Boulevard', source: 'nano' }]);
+    expect(merged.map((d) => d.value)).toContain('44 Mesa\nBoulevard');
+  });
+  it('a model value that is not in the text at all is still dropped', () => {
+    expect(mergeDetections(text, [], [{ type: 'ADDRESS', value: '12 Invented Road', source: 'nano' }])).toEqual([]);
+  });
+});
