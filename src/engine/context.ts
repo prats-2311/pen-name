@@ -23,7 +23,8 @@ const DATE = /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/;
 const REF_DATE = /(?:Service Date|Date of Service|Billing Date|Statement Date|Admit Date)\s*[:#]?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i;
 
 function parseDate(s: string): Date | undefined {
-  const m = s.match(DATE);
+  // Scanned pages read 1 as l or I and 0 as O; fix those inside date-shaped text only.
+  const m = s.replace(/(?<=[\dlIoO/])[lI]|[lI](?=[\dlIoO/])/g, '1').replace(/(?<=[\d/])[oO]|[oO](?=[\d/])/g, '0').match(DATE);
   if (!m) return undefined;
   const d = new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]));
   return Number.isNaN(d.getTime()) ? undefined : d;

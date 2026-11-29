@@ -14,7 +14,9 @@ export function mergeDetections(text: string, rules: Detection[], nano: Detectio
     if (!prev) byValue.set(value, { ...d, value });
     else if (prev.source !== d.source && prev.source !== 'person') prev.source = 'both';
   }
-  const all = [...byValue.values()].filter((d) => !(d.type === 'DATE_OF_BIRTH' && d.source === 'nano' && onlyOtherDates(text, d.value)));
+  const all = [...byValue.values()]
+    .filter((d) => !(d.type === 'DATE_OF_BIRTH' && d.source === 'nano' && onlyOtherDates(text, d.value)))
+    .filter((d) => !(d.source === 'nano' && onlyChargeCodes(text, d.value)));
   // Drop a value that only ever appears inside a longer detected value (the street line of a full
   // address): the longer one already covers it, and listing it again only adds noise.
   return all.filter((d) => !onlyInsideLonger(text, d.value, all.map((o) => o.value).filter((o) => o.length > d.value.length && o.includes(d.value))));
@@ -38,4 +40,17 @@ const OTHER_DATE = /(billing|statement|claim|service|admission|discharge|due|vis
 
 function onlyOtherDates(text: string, v: string): boolean {
   return positions(text, v).every((p) => OTHER_DATE.test(text.slice(text.lastIndexOf('\n', p - 1) + 1, p).slice(-40)));
+}
+
+// The on-device model sometimes calls a billing code (D0120, CPT 99285, an NDC number) an ID. A value it alone found is
+// dropped when every occurrence is the code at the start of a priced charge line, so the charges stay readable.
+const CODE_PREFIX = /^\s*(?:(?:CPT|HCPCS|CDT|NDC|RX)\s*)?$/i;
+const PRICED = /\$[\d,]+\.\d{2}\s*$/;
+
+function onlyChargeCodes(text: string, v: string): boolean {
+  return positions(text, v).every((p) => {
+    const start = text.lastIndexOf('\n', p - 1) + 1;
+    const end = text.indexOf('\n', p);
+    return CODE_PREFIX.test(text.slice(start, p)) && PRICED.test(text.slice(p, end === -1 ? undefined : end));
+  });
 }

@@ -3,12 +3,12 @@
 import type { Detection, PiiType } from './types';
 
 const LABELS: [PiiType, string][] = [
-  ['PERSON_NAME', 'Patient(?: Name)?|Name|Guarantor|Responsible Party|Subscriber'],
-  ['DATE_OF_BIRTH', 'DOB|D\\.O\\.B\\.?|Date of Birth|Birth ?Date'],
+  ['PERSON_NAME', 'Patient(?: Name)?|Name|Guarantor|Responsible Party|Subscriber|Customer|Member(?![ \\t]*(?:[Il1]D|#|No\\b|Number))'],
+  ['DATE_OF_BIRTH', 'DOB|D\\.O\\.B\\.?|Date [o0]f Birth|Birth ?[Dd]ate'],
   ['SSN', 'SSN|Social Security(?: No\\.?| Number)?'],
-  ['INSURANCE_ID', 'Insurance ID|Member ID|Policy (?:ID|No\\.?|#)|Subscriber ID|Group (?:ID|No\\.?|#)'],
+  ['INSURANCE_ID', 'Insurance [Il1]D|Member (?:[Il1]D|No\\.?|Number)|Member ?#|Policy (?:[Il1]D|No\\.?|#)|Subscriber [Il1]D|Group (?:[Il1]D|No\\.?|#)|Cardholder [Il1]D|Card(?:holder)? (?:No\\.?|#)'],
   ['ADDRESS', 'Address|Home Address|Mailing Address'],
-  ['ACCOUNT_NUMBER', 'Account(?: No\\.?| Number| ?#)?|Acct\\.?(?: ?#)?|MRN|Medical Record(?: No\\.?| Number| ?#)?|Patient ID|Claim (?:No\\.?|Number|ID|#)|Claim ?#|Encounter(?: No\\.?| Number| ID| ?#)?|Visit (?:No\\.?|Number|ID|#)|Invoice (?:No\\.?|Number|#)|Reference (?:No\\.?|Number|#)|Driver\'?s Licen[cs]e(?: No\\.?| Number| ?#)?|Licen[cs]e (?:No\\.?|Number|#)'],
+  ['ACCOUNT_NUMBER', 'Account(?: No\\.?| Number| ?#)?|Acct\\.?(?: ?#)?|MRN|Medical Record(?: No\\.?| Number| ?#)?|Patient ID|Claim (?:No\\.?|Number|ID|#)|Claim ?#|Encounter(?: No\\.?| Number| ID| ?#)?|Visit (?:No\\.?|Number|ID|#)|Invoice (?:No\\.?|Number|#)|Reference (?:No\\.?|Number|#)|Driver\'?s Licen[cs]e(?: No\\.?| Number| ?#)?|Licen[cs]e (?:No\\.?|Number|#)|Rx ?#|Rx (?:No\\.?|Number)|Prescription (?:No\\.?|Number|#)|Accession(?: No\\.?| Number| ?#)?|Specimen (?:[Il1]D|No\\.?|#)'],
   ['PHONE', 'Phone|Tel\\.?|Mobile|Cell|Fax'],
   ['EMAIL', 'E-?mail'],
 ];
@@ -31,11 +31,22 @@ const PATTERNS: [PiiType, RegExp][] = [
   ['ADDRESS', /\b[A-Z][a-zA-Z.]+(?: [A-Z][a-zA-Z.]+){0,3}, [A-Z]{2} \d{5}(?:-\d{4})?\b/g],
 ];
 
+// Without a colon ("Patient Acct PT304111", "Group # GRP-1"), take only the next word, and only if it has a digit,
+// so a label inside a sentence never swallows the rest of it.
+const BARE_VALUE = `[ \\t]+([A-Za-z-]*\\d[\\w./-]*)(?=[\\s,.;]|$)`;
+
+// A priced line ("CPT 99285 ... $2,450.00") is a charge. Nothing on it is personal, so the rules never look there.
+const CHARGE_LINE = /\$[\d,]+\.\d{2}\s*$/;
+
 export function findByRules(text: string): Detection[] {
   const found: Detection[] = [];
+  const charge = (index: number) => CHARGE_LINE.test(text.slice(index, text.indexOf('\n', index) === -1 ? undefined : text.indexOf('\n', index)));
   for (const [type, label] of LABELS) {
-    const re = new RegExp(`(?:^|[ \\t]+|\\|[ \\t]*)(?:${label})${VALUE}`, 'gim');
-    for (const m of text.matchAll(re)) found.push({ type, value: m[1], source: 'rules' });
+    const re = new RegExp(`(?:^|[ \\t]+|\\|[ \\t]*)(?:${label})(?:${VALUE}|${BARE_VALUE})`, 'gim');
+    for (const m of text.matchAll(re)) {
+      if (charge(m.index ?? 0)) continue;
+      found.push({ type, value: m[1] ?? m[2], source: 'rules' });
+    }
   }
   for (const [type, re] of PATTERNS) {
     for (const m of text.matchAll(re)) found.push({ type, value: m[0], source: 'rules' });

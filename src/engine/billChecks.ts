@@ -10,7 +10,12 @@ export interface Charge {
   amount: number;
 }
 
-const CHARGE = /^\s*((?:CPT|HCPCS|RX|HC|REV|NDC)\s*[A-Z]?\d{3,5}[A-Z]?)\s+(.+?)\s+\$\s?([\d,]+\.\d{2})\s*$/i;
+// CPT/HCPCS/RX/revenue codes, NDC drug numbers (00093-7146-56) and dental CDT codes (D0120, with or without "CDT").
+const CHARGE = /^\s*((?:CPT|HCPCS|RX|HC|REV)\s*[A-Z]?\d{3,5}[A-Z]?|NDC\s*\d{4,5}-\d{3,4}-\d{1,2}|(?:CDT\s*)?D\d{4})\s+(.+?)\s+\$\s?([\d,]+\.\d{2})\s*$/i;
+// A priced line with no code ("Dispensing Fee $12.00") still counts toward the total. Payments, adjustments and what
+// the patient owes are not charges.
+const FEE = /^\s*([A-Za-z][A-Za-z ,&/-]{2,40}?)\s+\$\s?([\d,]+\.\d{2})\s*$/;
+const NOT_A_CHARGE = /paid|payment|adjust|allowed|insurance|credit|balance|owe|total|amount due|discount|deductible|copay|coinsurance/i;
 const TOTAL = /^\s*(?:TOTAL(?: BALANCE)?(?: DUE)?|BALANCE DUE|AMOUNT DUE|TOTAL CHARGES)\b.*?\$\s?([\d,]+\.\d{2})\s*$/im;
 
 const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -46,7 +51,11 @@ export function checkBill(text: string): Finding[] {
   const total = text.match(TOTAL);
   if (total && charges.length) {
     const stated = num(total[1]);
-    const sum = charges.reduce((s, c) => s + c.amount, 0);
+    const fees = text.split('\n').flatMap((raw) => {
+      const m = raw.match(FEE);
+      return m && !CHARGE.test(raw) && !NOT_A_CHARGE.test(m[1]) ? [num(m[2])] : [];
+    });
+    const sum = charges.reduce((s, c) => s + c.amount, 0) + fees.reduce((s, x) => s + x, 0);
     if (Math.abs(stated - sum) > 0.5) {
       findings.push({
         line: total[0].trim().replace(/\s+/g, ' '),
