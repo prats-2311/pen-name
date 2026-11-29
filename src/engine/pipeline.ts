@@ -67,7 +67,7 @@ async function prepare(rawText: string, deps: ScanDeps, profile?: PrivacyProfile
 }
 
 function deviceChecks(p: Pick<Prepared, 'safeText' | 'context' | 'contextOn'>): Finding[] {
-  return [...checkBill(p.safeText), ...(p.contextOn.age ? checkPreventive(p.safeText, numericAge(p.context.age)) : [])];
+  return [...checkBill(p.safeText), ...(p.contextOn.age ? checkPreventive(p.safeText, numericAge(p.context.age), p.contextOn.sex ? p.context.sex : undefined) : [])];
 }
 
 /** Exactly what the cloud receives: the person's chosen context line, then the covered bill. */

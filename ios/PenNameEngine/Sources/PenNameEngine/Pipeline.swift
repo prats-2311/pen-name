@@ -63,7 +63,7 @@ public func prepare(_ rawText: String, _ deps: some ScanDeps, profile: PrivacyPr
 }
 
 func deviceChecks(_ p: Prepared) -> [Finding] {
-  checkBill(p.safeText) + (p.contextOn.age ? checkPreventive(p.safeText, age: p.context.age?.numeric) : [])
+  checkBill(p.safeText) + (p.contextOn.age ? checkPreventive(p.safeText, age: p.context.age?.numeric, sex: p.contextOn.sex ? p.context.sex : nil) : [])
 }
 
 /// The person switches age, state or sex on or off; the device checks follow.

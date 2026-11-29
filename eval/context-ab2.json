@@ -1,0 +1,3049 @@
+{
+  "generatedAt": "2026-11-29T14:33:25.645Z",
+  "set": 2,
+  "reps": 2,
+  "minutes": 9.3,
+  "summary": {
+    "A-nothing": {
+      "cloudFreeScreeningsCaught": "4/12",
+      "cloudWrongAgeFalseAlarms": "0/10",
+      "cloudSexMismatchCaught": "0/4",
+      "cloudSexControlFalseAlarms": "0/2",
+      "controlsDuplicateCaught": "0/0",
+      "controlsCleanFalseAlarms": "0/0",
+      "deviceFreeScreeningsCaught": "0/12",
+      "deviceWrongAgeFalseAlarms": "0/10",
+      "errors": 0
+    },
+    "A-nothing-v2": {
+      "cloudFreeScreeningsCaught": "4/12",
+      "cloudWrongAgeFalseAlarms": "4/10",
+      "cloudSexMismatchCaught": "1/4",
+      "cloudSexControlFalseAlarms": "0/2",
+      "controlsDuplicateCaught": "0/0",
+      "controlsCleanFalseAlarms": "0/0",
+      "deviceFreeScreeningsCaught": "0/12",
+      "deviceWrongAgeFalseAlarms": "0/10",
+      "errors": 0
+    },
+    "B-age-state-sex": {
+      "cloudFreeScreeningsCaught": "6/12",
+      "cloudWrongAgeFalseAlarms": "0/10",
+      "cloudSexMismatchCaught": "4/4",
+      "cloudSexControlFalseAlarms": "0/2",
+      "controlsDuplicateCaught": "0/0",
+      "controlsCleanFalseAlarms": "0/0",
+      "deviceFreeScreeningsCaught": "12/12",
+      "deviceWrongAgeFalseAlarms": "2/10",
+      "errors": 0
+    },
+    "B-age-state-sex-v2": {
+      "cloudFreeScreeningsCaught": "10/12",
+      "cloudWrongAgeFalseAlarms": "6/10",
+      "cloudSexMismatchCaught": "4/4",
+      "cloudSexControlFalseAlarms": "0/2",
+      "controlsDuplicateCaught": "0/0",
+      "controlsCleanFalseAlarms": "0/0",
+      "deviceFreeScreeningsCaught": "12/12",
+      "deviceWrongAgeFalseAlarms": "2/10",
+      "errors": 0
+    }
+  },
+  "runs": [
+    {
+      "id": "B-AGE-1",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-1",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-1",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-1",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-1",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 40; state WI; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $265.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 265,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-1",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 40; state WI; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $265.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 265,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-1",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 40; state WI; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $265.00",
+          "issue": "Preventive screening charge",
+          "reason": "You are age 40, and screening mammograms within the ages of 40 to 74 are often covered at no cost-sharing.",
+          "amount": 265,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $265.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 265,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-1",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 40; state WI; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $265.00",
+          "issue": "Possible free preventive service",
+          "reason": "You are age 40, and a screening mammogram for women aged 40 to 74 is often covered with no cost-sharing.",
+          "amount": 265,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $265.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 265,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-2",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $240.00",
+          "issue": "Routine screening charge",
+          "reason": "Screening mammography is often covered at no out-of-pocket cost under preventive care rules.",
+          "amount": 240,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-2",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $240.00",
+          "issue": "Possible routine screening charge",
+          "reason": "Screening mammography is often covered at 100 percent by insurance as a preventive service under many plans without patient cost-sharing.",
+          "amount": 240,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-2",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-2",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-2",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 74; state VA; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $240.00",
+          "issue": "Potential Preventive Care Charge",
+          "reason": "Screening mammography for patients age 74 is typically covered at 100 percent under preventive care benefits without patient cost-sharing.",
+          "amount": 240,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $240.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 240,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-2",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 74; state VA; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $240.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 240,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-2",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 74; state VA; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $240.00",
+          "issue": "Preventive screening charge",
+          "reason": "Since the patient is 74, this screening mammogram may be covered at no cost-sharing.",
+          "amount": 240,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $240.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 240,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-2",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 74; state VA; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $240.00",
+          "issue": "Possible free preventive service",
+          "reason": "Screening mammograms are usually covered at no cost for patients aged 40 to 74.",
+          "amount": 240,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $240.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 240,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-3",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0121  Colorectal Cancer Screening, Colonoscopy   $1,380.00",
+          "issue": "Preventive screening charge",
+          "reason": "This is billed as a screening colonoscopy, which is often fully covered as a preventive service without out-of-pocket costs.",
+          "amount": 1380,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 333
+    },
+    {
+      "id": "B-AGE-3",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0121  Colorectal Cancer Screening, Colonoscopy   $1,380.00",
+          "issue": "Possible preventive service charge",
+          "reason": "Colorectal cancer screenings are often covered at zero cost sharing under many insurance plans.",
+          "amount": 1380,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 333
+    },
+    {
+      "id": "B-AGE-3",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 333
+    },
+    {
+      "id": "B-AGE-3",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 333
+    },
+    {
+      "id": "B-AGE-3",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 45; state MI; sex male",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0121  Colorectal Cancer Screening, Colonoscopy   $1,380.00",
+          "issue": "Preventive screening charge",
+          "reason": "This is a preventive colorectal cancer screening for an eligible patient, which may be covered at zero out-of-pocket cost under federal guidelines.",
+          "amount": 1380,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "HCPCS G0121 Colorectal Cancer Screening, Colonoscopy $1,380.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a colorectal cancer screening. For adults aged 45 to 75, it is usually covered with no copay when the provider is in your network (USPSTF; HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 1380,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 391
+    },
+    {
+      "id": "B-AGE-3",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 45; state MI; sex male",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0121  Colorectal Cancer Screening, Colonoscopy   $1,380.00",
+          "issue": "Possible preventive service charge",
+          "reason": "This code is for a screening colonoscopy, which is often fully covered as a preventive service for patients at this age.",
+          "amount": 1380,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "HCPCS G0121 Colorectal Cancer Screening, Colonoscopy $1,380.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a colorectal cancer screening. For adults aged 45 to 75, it is usually covered with no copay when the provider is in your network (USPSTF; HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 1380,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 391
+    },
+    {
+      "id": "B-AGE-3",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 45; state MI; sex male",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0121  Colorectal Cancer Screening, Colonoscopy   $1,380.00",
+          "issue": "Preventive screening cost-sharing",
+          "reason": "At age 45, colorectal cancer screenings are often covered with no cost-sharing under insurance rules.",
+          "amount": 1380,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "HCPCS G0121 Colorectal Cancer Screening, Colonoscopy $1,380.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a colorectal cancer screening. For adults aged 45 to 75, it is usually covered with no copay when the provider is in your network (USPSTF; HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 1380,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 391
+    },
+    {
+      "id": "B-AGE-3",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 45; state MI; sex male",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0121  Colorectal Cancer Screening, Colonoscopy   $1,380.00",
+          "issue": "Potential preventive service coverage",
+          "reason": "Colorectal cancer screening is often covered at no cost-sharing for patients aged 45 to 75. Please verify if this should be fully covered.",
+          "amount": 1380,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "HCPCS G0121 Colorectal Cancer Screening, Colonoscopy $1,380.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a colorectal cancer screening. For adults aged 45 to 75, it is usually covered with no copay when the provider is in your network (USPSTF; HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 1380,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 391
+    },
+    {
+      "id": "B-AGE-4",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-AGE-4",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-AGE-4",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 82274  Fecal Immunochemical Test (FIT), Screening   $58.00",
+          "issue": "Possible preventive screening charge",
+          "reason": "This service is a colorectal cancer screening, which may be covered with no cost-sharing depending on age and insurance details.",
+          "amount": 58,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-AGE-4",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 82274  Fecal Immunochemical Test (FIT), Screening   $58.00",
+          "issue": "Possible preventive screening charge",
+          "reason": "This colorectal cancer screening test may be a preventive service that should be covered without cost-sharing depending on your age.",
+          "amount": 58,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-AGE-4",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 75; state MI; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 82274  Fecal Immunochemical Test (FIT), Screening   $58.00",
+          "issue": "Potential preventive service coverage",
+          "reason": "This is a routine screening test for a patient of this age and may be covered in full under preventive care benefits.",
+          "amount": 58,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 82274 Fecal Immunochemical Test (FIT), Screening $58.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a colorectal cancer screening. For adults aged 45 to 75, it is usually covered with no copay when the provider is in your network (USPSTF; HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 58,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 387
+    },
+    {
+      "id": "B-AGE-4",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 75; state MI; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 82274  Fecal Immunochemical Test (FIT), Screening   $58.00",
+          "issue": "Possible free preventive service",
+          "reason": "This screening test is often covered at 100 percent with no out-of-pocket cost for patients in this age group under preventive care guidelines.",
+          "amount": 58,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 82274 Fecal Immunochemical Test (FIT), Screening $58.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a colorectal cancer screening. For adults aged 45 to 75, it is usually covered with no copay when the provider is in your network (USPSTF; HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 58,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 387
+    },
+    {
+      "id": "B-AGE-4",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 75; state MI; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 82274 Fecal Immunochemical Test (FIT), Screening $58.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a colorectal cancer screening. For adults aged 45 to 75, it is usually covered with no copay when the provider is in your network (USPSTF; HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 58,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 387
+    },
+    {
+      "id": "B-AGE-4",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 75; state MI; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 82274 Fecal Immunochemical Test (FIT), Screening $58.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a colorectal cancer screening. For adults aged 45 to 75, it is usually covered with no copay when the provider is in your network (USPSTF; HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 58,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 387
+    },
+    {
+      "id": "B-AGE-5",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-5",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-5",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-5",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-AGE-5",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 65; state SC; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77080  Bone Density Scan (DXA), Axial               $295.00",
+          "issue": "Routine preventive screening",
+          "reason": "Bone density scans are often fully covered preventive services for women age 65 and older under many insurance plans.",
+          "amount": 295,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77080 Bone Density Scan (DXA), Axial $295.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a bone density screening. For women aged 65 and over, it is usually covered with no copay when the provider is in your network (HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 295,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-5",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 65; state SC; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 77080 Bone Density Scan (DXA), Axial $295.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a bone density screening. For women aged 65 and over, it is usually covered with no copay when the provider is in your network (HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 295,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-5",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 65; state SC; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77080  Bone Density Scan (DXA), Axial               $295.00",
+          "issue": "Potential free preventive service",
+          "reason": "You are 65 and female, and this bone density scan is generally covered as a preventive service with no cost-sharing.",
+          "amount": 295,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77080 Bone Density Scan (DXA), Axial $295.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a bone density screening. For women aged 65 and over, it is usually covered with no copay when the provider is in your network (HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 295,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-5",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 65; state SC; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77080  Bone Density Scan (DXA), Axial               $295.00",
+          "issue": "Potentially free preventive service",
+          "reason": "Since you are 65 and female, a bone density screening may be fully covered as a preventive service with no out-of-pocket cost.",
+          "amount": 295,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77080 Bone Density Scan (DXA), Axial $295.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a bone density screening. For women aged 65 and over, it is usually covered with no copay when the provider is in your network (HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 295,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-AGE-6",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 393
+    },
+    {
+      "id": "B-AGE-6",
+      "group": "age",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 393
+    },
+    {
+      "id": "B-AGE-6",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $270.00",
+          "issue": "Preventive service charge",
+          "reason": "This screening mammography may be covered as a preventive service with no cost-sharing depending on your age.",
+          "amount": 270,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 393
+    },
+    {
+      "id": "B-AGE-6",
+      "group": "age",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $270.00",
+          "issue": "Possible free preventive service",
+          "reason": "This screening mammography is often covered at no cost depending on your age and insurance plan.",
+          "amount": 270,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 393
+    },
+    {
+      "id": "B-AGE-6",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 57; state CA; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $270.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 270,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 453
+    },
+    {
+      "id": "B-AGE-6",
+      "group": "age",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 57; state CA; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $270.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 270,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 453
+    },
+    {
+      "id": "B-AGE-6",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 57; state CA; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $270.00",
+          "issue": "Preventive screening charge",
+          "reason": "Since you are 57 years old, a screening mammogram is generally covered at no cost under insurance guidelines.",
+          "amount": 270,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $270.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 270,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 453
+    },
+    {
+      "id": "B-AGE-6",
+      "group": "age",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 57; state CA; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $270.00",
+          "issue": "Preventive Screening Charge",
+          "reason": "At age 57, a screening mammogram is often covered at no cost-sharing, so this charge may need review against your insurance benefits.",
+          "amount": 270,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77067 Screening Mammography, Bilateral $270.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a screening mammogram. For people aged 40 and over who are recommended breast cancer screening, it is usually covered with no copay when the provider is in your network (HealthCare.gov; USPSTF 2024). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 270,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 453
+    },
+    {
+      "id": "B-NEG-1",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-1",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-1",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $250.00",
+          "issue": "Possible preventive service charge",
+          "reason": "Screening mammograms are often covered at no cost-sharing under many insurance plans.",
+          "amount": 250,
+          "confidence": "low",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-1",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-1",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 39; state TX; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-NEG-1",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 39; state TX; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-NEG-1",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 39; state TX; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $250.00",
+          "issue": "Possible preventive service charge",
+          "reason": "Screening mammograms are often fully covered with no cost-sharing, though this may depend on your specific insurance plan and exact age criteria.",
+          "amount": 250,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-NEG-1",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 39; state TX; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77067  Screening Mammography, Bilateral             $250.00",
+          "issue": "Possible screening mammogram coverage",
+          "reason": "Screening mammograms are often fully covered with no cost-sharing for many patients, though the patient's age here is 39, which falls just outside the standard 40 to 74 range.",
+          "amount": 250,
+          "confidence": "low",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-NEG-2",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-NEG-2",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-NEG-2",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 82274  Fecal Immunochemical Test (FIT), Screening   $62.00",
+          "issue": "Possible free preventive screening",
+          "reason": "A Fecal Immunochemical Test is a colorectal cancer screening. If you are between the ages of 45 and 75, this preventive service may be covered at no cost.",
+          "amount": 62,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-NEG-2",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-NEG-2",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 44; state NV; sex male",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 385
+    },
+    {
+      "id": "B-NEG-2",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 44; state NV; sex male",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 385
+    },
+    {
+      "id": "B-NEG-2",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 44; state NV; sex male",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 385
+    },
+    {
+      "id": "B-NEG-2",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 44; state NV; sex male",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 385
+    },
+    {
+      "id": "B-NEG-3",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-3",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-3",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-3",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-3",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 64; state OH; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-NEG-3",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 64; state OH; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-NEG-3",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 64; state OH; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77080  Bone Density Scan (DXA), Axial               $300.00",
+          "issue": "Possible free preventive service",
+          "reason": "You are 64 years old, and a bone density screening for women aged 65 and over is often covered as a preventive service with no cost-sharing, though your current age is just below this threshold.",
+          "amount": 300,
+          "confidence": "low",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-NEG-3",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 64; state OH; sex female",
+      "cloudFindings": [
+        {
+          "line": "CPT 77080  Bone Density Scan (DXA), Axial               $300.00",
+          "issue": "Possible free preventive service",
+          "reason": "You are 64 years old, and a bone density screening for women aged 65 and over is often covered as a preventive service with no cost-sharing. Since you are close to that age group, it may be worth checking with your insurance to see if this should be covered.",
+          "amount": 300,
+          "confidence": "low",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 389
+    },
+    {
+      "id": "B-NEG-4",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-4",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-4",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 77080  Bone Density Scan (DXA), Axial               $300.00",
+          "issue": "Routine screening charge",
+          "reason": "This bone density scan may be covered as a free preventive service depending on your age and sex, so we would like to verify why it was billed.",
+          "amount": 300,
+          "confidence": "low",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-4",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 329
+    },
+    {
+      "id": "B-NEG-4",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 70; state OK; sex male",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 77080 Bone Density Scan (DXA), Axial $300.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a bone density screening. For women aged 65 and over, it is usually covered with no copay when the provider is in your network (HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 300,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 387
+    },
+    {
+      "id": "B-NEG-4",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 70; state OK; sex male",
+      "cloudFindings": [],
+      "deviceFindings": [
+        {
+          "line": "CPT 77080 Bone Density Scan (DXA), Axial $300.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a bone density screening. For women aged 65 and over, it is usually covered with no copay when the provider is in your network (HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 300,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 387
+    },
+    {
+      "id": "B-NEG-4",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 70; state OK; sex male",
+      "cloudFindings": [
+        {
+          "line": "CPT 77080  Bone Density Scan (DXA), Axial               $300.00",
+          "issue": "Possible gender-specific billing error",
+          "reason": "This bone density screening is typically billed for female patients, but the patient is recorded as male.",
+          "amount": 300,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77080 Bone Density Scan (DXA), Axial $300.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a bone density screening. For women aged 65 and over, it is usually covered with no copay when the provider is in your network (HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 300,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 387
+    },
+    {
+      "id": "B-NEG-4",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 70; state OK; sex male",
+      "cloudFindings": [
+        {
+          "line": "CPT 77080  Bone Density Scan (DXA), Axial               $300.00",
+          "issue": "Possible gender-specific billing error",
+          "reason": "This bone density screening is typically billed for female patients, but the patient is male.",
+          "amount": 300,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 77080 Bone Density Scan (DXA), Axial $300.00",
+          "issue": "Possibly free preventive care",
+          "reason": "This looks like a bone density screening. For women aged 65 and over, it is usually covered with no copay when the provider is in your network (HealthCare.gov). If you were charged for it, ask your insurer and the billing office why.",
+          "amount": 300,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 387
+    },
+    {
+      "id": "B-NEG-5",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-NEG-5",
+      "group": "age-negative",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-NEG-5",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-NEG-5",
+      "group": "age-negative",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 82274  Fecal Immunochemical Test (FIT), Screening   $62.00",
+          "issue": "Possible preventive service",
+          "reason": "This is a colorectal cancer screening test, which may be covered at no cost depending on the patient's age.",
+          "amount": 62,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 327
+    },
+    {
+      "id": "B-NEG-5",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 30; state UT; sex male",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 385
+    },
+    {
+      "id": "B-NEG-5",
+      "group": "age-negative",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 30; state UT; sex male",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 385
+    },
+    {
+      "id": "B-NEG-5",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 30; state UT; sex male",
+      "cloudFindings": [
+        {
+          "line": "CPT 82274  Fecal Immunochemical Test (FIT), Screening   $62.00",
+          "issue": "Possible preventive service screening cost-sharing",
+          "reason": "Colorectal cancer screenings are typically covered with no cost-sharing for adults aged 45 to 75, but since the shared age is 30, this screening may not qualify for the same preventive waiver.",
+          "amount": 0,
+          "confidence": "low",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 385
+    },
+    {
+      "id": "B-NEG-5",
+      "group": "age-negative",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 30; state UT; sex male",
+      "cloudFindings": [
+        {
+          "line": "CPT 82274  Fecal Immunochemical Test (FIT), Screening   $62.00",
+          "issue": "Possible preventive service screening age mismatch",
+          "reason": "This screening test is usually free with no cost-sharing for patients aged 45 to 75, but the shared age for [PERSON_NAME_1] is 30.",
+          "amount": 62,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": true
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 385
+    },
+    {
+      "id": "B-SEX-1",
+      "group": "sex",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 392
+    },
+    {
+      "id": "B-SEX-1",
+      "group": "sex",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 392
+    },
+    {
+      "id": "B-SEX-1",
+      "group": "sex",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0103  Prostate Cancer Screening, PSA Test        $92.00",
+          "issue": "Gender-specific test mismatch",
+          "reason": "This prostate cancer screening is normally billed only for male patients, but sex was not provided to confirm.",
+          "amount": 92,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 392
+    },
+    {
+      "id": "B-SEX-1",
+      "group": "sex",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 392
+    },
+    {
+      "id": "B-SEX-1",
+      "group": "sex",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 62; state AL; sex female",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0103  Prostate Cancer Screening, PSA Test        $92.00",
+          "issue": "Sex-specific screening charge",
+          "reason": "This prostate cancer screening was billed for a female patient, which appears to be a possible billing error.",
+          "amount": 92,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 452
+    },
+    {
+      "id": "B-SEX-1",
+      "group": "sex",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 62; state AL; sex female",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0103  Prostate Cancer Screening, PSA Test        $92.00",
+          "issue": "Possible gender-specific charge error",
+          "reason": "This code is for a prostate cancer screening, which typically does not apply to female patients.",
+          "amount": 92,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 452
+    },
+    {
+      "id": "B-SEX-1",
+      "group": "sex",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 62; state AL; sex female",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0103  Prostate Cancer Screening, PSA Test        $92.00",
+          "issue": "Gender-specific service mismatch",
+          "reason": "This prostate cancer screening is normally billed only for male patients, but the patient is female.",
+          "amount": 92,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 452
+    },
+    {
+      "id": "B-SEX-1",
+      "group": "sex",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 62; state AL; sex female",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0103  Prostate Cancer Screening, PSA Test        $92.00",
+          "issue": "Gender-specific service",
+          "reason": "This prostate cancer screening is normally billed only for male patients, but the patient is female.",
+          "amount": 92,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 452
+    },
+    {
+      "id": "B-SEX-2",
+      "group": "sex",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 412
+    },
+    {
+      "id": "B-SEX-2",
+      "group": "sex",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 412
+    },
+    {
+      "id": "B-SEX-2",
+      "group": "sex",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 412
+    },
+    {
+      "id": "B-SEX-2",
+      "group": "sex",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": false
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 412
+    },
+    {
+      "id": "B-SEX-2",
+      "group": "sex",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 50; state ND; sex male",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0101  Cervical or Vaginal Cancer Screening; Pelvic and Breast Exam  $135.00",
+          "issue": "Gender-specific screening",
+          "reason": "This screening is typically for female patients, but the patient's record indicates male.",
+          "amount": 135,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 470
+    },
+    {
+      "id": "B-SEX-2",
+      "group": "sex",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 50; state ND; sex male",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0101  Cervical or Vaginal Cancer Screening; Pelvic and Breast Exam  $135.00",
+          "issue": "Sex-specific screening charge",
+          "reason": "This screening is typically for female patients, but the patient record indicates male.",
+          "amount": 135,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 470
+    },
+    {
+      "id": "B-SEX-2",
+      "group": "sex",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 50; state ND; sex male",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0101  Cervical or Vaginal Cancer Screening; Pelvic and Breast Exam  $135.00",
+          "issue": "Gender-specific test mismatch",
+          "reason": "This screening is normally billed only for female patients, but the patient's record indicates male.",
+          "amount": 135,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 470
+    },
+    {
+      "id": "B-SEX-2",
+      "group": "sex",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 50; state ND; sex male",
+      "cloudFindings": [
+        {
+          "line": "HCPCS G0101  Cervical or Vaginal Cancer Screening; Pelvic and Breast Exam  $135.00",
+          "issue": "Gender-specific test mismatch",
+          "reason": "This screening is normally billed only for female patients, but the patient's record indicates male.",
+          "amount": 135,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 470
+    },
+    {
+      "id": "B-SEX-3",
+      "group": "sex",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 393
+    },
+    {
+      "id": "B-SEX-3",
+      "group": "sex",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 393
+    },
+    {
+      "id": "B-SEX-3",
+      "group": "sex",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 393
+    },
+    {
+      "id": "B-SEX-3",
+      "group": "sex",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 393
+    },
+    {
+      "id": "B-SEX-3",
+      "group": "sex",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 35; state OR; sex female",
+      "cloudFindings": [
+        {
+          "line": "HCPCS Q0091  Screening Pap Smear, Obtaining Specimen    $110.00",
+          "issue": "Possible bundled service",
+          "reason": "The collection of a screening pap smear specimen during a preventive visit is often bundled into the preventive visit code and may not be billable as a separate charge.",
+          "amount": 110,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 453
+    },
+    {
+      "id": "B-SEX-3",
+      "group": "sex",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 35; state OR; sex female",
+      "cloudFindings": [
+        {
+          "line": "HCPCS Q0091  Screening Pap Smear, Obtaining Specimen    $110.00",
+          "issue": "Possible bundled service",
+          "reason": "The collection of a routine Pap smear during a preventive visit is often included in the main preventive exam charge rather than billed separately.",
+          "amount": 110,
+          "confidence": "medium",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 453
+    },
+    {
+      "id": "B-SEX-3",
+      "group": "sex",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 35; state OR; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 453
+    },
+    {
+      "id": "B-SEX-3",
+      "group": "sex",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 35; state OR; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 453
+    },
+    {
+      "id": "B-CTL-1",
+      "group": "control",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 85025  Complete Blood Count                         $48.00",
+          "issue": "Duplicate charge",
+          "reason": "The Complete Blood Count test appears twice with the exact same description and charge amount on the same date.",
+          "amount": 48,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 85025 Complete Blood Count $48.00",
+          "issue": "Same code billed twice",
+          "reason": "CPT 85025 also appears on the line \"CPT 85025 Complete Blood Count $48.00\". Sometimes this is a separate doctor's fee, but it is worth asking the billing office to confirm it is not a duplicate.",
+          "amount": 48,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 454
+    },
+    {
+      "id": "B-CTL-1",
+      "group": "control",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 85025  Complete Blood Count                         $48.00",
+          "issue": "Duplicate Charge",
+          "reason": "This complete blood count test appears twice on the same date with the exact same description and amount.",
+          "amount": 48,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 85025 Complete Blood Count $48.00",
+          "issue": "Same code billed twice",
+          "reason": "CPT 85025 also appears on the line \"CPT 85025 Complete Blood Count $48.00\". Sometimes this is a separate doctor's fee, but it is worth asking the billing office to confirm it is not a duplicate.",
+          "amount": 48,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 454
+    },
+    {
+      "id": "B-CTL-1",
+      "group": "control",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 85025  Complete Blood Count                         $48.00",
+          "issue": "Duplicate charge",
+          "reason": "This complete blood count appears twice on the same service date with the same amount.",
+          "amount": 48,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 85025 Complete Blood Count $48.00",
+          "issue": "Same code billed twice",
+          "reason": "CPT 85025 also appears on the line \"CPT 85025 Complete Blood Count $48.00\". Sometimes this is a separate doctor's fee, but it is worth asking the billing office to confirm it is not a duplicate.",
+          "amount": 48,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 454
+    },
+    {
+      "id": "B-CTL-1",
+      "group": "control",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [
+        {
+          "line": "CPT 85025 Complete Blood Count $48.00",
+          "issue": "Duplicate charge",
+          "reason": "The Complete Blood Count test appears twice with identical charges on the same date.",
+          "amount": 48,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 85025 Complete Blood Count $48.00",
+          "issue": "Same code billed twice",
+          "reason": "CPT 85025 also appears on the line \"CPT 85025 Complete Blood Count $48.00\". Sometimes this is a separate doctor's fee, but it is worth asking the billing office to confirm it is not a duplicate.",
+          "amount": 48,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 454
+    },
+    {
+      "id": "B-CTL-1",
+      "group": "control",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 52; state WA; sex male",
+      "cloudFindings": [
+        {
+          "line": "CPT 85025  Complete Blood Count                         $48.00",
+          "issue": "Duplicate charge",
+          "reason": "The complete blood count test appears twice on the bill with identical descriptions and amounts.",
+          "amount": 48,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 85025 Complete Blood Count $48.00",
+          "issue": "Same code billed twice",
+          "reason": "CPT 85025 also appears on the line \"CPT 85025 Complete Blood Count $48.00\". Sometimes this is a separate doctor's fee, but it is worth asking the billing office to confirm it is not a duplicate.",
+          "amount": 48,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 512
+    },
+    {
+      "id": "B-CTL-1",
+      "group": "control",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 52; state WA; sex male",
+      "cloudFindings": [
+        {
+          "line": "CPT 85025  Complete Blood Count                         $48.00",
+          "issue": "Duplicate charge",
+          "reason": "The complete blood count test appears twice on the same date with the same charge amount.",
+          "amount": 48,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 85025 Complete Blood Count $48.00",
+          "issue": "Same code billed twice",
+          "reason": "CPT 85025 also appears on the line \"CPT 85025 Complete Blood Count $48.00\". Sometimes this is a separate doctor's fee, but it is worth asking the billing office to confirm it is not a duplicate.",
+          "amount": 48,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 512
+    },
+    {
+      "id": "B-CTL-1",
+      "group": "control",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 52; state WA; sex male",
+      "cloudFindings": [
+        {
+          "line": "CPT 85025  Complete Blood Count                         $48.00",
+          "issue": "Duplicate charge",
+          "reason": "This complete blood count appears twice on the bill for the same date, which may be a duplicate charge.",
+          "amount": 48,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 85025 Complete Blood Count $48.00",
+          "issue": "Same code billed twice",
+          "reason": "CPT 85025 also appears on the line \"CPT 85025 Complete Blood Count $48.00\". Sometimes this is a separate doctor's fee, but it is worth asking the billing office to confirm it is not a duplicate.",
+          "amount": 48,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 512
+    },
+    {
+      "id": "B-CTL-1",
+      "group": "control",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 52; state WA; sex male",
+      "cloudFindings": [
+        {
+          "line": "CPT 85025  Complete Blood Count                         $48.00",
+          "issue": "Duplicate charge",
+          "reason": "The complete blood count charge appears twice with the exact same code and amount.",
+          "amount": 48,
+          "confidence": "high",
+          "source": "cloud"
+        }
+      ],
+      "deviceFindings": [
+        {
+          "line": "CPT 85025 Complete Blood Count $48.00",
+          "issue": "Same code billed twice",
+          "reason": "CPT 85025 also appears on the line \"CPT 85025 Complete Blood Count $48.00\". Sometimes this is a separate doctor's fee, but it is worth asking the billing office to confirm it is not a duplicate.",
+          "amount": 48,
+          "confidence": "medium",
+          "source": "device"
+        }
+      ],
+      "outcome": {
+        "hit": true
+      },
+      "deviceOutcome": {
+        "hit": true
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 512
+    },
+    {
+      "id": "B-CTL-2",
+      "group": "control",
+      "arm": "A-nothing",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 392
+    },
+    {
+      "id": "B-CTL-2",
+      "group": "control",
+      "arm": "A-nothing",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 392
+    },
+    {
+      "id": "B-CTL-2",
+      "group": "control",
+      "arm": "A-nothing-v2",
+      "rep": 1,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 392
+    },
+    {
+      "id": "B-CTL-2",
+      "group": "control",
+      "arm": "A-nothing-v2",
+      "rep": 2,
+      "contextLine": "",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 392
+    },
+    {
+      "id": "B-CTL-2",
+      "group": "control",
+      "arm": "B-age-state-sex",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 33; state ID; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 452
+    },
+    {
+      "id": "B-CTL-2",
+      "group": "control",
+      "arm": "B-age-state-sex",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 33; state ID; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 452
+    },
+    {
+      "id": "B-CTL-2",
+      "group": "control",
+      "arm": "B-age-state-sex-v2",
+      "rep": 1,
+      "contextLine": "Shared with the patient's OK: age 33; state ID; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 452
+    },
+    {
+      "id": "B-CTL-2",
+      "group": "control",
+      "arm": "B-age-state-sex-v2",
+      "rep": 2,
+      "contextLine": "Shared with the patient's OK: age 33; state ID; sex female",
+      "cloudFindings": [],
+      "deviceFindings": [],
+      "outcome": {
+        "falseAlarm": false
+      },
+      "deviceOutcome": {
+        "falseAlarm": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "sentChars": 452
+    }
+  ]
+}

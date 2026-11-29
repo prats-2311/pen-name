@@ -73,3 +73,15 @@ describe('device checks on dental and pharmacy bills', async () => {
     expect(checkBill('CPT 99214 Office Visit, Established Billed $210.00\n\nYOU MAY OWE $40.00').some((x) => x.issue.startsWith('Total'))).toBe(false);
   });
 });
+
+describe('device screening check and shared sex', async () => {
+  const { checkPreventive } = await import('./preventive');
+  const bill = 'CPT 77080  Bone Density Scan (DXA), Axial $300.00';
+  it('flags a bone density scan at 70 when sex is not shared (never assumed)', () => {
+    expect(checkPreventive(bill, 70).length).toBe(1);
+  });
+  it('does not flag it for a man who shared his sex, since it is recommended for women 65+', () => {
+    expect(checkPreventive(bill, 70, 'male').length).toBe(0);
+    expect(checkPreventive(bill, 70, 'female').length).toBe(1);
+  });
+});

@@ -268,3 +268,13 @@ struct PhotoWrapTests {
     #expect(!findByRules("Salem, OR 97301\nCPT 99283 Emergency Dept Visit $890.00").contains { $0.value.contains("CPT") })
   }
 }
+
+// Same cases as the web: a women-only screening is skipped only when the person shared a different sex.
+struct SharedSexScreeningTests {
+  @Test func boneDensity() {
+    let bill = "CPT 77080  Bone Density Scan (DXA), Axial $300.00"
+    #expect(checkPreventive(bill, age: 70).count == 1)
+    #expect(checkPreventive(bill, age: 70, sex: .male).isEmpty)
+    #expect(checkPreventive(bill, age: 70, sex: .female).count == 1)
+  }
+}

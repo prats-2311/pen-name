@@ -90,3 +90,29 @@ codes not read as charges; fee lines left out of totals. The "after" column is t
 The same fixes lifted rules-only coverage on held-out set 1 from 60 to 85 of 120 (that set was not looked at while
 fixing); with either on-device model it stays 120 of 120. First-run files keep their names; after-fix results are in
 `eval/*.after-fixes.json`. The development-set Gemini Nano result was re-run on the current engine: 170 / 170.
+
+## "Share a little", fresh boundary set: do age ranges in the instructions help? (2026-11-29)
+
+After the first A/B test, instruction version v2 (`src/engine/auditPrompt.ts`) added the screening age ranges and
+sex-specific codes. It was tested on 16 **new** bills sitting on the age boundaries (mammogram at 39/40/74, colorectal at
+30/44/45/75, bone density at 64/65 and for a 70-year-old man), plus sex-mismatch and control bills. Four arms × 2
+repetitions = 128 real cloud reviews (`gemini-3.5-flash-lite`), 0 errors. Raw findings: `eval/context-ab2.json`.
+
+| | Nothing shared, v1 | Nothing shared, v2 | Shared, v1 | Shared, v2 |
+|---|---|---|---|---|
+| Free screenings flagged by Gemini (6 bills × 2) | 4/12 | 4/12 | 6/12 | 10/12 |
+| Free screenings in the letter (Gemini + device check) | 4/12 | 4/12 | **12/12** | 12/12 |
+| Sex-mismatched codes (2 × 2) | 0/4 | 1/4 | **4/4** | 4/4 |
+| Out-of-range screenings raised as an issue (5 × 2) | 0/10 | 4/10 | **0/10** | 6/10 |
+| Duplicate (control) / clean bill false alarms | 2/2 / 0 | 2/2 / 0 | 2/2 / 0 | 2/2 / 0 |
+
+Read by hand: v2's extra items on out-of-range bills mostly *say* the age is outside the range ("the shared age is 30"),
+but they still put a paragraph disputing a charge into the letter; one (a 39-year-old's mammogram) hedged that it
+"may depend on your exact age". Without sharing, v2 made Gemini guess ("may be covered depending on your age").
+**Decision: production stays on v1.** The device check already puts every in-range free screening into the letter when
+age is shared, and v1 adds no noise.
+
+The device check had 2 false alarms (the 70-year-old man's bone density scan): it flagged on age alone. It now skips a
+screening recommended for the other sex **only when the person has shared their sex** (never assumed), on both
+platforms, with tests. Confirms the first test's finding on fresh bills: sharing turns 4/12 → 12/12 free screenings and
+0/4 → 4/4 sex-mismatched codes in the letter, with controls unchanged.
