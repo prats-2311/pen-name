@@ -2,6 +2,7 @@
 // device only. It never goes to Firebase or any cloud. New documents are covered by it automatically,
 // and the person can still uncover any item for one document.
 import type { Detection, ProfileType } from './types';
+import type { ContextChoices, Sex } from './context';
 import { PROFILE_TYPES } from './types';
 
 export interface PrivacyProfile {
@@ -9,7 +10,17 @@ export interface PrivacyProfile {
   alwaysCover: string[];
   neverCover: string[];
   categories: Partial<Record<ProfileType, true>>;
+  /** Which "share instead" choices to start each bill with. The choice is stored, never the age or state itself. */
+  sharing?: SharingDefaults;
 }
+
+export interface SharingDefaults {
+  age?: true;
+  state?: true;
+  sex?: Sex;
+}
+
+const SEXES: readonly Sex[] = ['female', 'male', 'intersex', 'another'];
 
 export const PROFILE_KEY = 'penname.privacyProfile.v1';
 
@@ -79,6 +90,30 @@ export function applyProfile(text: string, detections: Detection[], p: PrivacyPr
   return [...kept, ...added];
 }
 
+export function setSharing(p: PrivacyProfile, on: ContextChoices, sex?: Sex): PrivacyProfile {
+  const sharing: SharingDefaults = {};
+  if (on.age) sharing.age = true;
+  if (on.state) sharing.state = true;
+  if (sex) sharing.sex = sex;
+  const { sharing: _old, ...rest } = p;
+  return sharing.age || sharing.state || sharing.sex ? { ...rest, sharing } : rest;
+}
+
+export function sharingChoices(p: PrivacyProfile): { on: ContextChoices; sex?: Sex } {
+  const s = p.sharing ?? {};
+  return { on: { age: Boolean(s.age), state: Boolean(s.state), sex: Boolean(s.sex) }, sex: s.sex };
+}
+
+function parseSharing(x: unknown): SharingDefaults | undefined {
+  if (!x || typeof x !== 'object') return undefined;
+  const raw = x as Record<string, unknown>;
+  const out: SharingDefaults = {};
+  if (raw.age === true) out.age = true;
+  if (raw.state === true) out.state = true;
+  if (SEXES.includes(raw.sex as Sex)) out.sex = raw.sex as Sex;
+  return Object.keys(out).length ? out : undefined;
+}
+
 export function parseProfile(json: string | null): PrivacyProfile {
   try {
     const raw = JSON.parse(json ?? '') as Record<string, unknown>;
@@ -86,7 +121,8 @@ export function parseProfile(json: string | null): PrivacyProfile {
     const cats = (raw.categories ?? {}) as Record<string, unknown>;
     const categories: PrivacyProfile['categories'] = {};
     for (const c of PROFILE_TYPES) if (cats[c] === true) categories[c] = true;
-    return { version: 1, alwaysCover: strings(raw.alwaysCover), neverCover: strings(raw.neverCover), categories };
+    const sharing = parseSharing(raw.sharing);
+    return { version: 1, alwaysCover: strings(raw.alwaysCover), neverCover: strings(raw.neverCover), categories, ...(sharing ? { sharing } : {}) };
   } catch {
     return emptyProfile();
   }

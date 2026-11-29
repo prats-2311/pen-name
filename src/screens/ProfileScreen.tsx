@@ -4,8 +4,11 @@ import {
   forget,
   remember,
   setCategory,
+  setSharing,
+  sharingChoices,
   type PrivacyProfile,
 } from '../engine/profile';
+import type { Sex } from '../engine/context';
 import type { ProfileType } from '../engine/types';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -33,6 +36,14 @@ export function ProfileScreen({
 
   const handleCategory = (cat: ProfileType, on: boolean) => {
     onSave(setCategory(profile, cat, on));
+  };
+
+  const sharing = sharingChoices(profile);
+  const handleSharing = (next: { age?: boolean; state?: boolean; sex?: Sex | undefined }) => {
+    const age = next.age ?? Boolean(sharing.on.age);
+    const state = next.state ?? Boolean(sharing.on.state);
+    const sex = 'sex' in next ? next.sex : sharing.sex;
+    onSave(setSharing(profile, { age, state }, sex));
   };
 
   return (
@@ -95,6 +106,61 @@ export function ProfileScreen({
         <p className="mt-3 mb-0 text-[16px] leading-relaxed text-ink-2">
           Every cover hides context from the review. If you cover provider names, the review can&apos;t spot a bill from the wrong provider.
         </p>
+      </Card>
+
+      <Card className="mt-4">
+        <h2 className="m-0 text-[19px] font-bold text-ink">Share instead, on future bills</h2>
+        <p className="mt-1 mb-0 text-[16px] text-ink-2">
+          Start every bill with these switched on. Your phone or computer works out the age and state from each bill; only the choice is saved here.
+        </p>
+        <div className="mt-3 flex flex-col gap-3.5">
+          <label htmlFor="profile-share-age" className="flex min-h-[44px] cursor-pointer items-start gap-3">
+            <input
+              id="profile-share-age"
+              name="profile-share-age"
+              type="checkbox"
+              checked={Boolean(sharing.on.age)}
+              onChange={(e) => handleSharing({ age: e.target.checked })}
+              className="mt-1 h-5 w-5 flex-none accent-vault"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-bold text-ink">Share my age, not my birth date</span>
+              <span className="block text-[16px] text-ink-2">Helps spot screenings that are usually free at your age.</span>
+            </span>
+          </label>
+          <label htmlFor="profile-share-state" className="flex min-h-[44px] cursor-pointer items-start gap-3">
+            <input
+              id="profile-share-state"
+              name="profile-share-state"
+              type="checkbox"
+              checked={Boolean(sharing.on.state)}
+              onChange={(e) => handleSharing({ state: e.target.checked })}
+              className="mt-1 h-5 w-5 flex-none accent-vault"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-bold text-ink">Share my state, not my address</span>
+              <span className="block text-[16px] text-ink-2">Some billing rules differ by state.</span>
+            </span>
+          </label>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="profile-share-sex" className="text-[17px] font-bold text-ink">
+              Sex for future bills (optional)
+            </label>
+            <select
+              id="profile-share-sex"
+              name="profile-share-sex"
+              value={sharing.sex ?? ''}
+              onChange={(e) => handleSharing({ sex: (e.target.value || undefined) as Sex | undefined })}
+              className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
+            >
+              <option value="">Don&apos;t share</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="intersex">Intersex</option>
+            </select>
+          </div>
+        </div>
+        <p className="mt-3 mb-0 text-[16px] text-ink-2">You can still change any of these on each bill before it is sent.</p>
       </Card>
 
       {/* Direct phrase input */}

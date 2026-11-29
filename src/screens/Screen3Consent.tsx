@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { outgoing, setContext, type Prepared, type ScanResult } from '../engine/pipeline';
 import { contextLine } from '../engine/context';
-import type { PrivacyProfile } from '../engine/profile';
+import { sharingChoices, type PrivacyProfile } from '../engine/profile';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { ContextControls } from '../ui/ContextControls';
@@ -25,6 +25,7 @@ export function Screen3Consent({
   onForgetPhrase,
   onNeverCover,
   onUpdateContext,
+  onRememberSharing,
   onBack,
   onSend,
   onOpenReceipt,
@@ -42,6 +43,7 @@ export function Screen3Consent({
   onForgetPhrase: (value: string) => void;
   onNeverCover: (value: string) => void;
   onUpdateContext: (next: Prepared) => void;
+  onRememberSharing?: () => void;
   onBack: () => void;
   onSend: () => void;
   onOpenReceipt: () => void;
@@ -198,6 +200,8 @@ export function Screen3Consent({
         context={prepared.context}
         contextOn={prepared.contextOn}
         onChange={(choices, sex) => onUpdateContext(setContext(prepared, choices, sex))}
+        saved={sharingChoices(profile)}
+        onRemember={onRememberSharing}
       />
 
       {/* Fallback type-in box + Undo for covered-by-person items */}

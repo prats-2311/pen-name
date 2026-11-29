@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { addCover, runScan, setContext, uncover, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
-import { forget, loadProfile, remember, saveProfile, PROFILE_KEY, type PrivacyProfile } from './engine/profile';
+import { forget, loadProfile, remember, saveProfile, setSharing, sharingChoices, PROFILE_KEY, type PrivacyProfile } from './engine/profile';
 import type { ContextChoices, Sex } from './engine/context';
 import type { ModelConfig } from './engine/config';
 import { SAMPLE_BILLS, drawBillImage, type SampleBill } from './samples/bills';
@@ -414,6 +414,9 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       checkStatus: 'pending',
     });
     const nextPrepared = await runScan.prepare(rawText, d, profile);
+    const defaults = sharingChoices(profile);
+    setContextOn(defaults.on);
+    setContextSex(defaults.sex);
     setBasePrepared(nextPrepared);
     setPreparing(false);
     setLocalStepTimes({
@@ -614,6 +617,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
           setContextOn(nextPrepared.contextOn);
           setContextSex(nextPrepared.context.sex);
         }}
+        onRememberSharing={() => persistProfile(setSharing(profile, contextOn, contextSex))}
         onBack={() => goBack('device')}
         onSend={runCloudSend}
         onOpenReceipt={() => openReceiptFrom('consent')}

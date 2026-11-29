@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ContextChoices, PatientContext, Sex } from '../engine/context';
 import { Card } from './Card';
 
@@ -5,13 +6,26 @@ export function ContextControls({
   context,
   contextOn,
   onChange,
+  saved,
+  onRemember,
 }: {
   context: PatientContext;
   contextOn: ContextChoices;
   onChange: (choices: ContextChoices, sex?: Sex) => void;
+  /** The choices remembered in the privacy profile; when given, offers to remember the current ones. */
+  saved?: { on: ContextChoices; sex?: Sex };
+  onRemember?: () => void;
 }) {
+  const [justSaved, setJustSaved] = useState(false);
   const hasContext = context.age !== undefined || Boolean(context.state);
   if (!hasContext) return null;
+
+  const matchesSaved =
+    !!saved &&
+    Boolean(saved.on.age) === Boolean(contextOn.age) &&
+    Boolean(saved.on.state) === Boolean(contextOn.state) &&
+    saved.sex === context.sex;
+  const anythingSaved = !!saved && (Boolean(saved.on.age) || Boolean(saved.on.state) || Boolean(saved.sex));
 
   return (
     <Card className="mt-4">
@@ -97,6 +111,27 @@ export function ContextControls({
           </p>
         </div>
       </div>
+
+      {saved && matchesSaved && justSaved && (
+        <p className="m-0 mt-3 text-[16px] font-bold text-covered-ink" role="status">
+          Saved to your privacy profile. Future bills start with these choices.
+        </p>
+      )}
+      {saved && matchesSaved && !justSaved && anythingSaved && (
+        <p className="m-0 mt-3 text-[16px] text-ink-2">These choices came from your privacy profile.</p>
+      )}
+      {saved && onRemember && !matchesSaved && (
+        <button
+          type="button"
+          onClick={() => {
+            onRemember();
+            setJustSaved(true);
+          }}
+          className="mt-3 min-h-[44px] text-left text-[16px] font-bold text-vault-ink underline underline-offset-4"
+        >
+          Remember these choices for next time
+        </button>
+      )}
     </Card>
   );
 }

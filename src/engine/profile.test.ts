@@ -122,3 +122,32 @@ describe('storage on the device', () => {
     expect(() => saveProfile(blocked, emptyProfile())).not.toThrow();
   });
 });
+
+describe('remembered sharing choices', () => {
+  it('saves the choices, not the values: age and state as on/off, sex only if picked', async () => {
+    const { setSharing, sharingChoices } = await import('./profile');
+    const p = setSharing(emptyProfile(), { age: true, state: false }, 'female');
+    expect(p.sharing).toEqual({ age: true, sex: 'female' });
+    expect(JSON.stringify(p)).not.toMatch(/\d{2}\/\d{2}\/\d{4}|\bage \d/);
+    expect(sharingChoices(p)).toEqual({ on: { age: true, state: false, sex: true }, sex: 'female' });
+  });
+
+  it('starts with nothing shared', async () => {
+    const { sharingChoices } = await import('./profile');
+    expect(sharingChoices(emptyProfile())).toEqual({ on: { age: false, state: false, sex: false }, sex: undefined });
+  });
+
+  it('survives a save and load, and drops anything malformed', async () => {
+    const { setSharing } = await import('./profile');
+    const store = new Map<string, string>();
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+    saveProfile(storage, setSharing(emptyProfile(), { age: true, state: true }));
+    expect(loadProfile(storage).sharing).toEqual({ age: true, state: true });
+    const bad = parseProfile(JSON.stringify({ alwaysCover: [], sharing: { age: 'yes', state: true, sex: 'robot' } }));
+    expect(bad.sharing).toEqual({ state: true });
+  });
+
+  it('forgetting everything forgets the choices too', () => {
+    expect(emptyProfile().sharing).toBeUndefined();
+  });
+});
