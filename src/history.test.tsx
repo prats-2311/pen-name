@@ -63,7 +63,7 @@ describe('Pen Name "Your past checks" (Checkpoint H)', () => {
     expect(screen.getByText(/Keep this check on this device\?/i)).toBeInTheDocument();
     expect(localStorage.getItem(HISTORY_KEY)).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: /Keep it/i }));
+    await user.click(screen.getByRole('button', { name: /^Keep it$/i }));
 
     expect(screen.getByText(/Saved to Your past checks/i)).toBeInTheDocument();
     const historyLink = screen.getByRole('link', { name: /Your past checks/i });

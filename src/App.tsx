@@ -29,7 +29,7 @@ import { Screen1AddBill } from './screens/Screen1AddBill';
 import { Screen2OnDevice } from './screens/Screen2OnDevice';
 import { Screen3Consent } from './screens/Screen3Consent';
 import { Screen4Findings } from './screens/Screen4Findings';
-import { Screen5Letter } from './screens/Screen5Letter';
+import { Screen5Letter, type TranslatedLetter } from './screens/Screen5Letter';
 import { ReceiptScreen } from './screens/ReceiptScreen';
 import { ShareS1AddDocs } from './screens/ShareS1AddDocs';
 import { ShareS2Covered } from './screens/ShareS2Covered';
@@ -153,6 +153,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     isLocked(deviceStorage) ? [] : loadHistory(deviceStorage)
   );
   const [savedRecordId, setSavedRecordId] = useState<string | null>(null);
+  const [savedWithLock, setSavedWithLock] = useState(false);
   const [billMeta, setBillMeta] = useState<{ title: string; printedTotal?: string }>({
     title: 'Your bill',
   });
@@ -197,6 +198,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   >({});
   const [selectedLang, setSelectedLang] = useState<LanguageCode>('en');
   const [translations, setTranslations] = useState<Partial<Record<LanguageCode, TranslatedFindings>>>({});
+  const [letterTranslations, setLetterTranslations] = useState<Partial<Record<LanguageCode, TranslatedLetter>>>({});
+  const letterTranslateInFlightRef = useRef<Record<string, Promise<TranslatedLetter> | undefined>>({});
 
   const [inputKind, setInputKind] = useState<'photo' | 'sample' | 'paste' | null>(null);
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
@@ -458,10 +461,13 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSendError(null);
     setResult(null);
     setSavedRecordId(null);
+    setSavedWithLock(false);
     setBillMeta({ title: 'Your bill' });
     setExplanations({});
     setSelectedLang('en');
     setTranslations({});
+    setLetterTranslations({});
+    letterTranslateInFlightRef.current = {};
     setLocalStepTimes({ readStatus: 'pending', coverStatus: 'pending', checkStatus: 'pending' });
   };
 
@@ -473,11 +479,16 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setHistory(list);
   };
 
-  const handleLockHistory = async (passcode: string) => {
+  const lockHistoryWithRecords = async (passcode: string, list: CheckRecord[]) => {
     const k = await lockedKey(passcode);
-    await saveLocked(deviceStorage, history, k);
+    await saveLocked(deviceStorage, list, k);
     setHistoryKey(k);
     setHistoryLocked(true);
+    setHistory(list);
+  };
+
+  const handleLockHistory = async (passcode: string) => {
+    await lockHistoryWithRecords(passcode, history);
   };
 
   const handleRemoveHistoryLock = () => {
@@ -486,7 +497,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setHistoryLocked(false);
   };
 
-  const handleKeepCurrentCheck = async (passcode?: string) => {
+  const handleKeepCurrentCheck = async (passcode?: string, lockNewPasscode?: string) => {
     if (!prepared || !result || savedRecordId) return;
     const rec = makeRecord({
       title: billMeta.title,
@@ -495,6 +506,13 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       letter: result.letter,
       tokenMap: prepared.tokenMap,
     });
+    if (!historyLocked && lockNewPasscode !== undefined) {
+      const next = addRecord(history, rec);
+      await lockHistoryWithRecords(lockNewPasscode, next);
+      setSavedRecordId(rec.id);
+      setSavedWithLock(true);
+      return;
+    }
     if (historyLocked) {
       let k = historyKey;
       let baseList = history;
@@ -508,12 +526,14 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       await saveLocked(deviceStorage, next, k);
       setHistory(next);
       setSavedRecordId(rec.id);
+      setSavedWithLock(false);
       return;
     }
     const next = addRecord(history, rec);
     saveHistory(deviceStorage, next);
     setHistory(next);
     setSavedRecordId(rec.id);
+    setSavedWithLock(false);
   };
 
   const handleDeleteHistoryOne = async (id: string) => {
@@ -646,8 +666,11 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSendError(null);
     setResult(null);
     setSavedRecordId(null);
+    setSavedWithLock(false);
     setSelectedLang('en');
     setTranslations({});
+    setLetterTranslations({});
+    letterTranslateInFlightRef.current = {};
     setThoughts('');
     navigate('findings');
 
@@ -843,15 +866,19 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   }
 
   if (screen === 'letter' && prepared && result) {
+    const canTranslateLetter = !injectedDeps || Boolean(injectedDeps.translateLetter);
     return (
       <Screen5Letter
         prepared={prepared}
         result={result}
         telemetry={telemetry}
         savedRecordId={savedRecordId}
+        savedWithLock={savedWithLock}
+        hasExistingChecks={history.length > 0}
         historyLocked={historyLocked}
         historyNeedsPasscode={historyLocked && !historyKey}
-        onKeepCheck={handleKeepCurrentCheck}
+        onKeepCheck={(pass) => handleKeepCurrentCheck(pass)}
+        onKeepAndLock={(newPass) => handleKeepCurrentCheck(undefined, newPass)}
         onOpenHistory={() => openHistoryFrom('letter')}
         onBack={() => goBack('findings')}
         onStartOver={() => {
@@ -860,6 +887,35 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         }}
         onOpenReceipt={() => openReceiptFrom('letter')}
         onOpenProfile={() => openProfileFrom('letter')}
+        selectedLang={selectedLang}
+        letterTranslations={letterTranslations}
+        onChangeLang={setSelectedLang}
+        onTranslateLetter={
+          canTranslateLetter
+            ? async (lang) => {
+                const cached = letterTranslations[lang];
+                if (cached) return cached;
+                const inflightKey = `${result.letter}\n::${lang}`;
+                const existing = letterTranslateInFlightRef.current[inflightKey];
+                if (existing) return existing;
+                const task = (async () => {
+                  const d = await resolveDeps();
+                  if (!d.translateLetter || !result || !prepared) {
+                    throw new Error('Letter translation unavailable.');
+                  }
+                  const res = await d.translateLetter(result.letter, lang, prepared.tokenMap);
+                  setLetterTranslations((prev) => ({ ...prev, [lang]: res }));
+                  return res;
+                })();
+                letterTranslateInFlightRef.current[inflightKey] = task;
+                try {
+                  return await task;
+                } finally {
+                  delete letterTranslateInFlightRef.current[inflightKey];
+                }
+              }
+            : undefined
+        }
       />
     );
   }

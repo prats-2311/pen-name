@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Prepared, ScanResult } from '../engine/pipeline';
 import { DEVICE_FINDINGS_INTRO } from '../engine/letter';
 import { WrongPasscodeError } from '../engine/historyLock';
+import { LANGUAGES, type LanguageCode } from '../engine/translate';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Notice } from '../ui/Notice';
+import { PasscodeSetupForm } from '../ui/PasscodeSetupForm';
 import type { RunTelemetry } from '../ui/ReceiptPanel';
 import { ScreenShell } from '../ui/ScreenShell';
 import { renderHighlightedValues } from '../ui/TokenText';
@@ -55,32 +58,52 @@ export function renderLetterContent(
   );
 }
 
+export interface TranslatedLetter {
+  lang: LanguageCode;
+  text: string;
+  inferenceSource?: 'on_device' | 'in_cloud';
+}
+
 export function Screen5Letter({
   prepared,
   result,
   telemetry,
   savedRecordId,
+  savedWithLock = false,
+  hasExistingChecks = false,
   historyLocked = false,
   historyNeedsPasscode = false,
   onKeepCheck,
+  onKeepAndLock,
   onOpenHistory,
   onBack,
   onStartOver,
   onOpenReceipt,
   onOpenProfile,
+  selectedLang = 'en',
+  letterTranslations = {},
+  onChangeLang,
+  onTranslateLetter,
 }: {
   prepared: Prepared;
   result: ScanResult;
   telemetry: RunTelemetry;
   savedRecordId?: string | null;
+  savedWithLock?: boolean;
+  hasExistingChecks?: boolean;
   historyLocked?: boolean;
   historyNeedsPasscode?: boolean;
   onKeepCheck?: (passcode?: string) => Promise<void> | void;
+  onKeepAndLock?: (passcode: string) => Promise<void> | void;
   onOpenHistory?: () => void;
   onBack: () => void;
   onStartOver: () => void;
   onOpenReceipt: () => void;
   onOpenProfile?: () => void;
+  selectedLang?: LanguageCode;
+  letterTranslations?: Partial<Record<LanguageCode, TranslatedLetter>>;
+  onChangeLang?: (lang: LanguageCode) => void;
+  onTranslateLetter?: (lang: LanguageCode) => Promise<TranslatedLetter>;
 }) {
   const reducedMotion = useMemo(() => prefersReducedMotion(), []);
   // Requirement (6): play token-to-details fill-in once automatically on arrival (unless reduced motion), then show toggle
@@ -91,6 +114,13 @@ export function Screen5Letter({
   const [passcode, setPasscode] = useState('');
   const [keeping, setKeeping] = useState(false);
   const [keepError, setKeepError] = useState<string | null>(null);
+  const [showLockForm, setShowLockForm] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [translateError, setTranslateError] = useState<string | null>(null);
+  const autoTriedRef = useRef<string | null>(null);
+
+  const activeTranslation = selectedLang !== 'en' ? letterTranslations[selectedLang] : undefined;
+  const showingTranslated = Boolean(activeTranslation) && !translating;
 
   useEffect(() => {
     if (reducedMotion) {
@@ -135,7 +165,54 @@ export function Screen5Letter({
     URL.revokeObjectURL(url);
   };
 
+  const handleLanguageChange = async (nextLang: LanguageCode) => {
+    setTranslateError(null);
+    if (nextLang === 'en' || letterTranslations[nextLang]) {
+      onChangeLang?.(nextLang);
+      return;
+    }
+    if (!onTranslateLetter) return;
+    setTranslating(true);
+    try {
+      await onTranslateLetter(nextLang);
+      onChangeLang?.(nextLang);
+    } catch {
+      setTranslateError("We couldn't translate your letter reliably, so we're showing it in English.");
+      onChangeLang?.('en');
+    } finally {
+      setTranslating(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!onTranslateLetter || selectedLang === 'en' || letterTranslations[selectedLang]) return;
+    const attemptKey = `${result.letter}::${selectedLang}`;
+    if (autoTriedRef.current === attemptKey) return;
+    autoTriedRef.current = attemptKey;
+    void handleLanguageChange(selectedLang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onTranslateLetter, result.letter, selectedLang, letterTranslations]);
+
+  useEffect(() => {
+    const onBeforePrint = () => {
+      if (showingTranslated || viewMode !== 'filled') {
+        flushSync(() => {
+          setViewMode('filled');
+          onChangeLang?.('en');
+        });
+      }
+    };
+    window.addEventListener('beforeprint', onBeforePrint);
+    return () => window.removeEventListener('beforeprint', onBeforePrint);
+  }, [showingTranslated, viewMode, onChangeLang]);
+
   const handlePrint = () => {
+    if (showingTranslated || viewMode !== 'filled') {
+      flushSync(() => {
+        setViewMode('filled');
+        onChangeLang?.('en');
+      });
+    }
     window.print?.();
   };
 
@@ -176,30 +253,96 @@ export function Screen5Letter({
           : 'Filling in your personal details on this device…'}
       </p>
 
-      {settled && (
-        <div data-print-hide className="mt-4">
-          <div className="inline-flex rounded-control bg-neutral-tint p-1" role="group" aria-label="Letter view">
-            <button
-              type="button"
-              aria-pressed={viewMode === 'filled'}
-              onClick={() => setViewMode('filled')}
-              className={`min-h-[44px] rounded-[10px] px-3.5 text-[16px] font-bold transition-colors ${
-                viewMode === 'filled' ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'
-              }`}
-            >
-              Filled in on your device
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'cloud'}
-              onClick={() => setViewMode('cloud')}
-              className={`min-h-[44px] rounded-[10px] px-3.5 text-[16px] font-bold transition-colors ${
-                viewMode === 'cloud' ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'
-              }`}
-            >
-              As Google wrote it
-            </button>
-          </div>
+      {(settled || onTranslateLetter) && (
+        <div data-print-hide className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          {settled && (
+            <div className="inline-flex rounded-control bg-neutral-tint p-1" role="group" aria-label="Letter view">
+              <button
+                type="button"
+                aria-pressed={!showingTranslated && viewMode === 'filled'}
+                onClick={() => {
+                  setViewMode('filled');
+                  if (selectedLang !== 'en') onChangeLang?.('en');
+                }}
+                className={`min-h-[44px] rounded-[10px] px-3.5 text-[16px] font-bold transition-colors ${
+                  !showingTranslated && viewMode === 'filled' ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'
+                }`}
+              >
+                Filled in on your device
+              </button>
+              <button
+                type="button"
+                aria-pressed={!showingTranslated && viewMode === 'cloud'}
+                onClick={() => {
+                  setViewMode('cloud');
+                  if (selectedLang !== 'en') onChangeLang?.('en');
+                }}
+                className={`min-h-[44px] rounded-[10px] px-3.5 text-[16px] font-bold transition-colors ${
+                  !showingTranslated && viewMode === 'cloud' ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'
+                }`}
+              >
+                As Google wrote it
+              </button>
+            </div>
+          )}
+
+          {onTranslateLetter && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <label htmlFor="letter-language-select" className="text-[16px] font-bold text-ink">
+                Read it in
+              </label>
+              <select
+                id="letter-language-select"
+                name="letter-language-select"
+                value={selectedLang}
+                disabled={translating}
+                onChange={(e) => void handleLanguageChange(e.target.value as LanguageCode)}
+                className="min-h-[44px] rounded-control border border-line-strong bg-surface px-3.5 text-[16px] font-medium text-ink"
+              >
+                {LANGUAGES.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.name}
+                  </option>
+                ))}
+              </select>
+              {showingTranslated && (
+                <button
+                  type="button"
+                  onClick={() => void handleLanguageChange('en')}
+                  className="min-h-[44px] px-1 text-[16px] font-bold text-vault-ink underline underline-offset-4 hover:text-vault-dark"
+                >
+                  Show English
+                </button>
+              )}
+              {translating && (
+                <span role="status" className="text-[16px] font-medium text-ink-2">
+                  Translating…
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {translateError && (
+        <Notice tone="caution" className="mt-3">
+          {translateError}
+        </Notice>
+      )}
+
+      {showingTranslated && activeTranslation && (
+        <div
+          data-print-hide
+          className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-control bg-vault-tint/50 px-3.5 py-2 text-[16px] text-ink-2"
+        >
+          <span className="font-bold text-vault-ink">
+            Translated copy to read · Your letter is sent in English
+          </span>
+          <span>
+            {activeTranslation.inferenceSource === 'on_device'
+              ? 'Translated on this device'
+              : 'Translated in the cloud (no personal details sent)'}
+          </span>
         </div>
       )}
 
@@ -208,12 +351,14 @@ export function Screen5Letter({
         aria-live="polite"
         className="mt-4 whitespace-pre-wrap break-words rounded-panel border border-line bg-surface p-5 text-[17px] leading-[1.58] text-ink"
       >
-        {renderLetterContent(
-          viewMode === 'cloud' ? result.safeLetter : result.letter,
-          viewMode === 'cloud',
-          restoredValues,
-          !reducedMotion
-        )}
+        {showingTranslated && activeTranslation
+          ? activeTranslation.text
+          : renderLetterContent(
+              viewMode === 'cloud' ? result.safeLetter : result.letter,
+              viewMode === 'cloud',
+              restoredValues,
+              !reducedMotion
+            )}
       </article>
 
       <div data-print-hide className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -241,45 +386,88 @@ export function Screen5Letter({
           <p className="mt-1.5 mb-0 text-[16px] leading-relaxed text-ink-2">
             {historyLocked
               ? 'Saves the date, what was flagged and your letter, encrypted with your passcode on this computer.'
-              : "Saves the date, what was flagged and your letter, in this browser on this computer only. It isn't encrypted, and anyone using this browser could open it. The bill itself is never saved. You can lock your past checks with a passcode."}
+              : 'Saves the date, what was flagged and your letter in this browser only. Not encrypted unless you lock it.'}
           </p>
           {!savedRecordId ? (
             <div className="mt-3.5 flex flex-col gap-3">
-              {historyLocked && historyNeedsPasscode && (
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="step5-keep-passcode" className="text-[16px] font-bold text-ink">
-                    Passcode
-                  </label>
-                  <input
-                    id="step5-keep-passcode"
-                    name="step5-keep-passcode"
-                    type="password"
-                    autoComplete="current-password"
-                    value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
+              {historyLocked ? (
+                <>
+                  {historyNeedsPasscode && (
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="step5-keep-passcode" className="text-[16px] font-bold text-ink">
+                        Passcode
+                      </label>
+                      <input
+                        id="step5-keep-passcode"
+                        name="step5-keep-passcode"
+                        type="password"
+                        autoComplete="current-password"
+                        value={passcode}
+                        onChange={(e) => setPasscode(e.target.value)}
+                        className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
+                      />
+                    </div>
+                  )}
+                  {keepError && <Notice tone="error">{keepError}</Notice>}
+                  <Button variant="secondary" onClick={handleKeepSubmit} disabled={keeping}>
+                    {keeping
+                      ? historyNeedsPasscode
+                        ? 'Unlocking…'
+                        : 'Saving…'
+                      : 'Keep it'}
+                  </Button>
+                </>
+              ) : showLockForm && onKeepAndLock ? (
+                <div className="flex flex-col gap-3">
+                  {hasExistingChecks && (
+                    <p className="m-0 text-[16px] font-medium text-ink">
+                      This locks all your past checks.
+                    </p>
+                  )}
+                  <PasscodeSetupForm
+                    passcodeId="step5-create-passcode"
+                    confirmId="step5-create-passcode-confirm"
+                    submitLabel="Save and lock"
+                    busyLabel="Locking…"
+                    onSubmit={async (newPasscode) => {
+                      await onKeepAndLock(newPasscode);
+                      setShowLockForm(false);
+                    }}
+                    onCancel={() => setShowLockForm(false)}
                   />
                 </div>
+              ) : (
+                <>
+                  {keepError && <Notice tone="error">{keepError}</Notice>}
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <Button variant="secondary" onClick={handleKeepSubmit} disabled={keeping} className="sm:flex-1">
+                      {keeping ? 'Saving…' : 'Keep it'}
+                    </Button>
+                    {onKeepAndLock && (
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setKeepError(null);
+                          setShowLockForm(true);
+                        }}
+                        disabled={keeping}
+                        className="sm:flex-1"
+                      >
+                        Keep it, locked with a passcode
+                      </Button>
+                    )}
+                  </div>
+                </>
               )}
-              {keepError && (
-                <Notice tone="error">
-                  {keepError}
-                </Notice>
-              )}
-              <Button variant="secondary" onClick={handleKeepSubmit} disabled={keeping}>
-                {keeping
-                  ? historyLocked && historyNeedsPasscode
-                    ? 'Unlocking…'
-                    : 'Saving…'
-                  : 'Keep it'}
-              </Button>
             </div>
           ) : (
             <div
               role="status"
               className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-control bg-covered-tint px-3.5 py-2.5 text-[16px] text-covered-ink"
             >
-              <span className="font-bold">Saved to Your past checks</span>
+              <span className="font-bold">
+                {savedWithLock ? 'Saved and locked with your passcode' : 'Saved to Your past checks'}
+              </span>
               {onOpenHistory && (
                 <a
                   href="/history"

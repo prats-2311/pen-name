@@ -4,6 +4,7 @@ import { MIN_PASSCODE, WrongPasscodeError } from '../engine/historyLock';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Notice } from '../ui/Notice';
+import { PasscodeSetupForm } from '../ui/PasscodeSetupForm';
 import { ScreenShell } from '../ui/ScreenShell';
 import { CopyIcon, DownloadSimpleIcon } from '../ui/icons';
 import { renderLetterContent } from './Screen5Letter';
@@ -59,11 +60,6 @@ export function HistoryScreen({
   const [unlocking, setUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
 
-  const [lockPasscode, setLockPasscode] = useState('');
-  const [lockConfirm, setLockConfirm] = useState('');
-  const [locking, setLocking] = useState(false);
-  const [lockError, setLockError] = useState<string | null>(null);
-
   const handleCopy = async (record: CheckRecord) => {
     setCopyError(null);
     try {
@@ -108,28 +104,6 @@ export function HistoryScreen({
       }
     } finally {
       setUnlocking(false);
-    }
-  };
-
-  const handleLockSubmit = async () => {
-    setLockError(null);
-    if (lockPasscode.length < MIN_PASSCODE) {
-      setLockError(`Use at least ${MIN_PASSCODE} characters.`);
-      return;
-    }
-    if (lockPasscode !== lockConfirm) {
-      setLockError("Passcodes don't match.");
-      return;
-    }
-    setLocking(true);
-    try {
-      await onLock(lockPasscode);
-      setLockPasscode('');
-      setLockConfirm('');
-    } catch (err) {
-      setLockError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLocking(false);
     }
   };
 
@@ -305,41 +279,14 @@ export function HistoryScreen({
               <p className="mt-1.5 mb-0 text-[16px] leading-relaxed text-ink-2">
                 Encrypts your past checks on this computer. Without the passcode nobody can open them, including us. If you forget it, these saved checks can&apos;t be recovered; the bill was never saved anyway.
               </p>
-              <div className="mt-3.5 flex flex-col gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="history-lock-passcode" className="text-[16px] font-bold text-ink">
-                    Passcode (at least {MIN_PASSCODE} characters)
-                  </label>
-                  <input
-                    id="history-lock-passcode"
-                    name="history-lock-passcode"
-                    type="password"
-                    autoComplete="new-password"
-                    value={lockPasscode}
-                    onChange={(e) => setLockPasscode(e.target.value)}
-                    className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="history-lock-confirm" className="text-[16px] font-bold text-ink">
-                    Confirm passcode
-                  </label>
-                  <input
-                    id="history-lock-confirm"
-                    name="history-lock-confirm"
-                    type="password"
-                    autoComplete="new-password"
-                    value={lockConfirm}
-                    onChange={(e) => setLockConfirm(e.target.value)}
-                    className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
-                  />
-                </div>
-
-                {lockError && <Notice tone="error">{lockError}</Notice>}
-
-                <Button variant="secondary" onClick={handleLockSubmit} disabled={locking}>
-                  {locking ? 'Locking…' : 'Lock'}
-                </Button>
+              <div className="mt-3.5">
+                <PasscodeSetupForm
+                  passcodeId="history-lock-passcode"
+                  confirmId="history-lock-confirm"
+                  submitLabel="Lock"
+                  busyLabel="Locking…"
+                  onSubmit={onLock}
+                />
               </div>
             </Card>
           ) : (
