@@ -8,8 +8,11 @@ import { makeContextBills, type ContextBill } from './contextBills';
 import { scoreCase, type CaseOutcome } from './contextScore';
 
 const REPS = 2;
+// ?set=2 runs the fresh boundary set and compares instruction versions v1 and v2 in both arms.
+const SET = new URLSearchParams(location.search).get('set') === '2' ? 2 : 1;
 const GAP_MS = 3000;
-type Arm = 'A-nothing' | 'B-age-state-sex';
+type Arm = 'A-nothing' | 'B-age-state-sex' | 'A-nothing-v2' | 'B-age-state-sex-v2';
+const ARMS: Arm[] = SET === 2 ? ['A-nothing', 'A-nothing-v2', 'B-age-state-sex', 'B-age-state-sex-v2'] : ['A-nothing', 'B-age-state-sex'];
 interface Run { id: string; group: ContextBill['group']; arm: Arm; rep: number; model?: string; sentChars?: number; error?: string;
   contextLine: string; cloudFindings: Finding[]; deviceFindings: Finding[]; outcome: CaseOutcome; deviceOutcome: CaseOutcome }
 
@@ -19,10 +22,10 @@ const localDeps = { nanoAvailable: async () => false, nanoFindPii: async () => [
 
 async function runAll(): Promise<Run[]> {
   const runs: Run[] = [];
-  for (const bill of makeContextBills()) {
+  for (const bill of makeContextBills(SET)) {
     const base = await runScan.prepare(bill.text, localDeps);
-    for (const arm of ['A-nothing', 'B-age-state-sex'] as Arm[]) {
-      const p = arm === 'A-nothing' ? setContext(base, {}) : setContext(base, { age: true, state: true, sex: true }, bill.sex);
+    for (const arm of ARMS) {
+      const p = arm.startsWith('A') ? setContext(base, {}) : setContext(base, { age: true, state: true, sex: true }, bill.sex);
       const text = outgoing(p);
       if (findLeaks(text, Object.values(p.tokenMap)).length) throw new Error(`${bill.id}: leak guard stopped the test`);
       const contextLine = text.startsWith('Shared') ? text.split('\n')[0] : '';
@@ -30,7 +33,7 @@ async function runAll(): Promise<Run[]> {
         const run: Run = { id: bill.id, group: bill.group, arm, rep, contextLine, cloudFindings: [], deviceFindings: p.deviceFindings,
           outcome: {}, deviceOutcome: scoreCase(bill.expect, p.deviceFindings) };
         try {
-          const audit = await cloudAudit(text);
+          const audit = await cloudAudit(text, undefined, arm.endsWith('v2') ? 'v2' : 'v1');
           run.model = audit.model; run.sentChars = audit.sentChars; run.cloudFindings = audit.findings;
           run.outcome = scoreCase(bill.expect, audit.findings);
         } catch (e) {
@@ -46,7 +49,7 @@ async function runAll(): Promise<Run[]> {
 }
 
 export function summarize(runs: Run[]) {
-  const arms: Arm[] = ['A-nothing', 'B-age-state-sex'];
+  const arms = ARMS;
   const count = (arm: Arm, group: ContextBill['group'], key: keyof CaseOutcome, device = false) => {
     const rs = runs.filter((r) => r.arm === arm && r.group === group && !r.error);
     const n = rs.filter((r) => (device ? r.deviceOutcome : r.outcome)[key]).length;
@@ -68,9 +71,9 @@ export function summarize(runs: Run[]) {
 document.getElementById('run')?.addEventListener('click', async () => {
   const t0 = performance.now();
   const runs = await runAll();
-  const result = { generatedAt: new Date().toISOString(), reps: REPS, minutes: +((performance.now() - t0) / 60000).toFixed(1), summary: summarize(runs), runs };
+  const result = { generatedAt: new Date().toISOString(), set: SET, reps: REPS, minutes: +((performance.now() - t0) / 60000).toFixed(1), summary: summarize(runs), runs };
   (window as unknown as { __ctx: unknown }).__ctx = result;
   (document.getElementById('out') as HTMLElement).innerHTML = `<pre>${JSON.stringify(result.summary, null, 2)}</pre>`;
-  const saved = await fetch('/__save-context-eval', { method: 'POST', body: JSON.stringify(result) }).then((r) => r.ok).catch(() => false);
-  log(saved ? 'DONE: saved to eval/context-ab.json' : 'DONE (not saved: copy window.__ctx)');
+  const saved = await fetch(SET === 2 ? '/__save-eval?file=context-ab2.json' : '/__save-context-eval', { method: 'POST', body: JSON.stringify(result) }).then((r) => r.ok).catch(() => false);
+  log(saved ? `DONE: saved to eval/${SET === 2 ? 'context-ab2.json' : 'context-ab.json'}` : 'DONE (not saved: copy window.__ctx)');
 });

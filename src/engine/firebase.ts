@@ -2,6 +2,7 @@
 // the local one is ONLY_ON_DEVICE (throws rather than ever falling back to the cloud),
 // the cloud one is ONLY_IN_CLOUD and only ever receives tokenized text.
 import { initializeApp } from 'firebase/app';
+import { AUDIT_INSTRUCTIONS, PRODUCTION_INSTRUCTIONS, type InstructionVersion } from './auditPrompt';
 import { initializeAppCheck, getToken, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema, ThinkingLevel } from 'firebase/ai';
 import { PII_TYPES, type AuditResult, type Detection, type Finding } from './types';
@@ -84,7 +85,7 @@ const auditSchema = Schema.object({
 });
 
 const LEVELS = { minimal: ThinkingLevel.MINIMAL, low: ThinkingLevel.LOW, medium: ThinkingLevel.MEDIUM, high: ThinkingLevel.HIGH };
-const auditor = (model: string, thinking: keyof typeof LEVELS) =>
+const auditor = (model: string, thinking: keyof typeof LEVELS, version: InstructionVersion) =>
   getGenerativeModel(ai, {
     mode: InferenceMode.ONLY_IN_CLOUD,
     inCloudParams: {
@@ -95,20 +96,7 @@ const auditor = (model: string, thinking: keyof typeof LEVELS) =>
           temperature: 0.2,
           thinkingConfig: { thinkingLevel: LEVELS[thinking], includeThoughts: true },
         },
-      systemInstruction:
-        'You help US patients check itemized medical bills for possible billing errors: duplicate charges, ' +
-        'services that are normally bundled into another charge, quantities or totals that do not add up, ' +
-        'unusually high prices for routine items, and codes billed at a higher level than the bill supports. ' +
-        'Only flag what the bill text supports. Call each one a "possible issue", never an accusation, and do not ' +
-        'cite laws or regulations. The text contains placeholder tokens like [PERSON_NAME_1]; copy them exactly ' +
-        'wherever the letter needs the patient name, account number or insurance ID. Never guess the real values. ' +
-        'The letter asks for an itemized review of the flagged lines and a corrected bill. ' +
-        'Format the letter as: "Dear Billing Department,", then one short paragraph per flagged charge, then a ' +
-        'paragraph asking for the itemized review and a corrected bill, then "Sincerely," and [PERSON_NAME_1] on its ' +
-        'own line. Put a blank line between paragraphs. ' +
-        'The text may begin with a line "Shared with the patient\'s OK:" giving age, state or sex. Use it only to check ' +
-        'age-specific codes, preventive screenings that are usually free at that age, and state-specific billing rules. ' +
-        'If sex is not given, never assume it. Never judge whether care was medically necessary.',
+      systemInstruction: AUDIT_INSTRUCTIONS[version],
     },
   });
 
@@ -141,12 +129,13 @@ export async function nanoFindPii(text: string): Promise<Detection[]> {
 }
 
 const auditorCache = new Map<string, ReturnType<typeof auditor>>();
-const auditorFor = (name: string, thinking: keyof typeof LEVELS) => {
-  const key = `${name}:${thinking}`;
-  return auditorCache.get(key) ?? auditorCache.set(key, auditor(name, thinking)).get(key)!;
+const auditorFor = (name: string, thinking: keyof typeof LEVELS, version: InstructionVersion) => {
+  const key = `${name}:${thinking}:${version}`;
+  return auditorCache.get(key) ?? auditorCache.set(key, auditor(name, thinking, version)).get(key)!;
 };
 
-export async function cloudAudit(safeText: string, onThought?: (summary: string) => void): Promise<AuditResult> {
+/** `version` is only changed by the eval pages; the app always uses PRODUCTION_INSTRUCTIONS. */
+export async function cloudAudit(safeText: string, onThought?: (summary: string) => void, version: InstructionVersion = PRODUCTION_INSTRUCTIONS): Promise<AuditResult> {
   const cfg = await modelConfig;
   // The SDK reuses a valid cached token; timing it here shows whether App Check or the model was slow.
   const t0 = performance.now();
@@ -158,7 +147,7 @@ export async function cloudAudit(safeText: string, onThought?: (summary: string)
       // Streamed so Gemini's thought summary reaches the waiting screen as it works.
       // A model that hasn't started answering in 25 s hands over to the next one.
       run: async () => {
-        const stream = await withTimeout(auditorFor(name, cfg.thinking).generateContentStream(safeText), 25_000, name);
+        const stream = await withTimeout(auditorFor(name, cfg.thinking, version).generateContentStream(safeText), 25_000, name);
         let thoughts = '';
         for await (const chunk of stream.stream) {
           const t = chunk.thoughtSummary();

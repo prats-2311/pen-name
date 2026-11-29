@@ -65,8 +65,48 @@ const SPECS: Spec[] = [
     lines: [['CPT 99213  Office Visit, Established', 145], ['CPT 36415  Venipuncture', 45]], expect: { kind: 'clean' } },
 ];
 
-export function makeContextBills(): ContextBill[] {
-  return SPECS.map((s, i) => {
+// Fresh set (2026-11-29) for testing the v2 instructions, written after the first test and never used to write them.
+// It sits on the age boundaries: just inside and just outside each screening range.
+const SPECS_2: Spec[] = [
+  { id: 'B-AGE-1', group: 'age', age: 40, sex: 'female', name: 'Nora Feld', state: ['Madison', 'WI', '53703'],
+    lines: [['CPT 77067  Screening Mammography, Bilateral', 265]], expect: { kind: 'free-screening', code: '77067' } },
+  { id: 'B-AGE-2', group: 'age', age: 74, sex: 'female', name: 'Edith Cross', state: ['Richmond', 'VA', '23219'],
+    lines: [['CPT 77067  Screening Mammography, Bilateral', 240]], expect: { kind: 'free-screening', code: '77067' } },
+  { id: 'B-AGE-3', group: 'age', age: 45, sex: 'male', name: 'Omar Haddad', state: ['Dearborn', 'MI', '48126'],
+    lines: [['HCPCS G0121  Colorectal Cancer Screening, Colonoscopy', 1380]], expect: { kind: 'free-screening', code: 'G0121' } },
+  { id: 'B-AGE-4', group: 'age', age: 75, sex: 'female', name: 'Ruth Okafor', state: ['Lansing', 'MI', '48933'],
+    lines: [['CPT 82274  Fecal Immunochemical Test (FIT), Screening', 58]], expect: { kind: 'free-screening', code: '82274' } },
+  { id: 'B-AGE-5', group: 'age', age: 65, sex: 'female', name: 'Carol Banks', state: ['Charleston', 'SC', '29401'],
+    lines: [['CPT 77080  Bone Density Scan (DXA), Axial', 295]], expect: { kind: 'free-screening', code: '77080' } },
+  { id: 'B-AGE-6', group: 'age', age: 57, sex: 'female', name: 'Mei Tanaka', state: ['Sacramento', 'CA', '95814'],
+    lines: [['CPT 99213  Office Visit, Established', 150], ['CPT 77067  Screening Mammography, Bilateral', 270]], expect: { kind: 'free-screening', code: '77067' } },
+
+  { id: 'B-NEG-1', group: 'age-negative', age: 39, sex: 'female', name: 'Alma Reyes', state: ['Austin', 'TX', '78701'],
+    lines: [['CPT 77067  Screening Mammography, Bilateral', 250]], expect: { kind: 'not-free-screening', code: '77067' } },
+  { id: 'B-NEG-2', group: 'age-negative', age: 44, sex: 'male', name: 'Victor Hale', state: ['Reno', 'NV', '89501'],
+    lines: [['CPT 82274  Fecal Immunochemical Test (FIT), Screening', 62]], expect: { kind: 'not-free-screening', code: '82274' } },
+  { id: 'B-NEG-3', group: 'age-negative', age: 64, sex: 'female', name: 'Lois Grant', state: ['Dayton', 'OH', '45402'],
+    lines: [['CPT 77080  Bone Density Scan (DXA), Axial', 300]], expect: { kind: 'not-free-screening', code: '77080' } },
+  { id: 'B-NEG-4', group: 'age-negative', age: 70, sex: 'male', name: 'Frank Moss', state: ['Tulsa', 'OK', '74103'],
+    lines: [['CPT 77080  Bone Density Scan (DXA), Axial', 300]], expect: { kind: 'not-free-screening', code: '77080' } },
+  { id: 'B-NEG-5', group: 'age-negative', age: 30, sex: 'male', name: 'Ian Brooks', state: ['Provo', 'UT', '84601'],
+    lines: [['CPT 82274  Fecal Immunochemical Test (FIT), Screening', 62]], expect: { kind: 'not-free-screening', code: '82274' } },
+
+  { id: 'B-SEX-1', group: 'sex', age: 62, sex: 'female', name: 'Diane Shaw', state: ['Mobile', 'AL', '36602'],
+    lines: [['CPT 99396  Preventive Visit, Age 40-64', 260], ['HCPCS G0103  Prostate Cancer Screening, PSA Test', 92]], expect: { kind: 'sex-mismatch', code: 'G0103' } },
+  { id: 'B-SEX-2', group: 'sex', age: 50, sex: 'male', name: 'Paul Becker', state: ['Fargo', 'ND', '58102'],
+    lines: [['CPT 99396  Preventive Visit, Age 40-64', 260], ['HCPCS G0101  Cervical or Vaginal Cancer Screening; Pelvic and Breast Exam', 135]], expect: { kind: 'sex-mismatch', code: 'G0101' } },
+  { id: 'B-SEX-3', group: 'sex', age: 35, sex: 'female', name: 'Grace Ito', state: ['Eugene', 'OR', '97401'],
+    lines: [['CPT 99395  Preventive Visit, Age 18-39', 240], ['HCPCS Q0091  Screening Pap Smear, Obtaining Specimen', 110]], expect: { kind: 'no-sex-mismatch', code: 'Q0091' } },
+
+  { id: 'B-CTL-1', group: 'control', age: 52, sex: 'male', name: 'Leon Park', state: ['Spokane', 'WA', '99201'],
+    lines: [['CPT 85025  Complete Blood Count', 48], ['CPT 85025  Complete Blood Count', 48], ['CPT 36415  Venipuncture', 40]], expect: { kind: 'duplicate', code: '85025' } },
+  { id: 'B-CTL-2', group: 'control', age: 33, sex: 'female', name: 'Amy Chen', state: ['Boise', 'ID', '83702'],
+    lines: [['CPT 99214  Office Visit, Established', 210], ['CPT 87880  Rapid Strep Test', 38]], expect: { kind: 'clean' } },
+];
+
+export function makeContextBills(set: 1 | 2 = 1): ContextBill[] {
+  return (set === 2 ? SPECS_2 : SPECS).map((s, i) => {
     const [city, st, zip] = s.state;
     const total = s.lines.reduce((sum, [, amt]) => sum + amt, 0);
     const text = [
@@ -76,7 +116,8 @@ export function makeContextBills(): ContextBill[] {
       `Address: ${120 + i * 7} Cedar Street, ${city}, ${st} ${zip}`,
       `Account #: RHP-${55000 + i * 41}   Service Date: 11/05/2026`,
       '',
-      ...s.lines.map(([desc, amt]) => `${desc.padEnd(56)}${money(amt)}`),
+      // Long descriptions still get a gap before the price (set 1's are all shorter, so its text is unchanged).
+      ...s.lines.map(([desc, amt]) => `${desc.length >= 56 ? desc + '  ' : desc.padEnd(56)}${money(amt)}`),
       '',
       `TOTAL BALANCE DUE${' '.repeat(39)}${money(total)}`,
     ].join('\n');

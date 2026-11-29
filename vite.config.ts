@@ -3,7 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // Dev server only: lets the eval pages write their results into eval/ so they can be committed.
-const SAVABLE = new Set(['context-ab.json', 'results-rules-nano.json', 'heldout-rules-nano.json', 'heldout2-rules-nano.json']);
+const SAVABLE = new Set(['context-ab.json', 'context-ab2.json', 'results-rules-nano.json', 'heldout-rules-nano.json', 'heldout2-rules-nano.json']);
 const saveEval: Plugin = {
   name: 'save-eval',
   apply: 'serve',
