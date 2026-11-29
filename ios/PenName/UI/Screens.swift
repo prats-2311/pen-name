@@ -22,6 +22,7 @@ struct RootView: View {
           case .shareCopy: ShareCopyView(model: model)
           case .shareReply: ShareReplyView(share: model.share)
           case .profile: ProfileView(profiles: model.profiles)
+          case .pastChecks: PastChecksView(checks: model.pastChecks)
           }
         }
         .padding(.horizontal, 24).padding(.vertical, 20)
@@ -69,7 +70,7 @@ struct RootView: View {
           let bill = sampleBills.first(where: { $0.id == args[i + 1] }) else { return }
     let stopAt = args.firstIndex(of: "-stopAt").flatMap { args.indices.contains($0 + 1) ? Int(args[$0 + 1]) : nil } ?? 5
     model.step = .add
-    await model.start(image: bill.image, title: bill.title)
+    await model.start(image: bill.image, title: bill.title, total: bill.subtitle.components(separatedBy: " · ").last)
     print("[flow] prepared engine=\(model.prepared?.localEngine.rawValue ?? "-") covered=\(model.prepared?.detections.count ?? 0) deviceFindings=\(model.prepared?.deviceFindings.count ?? 0) error=\(model.error ?? "none")")
     print("[flow] safeText:\n\(model.prepared?.safeText ?? "")")
     guard stopAt >= 3 else { return }
@@ -85,6 +86,12 @@ struct RootView: View {
     print("[flow] tokenMap: \(model.prepared?.tokenMap ?? [:])")
     print("[flow] letter:\n\(model.result?.letter ?? "")")
     if stopAt >= 5 { model.step = .letter }
+    // `-keepcheck` presses "Keep it" and opens Your past checks.
+    if args.contains("-keepcheck") {
+      model.keepCheck(); model.keepCheck()
+      print("[flow] pastChecks=\(model.pastChecks.list.count) savedLetterHasSSN=\(model.pastChecks.list.first?.letter.contains("914-00-2817") ?? false)")
+      model.step = .pastChecks
+    }
   }
 
   /// Runs the on-device half (rules + Apple Foundation Models) over the shared eval bills. Never calls the cloud.
@@ -141,6 +148,7 @@ struct Header: View {
     case .shareCopy: model.step = .shareCovered
     case .shareReply: model.step = .shareCopy
     case .profile: model.step = model.profileReturn
+    case .pastChecks: model.step = .landing
     case .landing: break
     }
   }
@@ -172,6 +180,9 @@ struct LandingView: View {
       Button("Get a safe copy for ChatGPT or Gemini") { model.share.reset(); model.step = .shareAdd }.buttonStyle(SecondaryButton())
       Text("Audit it here, or take the safe copy to any AI you already use.").font(.small).foregroundStyle(Color.ink2)
       Button("Your privacy profile") { model.profileReturn = .landing; model.step = .profile }.font(.atkinson(16)).underline()
+      if !model.pastChecks.list.isEmpty {
+        Button("Your past checks (\(model.pastChecks.list.count))") { model.step = .pastChecks }.font(.atkinson(16)).underline()
+      }
       HStack(alignment: .top, spacing: 10) {
         Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.covered)
         Text("On 15 bill layouts it had never seen, the on-device step covered 120 of 120 personal details, on iPhone (Apple's model) and on Chrome (Gemini Nano).").font(.small)
@@ -235,7 +246,7 @@ struct AddBillView: View {
       }
       Text("Or try a sample bill").font(.section).padding(.top, 8)
       ForEach(sampleBills) { bill in
-        Button { Task { await model.start(image: bill.image, title: bill.title) } } label: {
+        Button { Task { await model.start(image: bill.image, title: bill.title, total: bill.subtitle.components(separatedBy: " · ").last) } } label: {
           HStack {
             Image(systemName: "doc.text.fill").font(.system(size: 22)).foregroundStyle(Color.vault)
             VStack(alignment: .leading, spacing: 2) {
@@ -542,6 +553,16 @@ struct LetterView: View {
         Panel {
           Text("What to do next").font(.section)
           Text("1. Ask the hospital for a full itemized bill with codes.\n2. Ask your insurer for the Explanation of Benefits for this visit.\n3. Call the billing office and mention the flagged lines.").font(.small)
+        }
+        Panel {
+          Text("Keep this check on this phone?").font(.section)
+          Text("Saves the date, what was flagged and your letter, protected by your phone's lock and kept out of backups. The bill itself is never saved.")
+            .font(.small).foregroundStyle(Color.ink2)
+          if model.savedCheckId == nil {
+            Button("Keep it") { model.keepCheck() }.buttonStyle(SecondaryButton())
+          } else {
+            Button("Saved to Your past checks") { model.step = .pastChecks }.font(.atkinson(16, .bold)).foregroundStyle(Color.coveredInk).underline()
+          }
         }
         Button("How this ran") { showReceipt = true }.font(.atkinson(16)).underline().frame(maxWidth: .infinity)
         Button("Check another bill") { model.reset() }.font(.atkinson(16)).underline().frame(maxWidth: .infinity)

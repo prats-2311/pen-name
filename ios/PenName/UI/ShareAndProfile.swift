@@ -4,6 +4,29 @@ import SwiftUI
 import PhotosUI
 import PenNameEngine
 
+// MARK: Past checks
+
+/// "Your past checks": opt-in, results only, in a protected file on this phone that is kept out of backups.
+@MainActor @Observable final class PastChecksModel {
+  private(set) var list: [CheckRecord]
+  private let url: URL
+  init() {
+    let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("PenName", isDirectory: true)
+    url = dir.appendingPathComponent("past-checks.json")
+    list = loadHistory(from: url)
+  }
+  private func save(_ next: [CheckRecord]) {
+    list = next
+    try? saveHistory(next, to: url)
+    var dir = url.deletingLastPathComponent()
+    var values = URLResourceValues(); values.isExcludedFromBackup = true
+    try? dir.setResourceValues(values)
+  }
+  func keep(_ r: CheckRecord) { save(addRecord(list, r)) }
+  func delete(_ id: String) { save(removeRecord(list, id)) }
+  func deleteAll() { save([]) }
+}
+
 // MARK: Profile
 
 @MainActor @Observable final class ProfileModel {
@@ -390,4 +413,59 @@ struct ShareReplyView: View {
       Text("You can paste another reply and keep going. Closing Pen Name forgets the covered details.").font(.small).foregroundStyle(Color.ink3)
     }
   }
+}
+
+// MARK: Past checks screen
+
+struct PastChecksView: View {
+  let checks: PastChecksModel
+  @State private var open: String?
+  @State private var confirmAll = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      Text("Your past checks").font(.screenTitle)
+      Notice(text: "Saved only on this phone, protected by your phone's lock and kept out of backups. The bill itself is never saved.",
+             icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
+      if checks.list.isEmpty {
+        Text("Nothing saved yet. At the end of a check, choose \"Keep it\" to see it here.").font(.bodyText).foregroundStyle(Color.ink2)
+      }
+      ForEach(checks.list) { r in
+        Panel {
+          Button { open = open == r.id ? nil : r.id } label: {
+            HStack(alignment: .top) {
+              VStack(alignment: .leading, spacing: 4) {
+                Text(r.title).font(.atkinson(18, .bold)).foregroundStyle(Color.ink)
+                Text([day(r.savedAt), r.printedTotal].compactMap { $0 }.joined(separator: " · ")).font(.small).foregroundStyle(Color.ink2)
+                Text(r.flaggedAmount > 0 ? "\(money(r.flaggedAmount)) flagged" : "Nothing flagged").font(.atkinson(16, .bold))
+                  .foregroundStyle(r.flaggedAmount > 0 ? Color.cautionInk : Color.ink3)
+              }
+              Spacer()
+              Image(systemName: open == r.id ? "chevron.up" : "chevron.down").foregroundStyle(Color.ink3)
+            }
+          }
+          .buttonStyle(.plain)
+          if open == r.id {
+            ForEach(Array(r.findings.enumerated()), id: \.offset) { _, f in
+              Text("• \(f.issue)\(f.amount > 0 ? " · " + money(f.amount) : "")").font(.small)
+            }
+            Text(r.letter).font(.bodyText).textSelection(.enabled)
+            Button("Copy letter") { UIPasteboard.general.string = r.letter }.buttonStyle(PrimaryButton())
+            Button("Delete this check", role: .destructive) { checks.delete(r.id); open = nil }.font(.atkinson(16)).underline()
+          }
+        }
+      }
+      if !checks.list.isEmpty {
+        Button("Delete all") { confirmAll = true }.buttonStyle(SecondaryButton())
+          .confirmationDialog("Delete all your past checks?", isPresented: $confirmAll, titleVisibility: .visible) {
+            Button("Delete all", role: .destructive) { checks.deleteAll(); open = nil }
+          } message: { Text("This can't be undone.") }
+      }
+    }
+  }
+  func day(_ iso: String) -> String? {
+    let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    guard let d = f.date(from: iso) else { return nil }
+    return d.formatted(date: .abbreviated, time: .omitted)
+  }
+  func money(_ v: Double) -> String { v.formatted(.currency(code: "USD")) }
 }

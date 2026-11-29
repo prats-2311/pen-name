@@ -5,7 +5,7 @@ import PenNameEngine
 
 enum Step: Int {
   case landing, add, onDevice, send, findings, letter
-  case shareAdd, shareCovered, shareCopy, shareReply, profile
+  case shareAdd, shareCovered, shareCopy, shareReply, profile, pastChecks
 
   /// What the header says, e.g. "Step 3 of 5" or "Safe copy · 2 of 4".
   var label: String {
@@ -14,6 +14,7 @@ enum Step: Int {
     case .add, .onDevice, .send, .findings, .letter: "Step \(rawValue) of 5"
     case .shareAdd, .shareCovered, .shareCopy, .shareReply: "Safe copy · \(rawValue - Step.shareAdd.rawValue + 1) of 4"
     case .profile: "Your privacy profile"
+    case .pastChecks: "Your past checks"
     }
   }
   var isShare: Bool { [.shareAdd, .shareCovered, .shareCopy, .shareReply].contains(self) }
@@ -30,6 +31,16 @@ struct StepTiming: Identifiable {
   let deps = AppleDeps()
   let profiles: ProfileModel
   let share: ShareModel
+  let pastChecks = PastChecksModel()
+  /// The saved record for this run, so "Keep it" never saves the same check twice.
+  var savedCheckId: String?
+  var billTotal: String?
+  func keepCheck() {
+    guard savedCheckId == nil, let r = result, let p = prepared else { return }
+    let record = makeRecord(title: billTitle, printedTotal: billTotal, findings: r.findings, letter: r.letter, tokenMap: p.tokenMap)
+    pastChecks.keep(record)
+    savedCheckId = record.id
+  }
   var modelSource: ModelSource = .default
   var auditModelName = Models.defaults["cloud_model"]!
   func loadModels() async {
@@ -64,8 +75,8 @@ struct StepTiming: Identifiable {
 
   func reset() { step = .landing; prepared = nil; history = []; result = nil; error = nil; blocked = false; explanations = [:] }
 
-  func start(image: UIImage, title: String) async {
-    billTitle = title
+  func start(image: UIImage, title: String, total: String? = nil) async {
+    billTitle = title; billTotal = total; savedCheckId = nil
     shareAge = false; shareState = false; sex = nil
     result = nil; error = nil; blocked = false; explanations = [:]; history = []
     steps = [StepTiming(id: "read", label: "Reading your bill"), StepTiming(id: "find", label: "Finding personal details"),
