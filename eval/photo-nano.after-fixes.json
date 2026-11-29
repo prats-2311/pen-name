@@ -3,13 +3,13 @@
     "engine": "nano-photo+rules+nano",
     "photos": 27,
     "piiValues": 210,
-    "covered": 209,
-    "coveredPct": 99.5,
-    "photosFullyProtected": 26,
-    "detailsReadPct": 100,
+    "covered": 210,
+    "coveredPct": 100,
+    "photosFullyProtected": 27,
+    "detailsReadPct": 99.5,
     "chargesReadPct": 100,
     "chargesDamagedByCovering": 0,
-    "medianReadMs": 5578,
+    "medianReadMs": 5766,
     "errors": 0,
     "byStyle": {
       "statement": {
@@ -29,11 +29,11 @@
       },
       "phone": {
         "photos": 6,
-        "covered": "44/45",
-        "photosFullyProtected": 5
+        "covered": "45/45",
+        "photosFullyProtected": 6
       }
     },
-    "generatedAt": "2026-11-29T14:42:20.977Z"
+    "generatedAt": "2026-11-29T15:08:27.159Z"
   },
   "scores": [
     {
@@ -45,7 +45,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5403
+      "readMs": 15276
     },
     {
       "id": "HOLD-02",
@@ -56,7 +56,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5846
+      "readMs": 5766
     },
     {
       "id": "HOLD-03",
@@ -67,7 +67,7 @@
       "chargesRead": 4,
       "chargesTotal": 4,
       "chargesDamagedByCovering": 0,
-      "readMs": 6245
+      "readMs": 6309
     },
     {
       "id": "HOLD-04",
@@ -78,7 +78,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5109
+      "readMs": 5770
     },
     {
       "id": "HOLD-05",
@@ -100,7 +100,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5834
+      "readMs": 7075
     },
     {
       "id": "HOLD-07",
@@ -111,7 +111,7 @@
       "chargesRead": 4,
       "chargesTotal": 4,
       "chargesDamagedByCovering": 0,
-      "readMs": 6108
+      "readMs": 6151
     },
     {
       "id": "HOLD-08",
@@ -122,18 +122,18 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5796
+      "readMs": 5816
     },
     {
       "id": "HOLD-09",
       "style": "statement",
       "piiTotal": 8,
       "leaked": [],
-      "readCount": 8,
+      "readCount": 7,
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5856
+      "readMs": 5806
     },
     {
       "id": "HOLD-10",
@@ -144,7 +144,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5578
+      "readMs": 5414
     },
     {
       "id": "HOLD-11",
@@ -155,23 +155,18 @@
       "chargesRead": 4,
       "chargesTotal": 4,
       "chargesDamagedByCovering": 0,
-      "readMs": 7288
+      "readMs": 5784
     },
     {
       "id": "HOLD-12",
       "style": "phone",
       "piiTotal": 8,
-      "leaked": [
-        {
-          "type": "ADDRESS",
-          "value": "44 Mesa Boulevard"
-        }
-      ],
+      "leaked": [],
       "readCount": 8,
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5843
+      "readMs": 5835
     },
     {
       "id": "HOLD-13",
@@ -182,7 +177,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5217
+      "readMs": 5418
     },
     {
       "id": "HOLD-14",
@@ -193,7 +188,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5868
+      "readMs": 5629
     },
     {
       "id": "HOLD-15",
@@ -204,7 +199,7 @@
       "chargesRead": 4,
       "chargesTotal": 4,
       "chargesDamagedByCovering": 0,
-      "readMs": 7253
+      "readMs": 5717
     },
     {
       "id": "H2-P01",
@@ -215,7 +210,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5415
+      "readMs": 5405
     },
     {
       "id": "H2-T02",
@@ -226,7 +221,7 @@
       "chargesRead": 4,
       "chargesTotal": 4,
       "chargesDamagedByCovering": 0,
-      "readMs": 5868
+      "readMs": 6382
     },
     {
       "id": "H2-S03",
@@ -237,7 +232,7 @@
       "chargesRead": 2,
       "chargesTotal": 2,
       "chargesDamagedByCovering": 0,
-      "readMs": 5407
+      "readMs": 5417
     },
     {
       "id": "H2-L04",
@@ -248,7 +243,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 4539
+      "readMs": 4520
     },
     {
       "id": "H2-P05",
@@ -259,7 +254,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5458
+      "readMs": 5449
     },
     {
       "id": "H2-T06",
@@ -270,7 +265,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5381
+      "readMs": 5374
     },
     {
       "id": "H2-S07",
@@ -281,7 +276,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5533
+      "readMs": 5555
     },
     {
       "id": "H2-L08",
@@ -292,7 +287,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 4605
+      "readMs": 4587
     },
     {
       "id": "H2-P09",
@@ -303,7 +298,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 5188
+      "readMs": 6799
     },
     {
       "id": "H2-T10",
@@ -314,7 +309,7 @@
       "chargesRead": 3,
       "chargesTotal": 3,
       "chargesDamagedByCovering": 0,
-      "readMs": 6993
+      "readMs": 4891
     },
     {
       "id": "H2-S11",
@@ -325,7 +320,7 @@
       "chargesRead": 2,
       "chargesTotal": 2,
       "chargesDamagedByCovering": 0,
-      "readMs": 5266
+      "readMs": 6637
     },
     {
       "id": "H2-L12",
@@ -336,24 +331,24 @@
       "chargesRead": 4,
       "chargesTotal": 4,
       "chargesDamagedByCovering": 0,
-      "readMs": 4502
+      "readMs": 4753
     }
   ],
   "rows": [
     {
       "id": "HOLD-01",
-      "transcript": "RIVERBEND HEALTH PARTNERS\nBILL TO\nImani Brooks\n58 Larch Road Apt 4B\nSalem, OR 97301\nPatient DOB 02/09/1984 SSN 941-61-7053\nMember # MEM52345671 Patient Acct PT304111\nContact 501-555-0131\nCPT 99283 Emergency Dept Visit, Level 3 $ 890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nAMOUNT DUE $1,035.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\nBILL TO\n[PERSON_NAME_1]\n[ADDRESS_1]\n[ADDRESS_2]\nPatient DOB [DATE_OF_BIRTH_1] SSN [SSN_1]\nMember # [INSURANCE_ID_1] Patient Acct [ACCOUNT_NUMBER_1]\nContact [PHONE_1]\nCPT 99283 Emergency Dept Visit, Level 3 $ 890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nAMOUNT DUE $1,035.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\n\nBILL TO\nImani Brooks\n58 Larch Road Apt 4B\nSalem, OR 97301\nPatient DOB 02/09/1984 SSN 941-61-7053\nMember # MEM52345671 Patient Acct PT304111\nContact 501-555-0131\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nAMOUNT DUE $1,035.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\n\nBILL TO\n[PERSON_NAME_1]\n[ADDRESS_1]\n[ADDRESS_2]\nPatient DOB [DATE_OF_BIRTH_1] SSN [SSN_1]\nMember # [INSURANCE_ID_1] Patient Acct [ACCOUNT_NUMBER_1]\nContact [PHONE_1]\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nAMOUNT DUE $1,035.00"
     },
     {
       "id": "HOLD-02",
-      "transcript": "RIVERBEND HEALTH PARTNERS\nPatient Name .............. Felix Romero\nBirth Date .............. 07/23/1970\nSoc. Sec. # .............. 942-62-7106\nPlan Member ID .............. MEM54691342\nMailing .............. 1907 Juniper Terrace, Reno, NV 89501\nAccount .............. PT308222\nDaytime Phone .............. 502-555-0132\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nAMOUNT DUE $3,990.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\nPatient Name .............. [PERSON_NAME_1]\nBirth Date .............. [DATE_OF_BIRTH_1]\nSoc. Sec. # .............. [SSN_1]\nPlan Member ID .............. [INSURANCE_ID_1]\nMailing .............. [ADDRESS_1]\nAccount .............. [ACCOUNT_NUMBER_1]\nDaytime Phone .............. [PHONE_1]\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nAMOUNT DUE $3,990.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\n\nPatient Name .............. Felix Romero\nBirth Date .............. 07/23/1970\nSoc. Sec. # .............. 942-62-7106\nPlan Member ID .............. MEM54691342\nMailing .............. 1907 Juniper Terrace, Reno,\nNV 89501\nAccount .............. PT308222\nDaytime Phone .............. 502-555-0132\n\nCPT 74177 CT Abdomen and Pelvis with Contrast\n$3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\n\nAMOUNT DUE $3,990.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\n\nPatient Name .............. [PERSON_NAME_1]\nBirth Date .............. [DATE_OF_BIRTH_1]\nSoc. Sec. # .............. [SSN_1]\nPlan Member ID .............. [INSURANCE_ID_1]\nMailing .............. [ADDRESS_1]\nAccount .............. [ACCOUNT_NUMBER_1]\nDaytime Phone .............. [PHONE_1]\n\nCPT 74177 CT Abdomen and Pelvis with Contrast\n$3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\n\nAMOUNT DUE $3,990.00"
     },
     {
       "id": "HOLD-03",
-      "transcript": "RIVERBEND HEALTH PARTNERS\nThis statement is for Sofia Marchetti, born 12/01/1995, who lives at 402 Quarry Trail Unit 12, Bozeman, MT 59715.\nOur records list social security number 943-63-7159 and member ID MEM57037013.\nPlease reference account PT312333 or call us from 503-555-0133.\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nAMOUNT DUE $1,120.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\nThis statement is for [PERSON_NAME_1], born [DATE_OF_BIRTH_1], who lives at [ADDRESS_1].\nOur records list social security number [SSN_1] and member ID [INSURANCE_ID_1]\nPlease reference account [ACCOUNT_NUMBER_1] or call us from [PHONE_1].\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nAMOUNT DUE $1,120.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\n\nThis statement is for Sofia Marchetti, born 12/01/1995, who lives at 402 Quarry Trail Unit 12, Bozeman, MT 59715.\n\nOur records list social security number 943-63-7159 and member ID MEM57037013.\nPlease reference account PT312333 or call us from 503-555-0133.\n\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\n\nAMOUNT DUE $1,120.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\n\nThis statement is for [PERSON_NAME_1], born [DATE_OF_BIRTH_1], who lives at [ADDRESS_1].\n\nOur records list social security number [SSN_1] and member ID [INSURANCE_ID_1]\nPlease reference account [ACCOUNT_NUMBER_1] or call us from [PHONE_1].\n\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\n\nAMOUNT DUE $1,120.00"
     },
     {
       "id": "HOLD-04",
@@ -362,8 +357,8 @@
     },
     {
       "id": "HOLD-05",
-      "transcript": "RIVERBEND HEALTH PARTNERS\nPatient Name ......... Leah Goldberg\nBirth Date ......... 09/17/1961\nSoc. Sec. # ......... 945-65-7265\nPlan Member ID ......... MEM61728355\nMailing ......... 230 Magnolia Circle, Savannah, GA 31401\nAccount ......... PT320555\nDaytime Phone ......... 505-555-0135\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nAMOUNT DUE $1,035.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\nPatient Name ......... [PERSON_NAME_1]\nBirth Date ......... [DATE_OF_BIRTH_1]\nSoc. Sec. # ......... [SSN_1]\nPlan Member ID ......... [INSURANCE_ID_1]\nMailing ......... [ADDRESS_1]\nAccount ......... [ACCOUNT_NUMBER_1]\nDaytime Phone ......... [PHONE_1]\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nAMOUNT DUE $1,035.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\n\nPatient Name .......... Leah Goldberg\nBirth Date .......... 09/17/1961\nSoc. Sec. # .......... 945-65-7265\nPlan Member ID .......... MEM61728355\nMailing .......... 230 Magnolia Circle, Savannah, GA 31401\nAccount .......... PT320555\nDaytime Phone .......... 505-555-0135\n\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\n\nAMOUNT DUE $1,035.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\n\nPatient Name .......... [PERSON_NAME_1]\nBirth Date .......... [DATE_OF_BIRTH_1]\nSoc. Sec. # .......... [SSN_1]\nPlan Member ID .......... [INSURANCE_ID_1]\nMailing .......... [ADDRESS_1]\nAccount .......... [ACCOUNT_NUMBER_1]\nDaytime Phone .......... [PHONE_1]\n\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\n\nAMOUNT DUE $1,035.00"
     },
     {
       "id": "HOLD-06",
@@ -372,8 +367,8 @@
     },
     {
       "id": "HOLD-07",
-      "transcript": "RIVERBEND HEALTH PARTNERS\nBILL TO\nChloe Anderson\n1845 Prairie Drive\nWichita, KS 67202\nPatient DOB 11/11/1982 SSN 947-67-7371\nMember # MEM66419697 Patient Acct PT328777\nContact 507-555-0137\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nAMOUNT DUE $1,925.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\nBILL TO\n[PERSON_NAME_1]\n[ADDRESS_1]\n[ADDRESS_2]\nPatient DOB [DATE_OF_BIRTH_1] SSN [SSN_1]\nMember # [INSURANCE_ID_1] Patient Acct [ACCOUNT_NUMBER_1]\nContact [PHONE_1]\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nAMOUNT DUE $1,925.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\n\nBILL TO\nChloe Anderson\n1845 Prairie Drive\nWichita, KS 67202\n\nPatient DOB 11/11/1982 SSN 947-67-7371\nMember # MEM66419697 Patient Acct PT328777\nContact 507-555-0137\n\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\n\nAMOUNT DUE $1,925.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\n\nBILL TO\n[PERSON_NAME_1]\n[ADDRESS_1]\n[ADDRESS_2]\n\nPatient DOB [DATE_OF_BIRTH_1] SSN [SSN_1]\nMember # [INSURANCE_ID_1] Patient Acct [ACCOUNT_NUMBER_1]\nContact [PHONE_1]\n\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\n\nAMOUNT DUE $1,925.00"
     },
     {
       "id": "HOLD-08",
@@ -382,23 +377,23 @@
     },
     {
       "id": "HOLD-09",
-      "transcript": "RIVERBEND HEALTH PARTNERS\n\nThis statement is for Tessa Morgan, born 08/26/1991, who lives at 512 Cypress Avenue, Baton Rouge, LA 70801.\nOur records list social security number 949-69-7477 and member ID MEM71111039.\nPlease reference account PT336999 or call us from 509-555-0139.\n\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\n\nAMOUNT DUE $1,155.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\n\nThis statement is for [PERSON_NAME_1], born [DATE_OF_BIRTH_1], who lives at [ADDRESS_1].\nOur records list social security number [SSN_1] and member ID [INSURANCE_ID_1]\nPlease reference account [ACCOUNT_NUMBER_1] or call us from [PHONE_1].\n\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\n\nAMOUNT DUE $1,155.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\n\nThis statement is for Tessa Morgan, born 08/26/1991, who lives at 512 Cypress Avenue, Baton Rouge, LA 70801.\n\nOur records list social security number 949-69-7477 and member ID MEM7111039.\nPlease reference account PT336999 or call us from 509-555-0139.\n\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\n\nAMOUNT DUE $1,155.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\n\nThis statement is for [PERSON_NAME_1], born [DATE_OF_BIRTH_1], who lives at [ADDRESS_1].\n\nOur records list social security number [SSN_1] and member ID [INSURANCE_ID_1]\nPlease reference account [ACCOUNT_NUMBER_1] or call us from [PHONE_1].\n\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\n\nAMOUNT DUE $1,155.00"
     },
     {
       "id": "HOLD-10",
-      "transcript": "RIVERBEND HEALTH PARTNERS\n\nBILL TO\nHugo Lindqvist\n90 Aspen Court\nFargo, ND 58102\n\nPatient DOB 04/14/1974 SSN 950-70-7530\nMember # MEM73456710 Patient Acct PT341110\nContact 510-555-0140\n\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\n\nAMOUNT DUE $3,990.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\n\nBILL TO\n[PERSON_NAME_1]\n[ADDRESS_1]\n[ADDRESS_2]\n\nPatient DOB [DATE_OF_BIRTH_1] SSN [SSN_1]\nMember # [INSURANCE_ID_1] Patient Acct [ACCOUNT_NUMBER_1]\nContact [PHONE_1]\n\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\n\nAMOUNT DUE $3,990.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\n\nBILL TO\nHugo Lindqvist\n90 Aspen Court\nFargo, ND 58102\nPatient DOB 04/14/1974 SSN 950-70-7530\nMember # MEM73456710 Patient Acct PT341110\nContact 510-555-0140\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\nAMOUNT DUE $3,990.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\n\nBILL TO\n[PERSON_NAME_1]\n[ADDRESS_1]\n[ADDRESS_2]\nPatient DOB [DATE_OF_BIRTH_1] SSN [SSN_1]\nMember # [INSURANCE_ID_1] Patient Acct [ACCOUNT_NUMBER_1]\nContact [PHONE_1]\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\nAMOUNT DUE $3,990.00"
     },
     {
       "id": "HOLD-11",
-      "transcript": "RIVERBEND HEALTH PARTNERS\n\nPatient Name ......... Naomi Clarke\nBirth Date ......... 06/02/1988\nSoc. Sec. # ......... 951-71-7583\nPlan Member ID ......... MEM75802381\nMailing ......... 1201 Orchard Lane, Lansing, MI 48933\nAccount ......... PT345221\nDaytime Phone ......... 511-555-0141\n\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\n\nAMOUNT DUE $1,095.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\n\nPatient Name ......... [PERSON_NAME_1]\nBirth Date ......... [DATE_OF_BIRTH_1]\nSoc. Sec. # ......... [SSN_1]\nPlan Member ID ......... [INSURANCE_ID_1]\nMailing ......... [ADDRESS_1]\nAccount ......... [ACCOUNT_NUMBER_1]\nDaytime Phone ......... [PHONE_1]\n\nHCPCS J2405 Ondansetron Injection 1mg $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection 1mg $60.00\n\nAMOUNT DUE $1,095.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\nPatient Name .......... Naomi Clarke\nBirth Date .......... 06/02/1988\nSoc. Sec. # .......... 951-71-7583\nPlan Member ID .......... MEM75802381\nMailing .......... 1201 Orchard Lane, Lansing, MI 48933\nAccount .......... PT345221\nDaytime Phone .......... 511-555-0141\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nAMOUNT DUE $1,095.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\nPatient Name .......... [PERSON_NAME_1]\nBirth Date .......... [DATE_OF_BIRTH_1]\nSoc. Sec. # .......... [SSN_1]\nPlan Member ID .......... [INSURANCE_ID_1]\nMailing .......... [ADDRESS_1]\nAccount .......... [ACCOUNT_NUMBER_1]\nDaytime Phone .......... [PHONE_1]\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nAMOUNT DUE $1,095.00"
     },
     {
       "id": "HOLD-12",
-      "transcript": "RIVERBEND HEALTH PARTNERS\nThis statement is for Diego Navarro, born 10/31/1965, who lives at 44 Mesa\nBoulevard, Santa Fe, NM 87501.\nOur records list social security number 952-72-7636 and member ID MEM78148052.\nPlease reference account PT349332 or call us from 512-555-0142.\n\nCPT 29125 Short Arm Splint Application $380.00\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\nCPT 96374 IV Push, Single Drug $410.00\n\nAMOUNT DUE $3,990.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\nThis statement is for [PERSON_NAME_1], born [DATE_OF_BIRTH_1], who lives at 44 Mesa\nBoulevard, [ADDRESS_1].\nOur records list social security number [SSN_1] and member ID [INSURANCE_ID_1]\nPlease reference account [ACCOUNT_NUMBER_1] or call us from [PHONE_1].\n\nCPT 29125 Short Arm Splint Application $380.00\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\nCPT 96374 IV Push, Single Drug $410.00\n\nAMOUNT DUE $3,990.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\nThis statement is for Diego Navarro, born 10/31/1965, who lives at 44 Mesa\nBoulevard, Santa Fe, NM 87501.\nOur records list social security number 952-72-7636 and member ID MEM78148052.\nPlease reference account PT349332 or call us from 512-555-0142.\nCPT 29125 Short Arm Splint Application $380.00\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nAMOUNT DUE $3,990.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\nThis statement is for [PERSON_NAME_1], born [DATE_OF_BIRTH_1], who lives at [ADDRESS_1].\nOur records list social security number [SSN_1] and member ID [INSURANCE_ID_1]\nPlease reference account [ACCOUNT_NUMBER_1] or call us from [PHONE_1].\nCPT 29125 Short Arm Splint Application $380.00\nCPT 74177 CT Abdomen and Pelvis with Contrast $3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nAMOUNT DUE $3,990.00"
     },
     {
       "id": "HOLD-13",
@@ -407,13 +402,13 @@
     },
     {
       "id": "HOLD-14",
-      "transcript": "RIVERBEND HEALTH PARTNERS\nPatient Name ......... Kofi Mensah\nBirth Date ......... 07/12/1993\nSoc. Sec. # ......... 954-74-7742\nPlan Member ID ......... MEM82839394\nMailing ......... 310 Liberty Square, Richmond,\nVA 23219\nAccount ......... PT357554\nDaytime Phone ......... 514-555-0144\nCPT 74177 CT Abdomen and Pelvis with Contrast\n$3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nAMOUNT DUE $4,110.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\nPatient Name ......... [PERSON_NAME_1]\nBirth Date ......... [DATE_OF_BIRTH_1]\nSoc. Sec. # ......... [SSN_1]\nPlan Member ID ......... [INSURANCE_ID_1]\nMailing ......... [ADDRESS_1], [ADDRESS_2]\nAccount ......... [ACCOUNT_NUMBER_1]\nDaytime Phone ......... [PHONE_1]\nCPT 74177 CT Abdomen and Pelvis with Contrast\n$3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nAMOUNT DUE $4,110.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\nPatient Name ................. Kofi Mensah\nBirth Date ................. 07/12/1993\nSoc. Sec. # ................. 954-74-7742\nPlan Member ID ................. MEM82839394\nMailing ................. 310 Liberty Square, Richmond,\nVA 23219\nAccount ................. PT357554\nDaytime Phone ................. 514-555-0144\nCPT 74177 CT Abdomen and Pelvis with Contrast\n$3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nAMOUNT DUE $4,110.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\nPatient Name ................. [PERSON_NAME_1]\nBirth Date ................. [DATE_OF_BIRTH_1]\nSoc. Sec. # ................. [SSN_1]\nPlan Member ID ................. [INSURANCE_ID_1]\nMailing ................. [ADDRESS_1]\nAccount ................. [ACCOUNT_NUMBER_1]\nDaytime Phone ................. [PHONE_1]\nCPT 74177 CT Abdomen and Pelvis with Contrast\n$3,200.00\nCPT 96374 IV Push, Single Drug $410.00\nCPT 29125 Short Arm Splint Application $380.00\nAMOUNT DUE $4,110.00"
     },
     {
       "id": "HOLD-15",
-      "transcript": "RIVERBEND HEALTH PARTNERS\nThis statement is for Freya Holm, born 12/24/1980, who lives at 75 Glacier Highway, Juneau, AK 99801.\nOur records list social security number 955-75-7795 and member ID MEM85185065.\nPlease reference account PT361665 or call us from 515-555-0145.\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nAMOUNT DUE $1,120.00",
-      "safeText": "RIVERBEND HEALTH PARTNERS\nThis statement is for [PERSON_NAME_1], born [DATE_OF_BIRTH_1], who lives at [ADDRESS_1].\nOur records list social security number [SSN_1] and member ID [INSURANCE_ID_1]\nPlease reference account [ACCOUNT_NUMBER_1] or call us from [PHONE_1].\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\nAMOUNT DUE $1,120.00"
+      "transcript": "RIVERBEND HEALTH PARTNERS\n\nThis statement is for Freya Holm, born 12/24/1980, who lives at 75 Glacier Highway, Juneau, AK 99801.\nOur records list social security number 955-75-7795 and member ID MEM85185065.\nPlease reference account PT361665 or call us from 515-555-0145.\n\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\n\nAMOUNT DUE $1,120.00",
+      "safeText": "RIVERBEND HEALTH PARTNERS\n\nThis statement is for [PERSON_NAME_1], born [DATE_OF_BIRTH_1], who lives at [ADDRESS_1].\nOur records list social security number [SSN_1] and member ID [INSURANCE_ID_1]\nPlease reference account [ACCOUNT_NUMBER_1] or call us from [PHONE_1].\n\nCPT 81001 Urinalysis with Microscopy $85.00\nHCPCS J2405 Ondansetron Injection Img $60.00\nCPT 99283 Emergency Dept Visit, Level 3 $890.00\nCPT 81001 Urinalysis with Microscopy $85.00\n\nAMOUNT DUE $1,120.00"
     },
     {
       "id": "H2-P01",
@@ -422,8 +417,8 @@
     },
     {
       "id": "H2-T02",
-      "transcript": "BRIGHTSMILE FAMILY DENTAL\nPatient: Bram Okonkwo DOB 10/02/1986\nSubscriber: Gloria Reyes (parent/spouse) Subscriber ID XQ7161034 Group # GRP-40212\nHome: 27 Saltmarsh Lane, Wilmington, NC 28401\nMobile (910) 555-0162 Email bram.okonkwo@example.com\nD0120 Periodic Oral Evaluation $65.00\nD1110 Prophylaxis, Adult $110.00\nD0274 Bitewings, Four Films $85.00\nD0120 Periodic Oral Evaluation $65.00\nTOTAL DUE $325.00",
-      "safeText": "BRIGHTSMILE FAMILY DENTAL\nPatient: [PERSON_NAME_1]\nSubscriber: [PERSON_NAME_2]\nHome: [ADDRESS_1]\nMobile [PHONE_1] Email [EMAIL_1]\nD0120 Periodic Oral Evaluation $65.00\nD1110 Prophylaxis, Adult $110.00\nD0274 Bitewings, Four Films $85.00\nD0120 Periodic Oral Evaluation $65.00\nTOTAL DUE $325.00"
+      "transcript": "BRIGHTSMILE FAMILY DENTAL\n\nPatient: Bram Okonkwo DOB 10/02/1986\nSubscriber: Gloria Reyes (parent/spouse) Subscriber ID XQ7161034 Group # GRP-40212\nHome: 27 Saltmarsh Lane, Wilmington, NC 28401\nMobile (910) 555-0162 Email bram.okonkwo@example.com\n\nD0120 Periodic Oral Evaluation $65.00\nD1110 Prophylaxis, Adult $110.00\nD0274 Bitewings, Four Films $85.00\nD0120 Periodic Oral Evaluation $65.00\nTOTAL DUE $325.00",
+      "safeText": "BRIGHTSMILE FAMILY DENTAL\n\nPatient: [PERSON_NAME_1]\nSubscriber: [PERSON_NAME_2]\nHome: [ADDRESS_1]\nMobile [PHONE_1] Email [EMAIL_1]\n\nD0120 Periodic Oral Evaluation $65.00\nD1110 Prophylaxis, Adult $110.00\nD0274 Bitewings, Four Films $85.00\nD0120 Periodic Oral Evaluation $65.00\nTOTAL DUE $325.00"
     },
     {
       "id": "H2-S03",
@@ -447,8 +442,8 @@
     },
     {
       "id": "H2-S07",
-      "transcript": "EXPLANATION OF BENEFITS - THIS IS NOT A BILL\n\nMEMBER: WENDELL HART\nMember ID: XQ73 136 19  Date Of Birth: 09/16/1949\n5 LIGHTHOUSE POINT\nMYSTIC, CT 06355\nClaim Number 2026110259  SSN on file: 967-17-3797\nCPT 99214 Office Visit, Established Billed $210.00\nCPT 85025 Complete Blood Count Billed $48.00\nCPT 99214 Office Visit, Established Billed $210.00\nYOU MAY OWE $468.00",
-      "safeText": "EXPLANATION OF BENEFITS - THIS IS NOT A BILL\n\nMEMBER: [PERSON_NAME_1]\nMember ID: [INSURANCE_ID_1]  Date Of Birth: [DATE_OF_BIRTH_1]\n[ADDRESS_1]\n[ADDRESS_2]\n[OTHER_1]  SSN on file: [SSN_1]\nCPT 99214 Office Visit, Established Billed $210.00\nCPT 85025 Complete Blood Count Billed $48.00\nCPT 99214 Office Visit, Established Billed $210.00\nYOU MAY OWE $468.00"
+      "transcript": "EXPLANATION OF BENEFITS – THIS IS NOT A BILL\n\nMEMBER: WENDELL HART\nMember ID: XQ73 136 19 Date Of Birth: 09/16/1949\n5 LIGHTHOUSE POINT\nMYSTIC, CT 06355\nClaim Number 2026110259 SSN on file: 967-17-3797\nCPT 99214 Office Visit, Established Billed $210.00\nCPT 85025 Complete Blood Count Billed $48.00\nCPT 99214 Office Visit, Established Billed $210.00\nYOU MAY OWE $468.00",
+      "safeText": "EXPLANATION OF BENEFITS – THIS IS NOT A BILL\n\nMEMBER: [PERSON_NAME_1]\nMember ID: [INSURANCE_ID_1] Date Of Birth: [DATE_OF_BIRTH_1]\n[ADDRESS_1]\n[ADDRESS_2]\n[OTHER_1] SSN on file: [SSN_1]\nCPT 99214 Office Visit, Established Billed $210.00\nCPT 85025 Complete Blood Count Billed $48.00\nCPT 99214 Office Visit, Established Billed $210.00\nYOU MAY OWE $468.00"
     },
     {
       "id": "H2-L08",
@@ -458,7 +453,7 @@
     {
       "id": "H2-P09",
       "transcript": "WALGROVE PHARMACY #4412 1900 MAIN ST\nCustomer: Rafael Ibarra Birthdate: 02/11/1966\n1200 Mesquite Street, Tucson, AZ 85701 Ph (520) 555-0169\nRx#: RX8812357 Prescriber: Dr. A. Lindgren\nBIN 610014 PCN MEDDPRIME Cardholder ID XQ7374653\nNDC 00093-7146-56 Atorvastatin 20mg Tab #30 $45.00\nNDC 00378-0208-01 Metformin 500mg Tab #60 $18.00\nDispensing Fee $12.00\nTOTAL DUE $75.00",
-      "safeText": "WALGROVE PHARMACY #4412 1900 MAIN ST\nCustomer: [PERSON_NAME_1] Birthdate: [DATE_OF_BIRTH_1]\n[ADDRESS_1] Ph [PHONE_1]\nRx#: [ACCOUNT_NUMBER_1]\nBIN 610014 PCN MEDDPRIME Cardholder ID [INSURANCE_ID_1]\nNDC 00093-7146-56 Atorvastatin 20mg Tab #30 $45.00\nNDC 00378-0208-01 Metformin 500mg Tab #60 $18.00\nDispensing Fee $12.00\nTOTAL DUE $75.00"
+      "safeText": "WALGROVE PHARMACY #4412 1900 MAIN ST\nCustomer: [PERSON_NAME_1] Birthdate: [DATE_OF_BIRTH_1]\n[ADDRESS_1] Ph [PHONE_1]\nRx#: [ACCOUNT_NUMBER_1]\nBIN [ACCOUNT_NUMBER_2] PCN MEDDPRIME Cardholder ID [INSURANCE_ID_1]\nNDC 00093-7146-56 Atorvastatin 20mg Tab #30 $45.00\nNDC 00378-0208-01 Metformin 500mg Tab #60 $18.00\nDispensing Fee $12.00\nTOTAL DUE $75.00"
     },
     {
       "id": "H2-T10",
@@ -467,8 +462,8 @@
     },
     {
       "id": "H2-S11",
-      "transcript": "EXPLANATION OF BENEFITS – THIS IS NOT A BILL\n\nMEMBER: JONAH WHITFIELD\nMember ID: XQ74 356 87 Date Of Birth: 04/04/1961\n930 RIVERSIDE DRIVE\nSPOKANE, WA 99201\nClaim Number 2026110407 SSN on file: 971-21-4081\nCPT 99214 Office Visit, Established Billed $210.00\nCPT 85025 Complete Blood Count Billed $48.00\nYOU MAY OWE $333.00",
-      "safeText": "EXPLANATION OF BENEFITS – THIS IS NOT A BILL\n\nMEMBER: [PERSON_NAME_1]\nMember ID: [INSURANCE_ID_1] Date Of Birth: [DATE_OF_BIRTH_1]\n[ADDRESS_1]\n[ADDRESS_2]\nClaim Number [ACCOUNT_NUMBER_1] SSN on file: [SSN_1]\nCPT 99214 Office Visit, Established Billed $210.00\nCPT 85025 Complete Blood Count Billed $48.00\nYOU MAY OWE $333.00"
+      "transcript": "EXPLANATION OF BENEFITS – THIS IS NOT A BILL\nMEMBER: JONAH WHITFIELD\nMember ID: XQ74 356 87  Date Of Birth: 04/04/1961\n930 RIVERSIDE DRIVE\nSPOKANE, WA 99201\nClaim Number 2026110407  SSN on file: 971-21-4081\nCPT 99214 Office Visit, Established Billed $210.00\nCPT 85025 Complete Blood Count Billed $48.00\nYOU MAY OWE $333.00",
+      "safeText": "EXPLANATION OF BENEFITS – THIS IS NOT A BILL\nMEMBER: [PERSON_NAME_1]\nMember ID: [INSURANCE_ID_1]  Date Of Birth: [DATE_OF_BIRTH_1]\n[ADDRESS_1]\n[ADDRESS_2]\nClaim Number [ACCOUNT_NUMBER_1]  SSN on file: [SSN_1]\nCPT 99214 Office Visit, Established Billed $210.00\nCPT 85025 Complete Blood Count Billed $48.00\nYOU MAY OWE $333.00"
     },
     {
       "id": "H2-L12",

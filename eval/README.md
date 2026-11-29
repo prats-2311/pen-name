@@ -116,3 +116,32 @@ The device check had 2 false alarms (the 70-year-old man's bone density scan): i
 screening recommended for the other sex **only when the person has shared their sex** (never assumed), on both
 platforms, with tests. Confirms the first test's finding on fresh bills: sharing turns 4/12 → 12/12 free screenings and
 0/4 → 4/4 sex-mismatched codes in the letter, with controls unchanged.
+
+## Photo path (2026-11-29)
+
+Every eval above feeds the bill in as text. This one starts from a photo. The 27 held-out bills (both sets) are
+rendered as images (`eval/photos/render.mjs`), each in one of four looks: a printed statement, a narrow pharmacy-style
+receipt, a grey faxed scan (tilted, speckled, blurred) and a phone photo of paper (perspective, shadow, warm light,
+blur), then saved as 55% JPEGs like a phone upload. The text on each image is the bill's known text, so scoring stays
+automatic. The reader runs on the device: Gemini Nano in Chrome (`photo-eval.html`), Apple Vision on the iPhone
+simulator (`-photoeval`). Then the same engine covers the details. Nothing goes to the cloud.
+
+Scoring (`src/eval/photoScore.ts`, tested) is loose on purpose: a detail counts as leaked if any form of it reaches the
+outgoing text, ignoring case, spacing, punctuation and l/1, O/0 mix-ups, so a misread but uncovered detail is never
+counted as protected. Reader misreads ("$85.00" read as "S85.00") are reported apart from engine damage.
+
+| | Chrome (Gemini Nano reads) | iPhone (Apple Vision reads) |
+|---|---|---|
+| First run | 208 / 210 (99.0%), 25 of 27 photos | 207 / 210 (98.6%), 24 of 27 photos |
+| After fixes (latest engine) | **210 / 210, 27 of 27 photos** | **210 / 210, 27 of 27 photos** |
+| Details the reader got exactly right | 99.5% | 97.6% |
+| Charge lines the reader got exactly right | 100% | 95.3% |
+| Charge lines damaged by covering | 0 | 0 |
+| Median time to read and cover one photo | 5.8 s | 2.2 s |
+
+What the photo runs exposed, all line wraps a reader introduces: a city, state and ZIP broken across two lines (both
+platforms' first runs) and, in a second Chrome run, a street broken across two lines ("44 Mesa⏎Boulevard") that the model
+had reported on one line. Fixed on both platforms with tests: the rules accept a line break inside an address, and a
+model detection that matches the text except for line breaks now covers the text's wrapped form. Nano's reading varies
+run to run, which is why it was run three times; every run is in git history (`eval/photo-nano*.json`,
+`eval/photo-apple*.json`). The photos are synthetic renderings, not real camera shots; real photos are a next step.
