@@ -19,7 +19,23 @@ private let value = #"[ \t]*[:#][ \t]*(\S(?:[^\n\t]*?\S)?)(?=[ \t]+"# + stop + #
 // Without a colon ("Patient Acct PT304111", "Group # GRP-1"), take only the next word, and only if it has a digit.
 private let bareValue = #"[ \t]+([A-Za-z-]*\d[\w./-]*)(?=[\s,.;]|$)"#
 // A priced line ("CPT 99285 ... $2,450.00") is a charge; the rules never look there.
-private let chargeLine = Pattern(#"\$[\d,]+\.\d{2}\s*$"#)
+// Only a line that starts with a billing code counts: a one-line transcript of a whole page also ends in a price.
+private let chargeLine = Pattern(#"^\s*(?:(?:CPT|HCPCS|NDC|RX|REV|HC|CDT)\s*[A-Z]?[\d-]{4,}|D\d{4})\b[^\n]*\$[\d,]+\.\d{2}\s*$"#, [.caseInsensitive])
+// A one-line transcript has no line ends to stop a labelled value: stop before a billing code or a price, and a
+// birth date is only the date itself.
+private let beforeCharge = Pattern(#"\s(?:CPT|HCPCS|NDC|RX|REV)\s|\s?\$\s?\d"#)
+private let dateToken = Pattern(#"[\dlIoO]{1,2}/[\dlIoO]{1,2}/[\dlIoO]{4}"#)
+private let headedName = Pattern(#"^[ \t]*(?:BILL TO|PATIENT|GUARANTOR|RESPONSIBLE PARTY)[ \t]*:?[ \t]*\n[ \t]*([A-Z][A-Za-z'.-]+(?: [A-Z][A-Za-z'.-]+){1,3})[ \t]*$"#, [.anchorsMatchLines])
+
+private func trimValue(_ type: PiiType, _ raw: String) -> String {
+  var v = raw
+  if let r = beforeCharge.re.firstMatch(in: raw, range: NSRange(location: 0, length: (raw as NSString).length)) {
+    v = (raw as NSString).substring(to: r.range.location)
+  }
+  v = v.trimmingCharacters(in: .whitespaces)
+  if type == .dateOfBirth, let d = dateToken.firstMatch(v)?[0] ?? nil { return d }
+  return v
+}
 
 private let labelPatterns: [(PiiType, Pattern)] = labels.map { type, label in
   (type, Pattern(#"(?:^|[ \t]+|\|[ \t]*)(?:"# + label + ")(?:" + value + "|" + bareValue + ")", [.caseInsensitive, .anchorsMatchLines]))
@@ -37,8 +53,11 @@ public func findByRules(_ text: String) -> [Detection] {
   var found: [Detection] = []
   let notCharges = text.components(separatedBy: "\n").filter { chargeLine.firstMatch($0) == nil }.joined(separator: "\n")
   for (type, p) in labelPatterns {
-    for m in p.matches(notCharges) { if let v = m[1] ?? m[2] { found.append(Detection(type: type, value: v, source: .rules)) } }
+    for m in p.matches(notCharges) {
+      if let raw = m[1] ?? m[2] { let v = trimValue(type, raw); if !v.isEmpty { found.append(Detection(type: type, value: v, source: .rules)) } }
+    }
   }
+  for m in headedName.matches(text) { if let v = m[1] { found.append(Detection(type: .personName, value: v, source: .rules)) } }
   for (type, p) in freePatterns {
     for m in p.matches(text) { if let v = m[0] { found.append(Detection(type: type, value: v, source: .rules)) } }
   }

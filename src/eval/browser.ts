@@ -61,7 +61,8 @@ const deps = { nanoAvailable, nanoFindPii, cloudAudit: async () => { throw new E
 
 type EvalSet = 'dev' | 'heldout' | 'heldout2';
 // ?model=gemma4 saves a run on Chrome's Gemma 4 (Gemini Nano 4) model to its own files, next to the Nano v3 ones.
-const MODEL = new URLSearchParams(location.search).get('model') === 'gemma4' ? '-gemma4' : '';
+const q = new URLSearchParams(location.search);
+const MODEL = q.get('model') === 'gemma4' ? (q.get('after') ? '-gemma4.after-fixes' : '-gemma4') : '';
 const FILES: Record<EvalSet, string> = { dev: `results-rules-nano${MODEL}.json`, heldout: `heldout-rules-nano${MODEL}.json`, heldout2: `heldout2-rules-nano.after-fixes${MODEL}.json` };
 
 async function run(set: EvalSet, keepLog = false): Promise<boolean> {

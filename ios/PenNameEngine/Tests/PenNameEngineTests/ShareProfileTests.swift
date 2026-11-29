@@ -288,3 +288,14 @@ struct WrappedStreetTests {
     #expect(mergeDetections(text, rules: [], model: [Detection(type: .address, value: "12 Invented Road", source: .model)]).isEmpty)
   }
 }
+
+// Same cases as the web: one-line transcripts and unlabelled names under a heading (found by the Gemma 4 runs).
+struct OneLineAndHeadedNameTests {
+  let oneLine = "MEMBER: ANA RUIZ Member ID: ZX12 345 67 Date Of Birth: 03/03/1970 12 OAK STREET BOISE, ID 83702 Claim Number 2026999 CPT 99214 Office Visit, Established Billed $210.00 CPT 85025 Complete Blood Count Billed $48.00 YOU MAY OWE $50.00"
+  @Test func birthDateIsOnlyTheDate() { #expect(findByRules(oneLine).filter { $0.type == .dateOfBirth }.map(\.value) == ["03/03/1970"]) }
+  @Test func noValueRunsIntoACharge() { #expect(!findByRules(oneLine).contains { $0.value.contains("CPT") || $0.value.contains("$") }) }
+  @Test func nameUnderBillTo() {
+    #expect(findByRules("RIVERBEND HEALTH\nBILL TO\nJune Okafor\n9 Elm Lane\nReno, NV 89501").map(\.value).contains("June Okafor"))
+    #expect(findByRules("BILL TO\n9 Elm Lane\nReno, NV 89501").filter { $0.type == .personName }.isEmpty)
+  }
+}

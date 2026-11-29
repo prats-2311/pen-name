@@ -31,3 +31,25 @@ describe('streets and model detections wrapped across lines', async () => {
     expect(mergeDetections(text, [], [{ type: 'ADDRESS', value: '12 Invented Road', source: 'nano' }])).toEqual([]);
   });
 });
+
+// Found by the Gemma 4 runs: a page transcribed as one long line, and names alone under a "BILL TO" heading.
+describe('one-line transcripts and unlabelled names under a heading', () => {
+  const oneLine = 'MEMBER: ANA RUIZ Member ID: ZX12 345 67 Date Of Birth: 03/03/1970 12 OAK STREET BOISE, ID 83702 Claim Number 2026999 CPT 99214 Office Visit, Established Billed $210.00 CPT 85025 Complete Blood Count Billed $48.00 YOU MAY OWE $50.00';
+  it('a birth-date label takes only the date', () => {
+    const dob = findByRules(oneLine).filter((d) => d.type === 'DATE_OF_BIRTH').map((d) => d.value);
+    expect(dob).toEqual(['03/03/1970']);
+  });
+  it('no labelled value runs into a billing code or a price', () => {
+    for (const d of findByRules(oneLine)) {
+      expect(d.value).not.toMatch(/CPT|HCPCS|\$\d/);
+    }
+  });
+  it('the line after BILL TO is a name', () => {
+    const v = findByRules('RIVERBEND HEALTH\nBILL TO\nJune Okafor\n9 Elm Lane\nReno, NV 89501').map((d) => d.value);
+    expect(v).toContain('June Okafor');
+  });
+  it('but not when the next line is clearly not a name', () => {
+    const v = findByRules('BILL TO\n9 Elm Lane\nReno, NV 89501').filter((d) => d.type === 'PERSON_NAME');
+    expect(v).toEqual([]);
+  });
+});

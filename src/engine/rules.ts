@@ -36,18 +36,39 @@ const PATTERNS: [PiiType, RegExp][] = [
 const BARE_VALUE = `[ \\t]+([A-Za-z-]*\\d[\\w./-]*)(?=[\\s,.;]|$)`;
 
 // A priced line ("CPT 99285 ... $2,450.00") is a charge. Nothing on it is personal, so the rules never look there.
-const CHARGE_LINE = /\$[\d,]+\.\d{2}\s*$/;
+// Only a line that starts with a billing code counts: a one-line transcript of a whole page also ends in a price.
+const CHARGE_LINE = /^\s*(?:(?:CPT|HCPCS|NDC|RX|REV|HC|CDT)\s*[A-Z]?[\d-]{4,}|D\d{4})\b[^\n]*\$[\d,]+\.\d{2}\s*$/i;
+
+// A page transcribed as one long line has no line ends to stop a labelled value, so a value also stops before a
+// billing code or a price, and a birth date is only the date itself (scanner l/I/O for 1/0 allowed).
+const BEFORE_CHARGE = /\s(?:CPT|HCPCS|NDC|RX|REV)\s|\s?\$\s?\d/;
+const DATE_TOKEN = /[\dlIoO]{1,2}\/[\dlIoO]{1,2}\/[\dlIoO]{4}/;
+function trimValue(type: PiiType, raw: string): string {
+  const cut = raw.search(BEFORE_CHARGE);
+  const v = (cut === -1 ? raw : raw.slice(0, cut)).trim();
+  if (type === 'DATE_OF_BIRTH') return v.match(DATE_TOKEN)?.[0] ?? v;
+  return v;
+}
+const HEADED_NAME = /^[ \t]*(?:BILL TO|PATIENT|GUARANTOR|RESPONSIBLE PARTY)[ \t]*:?[ \t]*\n[ \t]*([A-Z][A-Za-z'.-]+(?: [A-Z][A-Za-z'.-]+){1,3})[ \t]*$/gm;
 
 export function findByRules(text: string): Detection[] {
   const found: Detection[] = [];
-  const charge = (index: number) => CHARGE_LINE.test(text.slice(index, text.indexOf('\n', index) === -1 ? undefined : text.indexOf('\n', index)));
+  const lineAt = (index: number) => {
+    const start = text.lastIndexOf('\n', index) + 1;
+    const end = text.indexOf('\n', index);
+    return text.slice(start, end === -1 ? undefined : end);
+  };
+  const charge = (index: number) => CHARGE_LINE.test(lineAt(index));
   for (const [type, label] of LABELS) {
     const re = new RegExp(`(?:^|[ \\t]+|\\|[ \\t]*)(?:${label})(?:${VALUE}|${BARE_VALUE})`, 'gim');
     for (const m of text.matchAll(re)) {
       if (charge(m.index ?? 0)) continue;
-      found.push({ type, value: m[1] ?? m[2], source: 'rules' });
+      const value = trimValue(type, m[1] ?? m[2]);
+      if (value) found.push({ type, value, source: 'rules' });
     }
   }
+  // A name alone on the line under a "BILL TO" / "PATIENT" heading, with no label of its own.
+  for (const m of text.matchAll(HEADED_NAME)) found.push({ type: 'PERSON_NAME', value: m[1], source: 'rules' });
   for (const [type, re] of PATTERNS) {
     for (const m of text.matchAll(re)) found.push({ type, value: m[0], source: 'rules' });
   }

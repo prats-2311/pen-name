@@ -9,7 +9,7 @@ import manifest from '../../eval/photos/manifest.json';
 
 // ?after=1 saves to the after-fixes file, so the committed first run is never overwritten.
 const params = new URLSearchParams(location.search);
-const FILE = params.get('model') === 'gemma4' ? 'photo-nano-gemma4.json' : params.get('after') ? 'photo-nano.after-fixes.json' : 'photo-nano.json';
+const FILE = params.get('model') === 'gemma4' ? (params.get('after') ? 'photo-nano-gemma4.after-fixes.json' : 'photo-nano-gemma4.json') : params.get('after') ? 'photo-nano.after-fixes.json' : 'photo-nano.json';
 const log = (s: string) => { (document.getElementById('log') as HTMLElement).textContent += s + '\n'; };
 const deps = { nanoAvailable, nanoFindPii, cloudAudit: async () => { throw new Error('the photo eval never calls the cloud'); } };
 const bills = new Map([...makeHeldoutBills(), ...makeHeldout2Bills()].map((b) => [b.id, b]));
