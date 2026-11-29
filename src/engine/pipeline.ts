@@ -81,6 +81,13 @@ export function setContext(p: Prepared, on: ContextChoices, sex?: PatientContext
   return { ...next, deviceFindings: deviceChecks(next) };
 }
 
+/** The person corrects the age shown on step 3. Ages 90 and over are grouped, as everywhere else. */
+export function withAge(p: Prepared, age: number): Prepared {
+  if (!Number.isInteger(age) || age < 0 || age > 129) throw new Error('Enter an age between 0 and 129.');
+  const next = { ...p, context: { ...p.context, age: age >= 90 ? ('90 or older' as const) : age, ageCorrected: true as const } };
+  return { ...next, deviceFindings: deviceChecks(next) };
+}
+
 async function send(prepared: Prepared, deps: ScanDeps, onThought?: (summary: string) => void): Promise<ScanResult> {
   const text = outgoing(prepared);
   const leaks = findLeaks(text, Object.values(prepared.tokenMap));

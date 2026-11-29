@@ -8,6 +8,10 @@ export interface PatientContext {
   age?: number | '90 or older';
   state?: string;
   sex?: Sex;
+  /** Shown on the device so the person can check the age. Never sent: contextLine only uses age, state and sex. */
+  ageFrom?: { birthDate: string; onDate: string; onLabel: string };
+  /** The person typed the age themselves. */
+  ageCorrected?: true;
 }
 export type ContextChoices = Partial<Record<keyof PatientContext, boolean>>;
 
@@ -35,10 +39,17 @@ export function deriveContext(rawText: string, detections: Detection[], today = 
   const ctx: PatientContext = {};
   const dobText = detections.find((d) => d.type === 'DATE_OF_BIRTH')?.value;
   const dob = dobText ? parseDate(dobText) : undefined;
-  const ref = parseDate(rawText.match(REF_DATE)?.[1] ?? '') ?? today;
+  const refMatch = rawText.match(REF_DATE);
+  const refDate = parseDate(refMatch?.[1] ?? '');
+  const ref = refDate ?? today;
   if (dob && dob < ref) {
     const age = ageAt(dob, ref);
-    if (age >= 0 && age < 130) ctx.age = age >= 90 ? '90 or older' : age;
+    if (age >= 0 && age < 130) {
+      ctx.age = age >= 90 ? '90 or older' : age;
+      const onLabel = refDate && refMatch ? refMatch[0].split(/\s*[:#]/)[0].trim() : 'today';
+      const onDate = refDate && refMatch ? refMatch[1] : `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+      ctx.ageFrom = { birthDate: dobText!.match(DATE)?.[0] ?? dobText!, onDate, onLabel };
+    }
   }
   for (const d of detections.filter((x) => x.type === 'ADDRESS')) {
     const st = d.value.match(/,\s*([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?\s*$/)?.[1];

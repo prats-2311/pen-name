@@ -19,14 +19,16 @@ describe('deriveContext', () => {
       { type: 'DATE_OF_BIRTH', value: '03/19/1972', source: 'rules' },
       { type: 'ADDRESS', value: '15 Maple Row, Raleigh, NC 27601', source: 'rules' },
     ]);
-    expect(c).toEqual({ age: 54, state: 'NC' });
+    const { ageFrom, ...rest } = c;
+    expect(rest).toEqual({ age: 54, state: 'NC' });
+    expect(ageFrom?.birthDate).toBe('03/19/1972');
   });
   it('groups everyone 90 and over, and ignores an unparseable date or a non-state', () => {
     const t = 'DOB: 01/01/1920\nBilling Date: 11/04/2026\nAddress: 9 Elm St, Paris, ZZ 99999';
     expect(deriveContext(t, [
       { type: 'DATE_OF_BIRTH', value: '01/01/1920', source: 'rules' },
       { type: 'ADDRESS', value: '9 Elm St, Paris, ZZ 99999', source: 'rules' },
-    ])).toEqual({ age: '90 or older' });
+    ])).toEqual({ age: '90 or older', ageFrom: { birthDate: '01/01/1920', onDate: '11/04/2026', onLabel: 'Billing Date' } });
     expect(deriveContext('DOB: soon', [{ type: 'DATE_OF_BIRTH', value: 'soon', source: 'nano' }])).toEqual({});
   });
 });
