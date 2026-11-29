@@ -10,6 +10,7 @@
 		0C8C3D2866211D9095713A26 /* SampleBills.swift in Sources */ = {isa = PBXBuildFile; fileRef = D468890811FDC94BE2F8FE98 /* SampleBills.swift */; };
 		1CB3E970272F7EA5F3592CB2 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = 83108E8AD226F75394D4CEF1 /* FirebaseAILogic */; };
 		1E87689136A442E5C092AD41 /* ShareAndProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437EF272302538877A59776E /* ShareAndProfile.swift */; };
+		308276CCEB17C62E599D97FD /* bills-heldout2.json in Resources */ = {isa = PBXBuildFile; fileRef = 91008C8EB5E1A3C9A8403B2B /* bills-heldout2.json */; };
 		64735FB3643F49FAEF44A5EB /* AppleDeps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B45FF67ED28175DD77F1567 /* AppleDeps.swift */; };
 		67BE6DE402B66A067E97E550 /* AtkinsonHyperlegibleNext.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3447DEEAA72C52315D62AC0C /* AtkinsonHyperlegibleNext.ttf */; };
 		6A970D3B40A0D04E7DB78655 /* bills-dev.json in Resources */ = {isa = PBXBuildFile; fileRef = 623972591A16CF9F71B03D16 /* bills-dev.json */; };
@@ -39,6 +40,7 @@
 		623972591A16CF9F71B03D16 /* bills-dev.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "bills-dev.json"; sourceTree = "<group>"; };
 		6D8DFEB5A3E0255E8A62D2C6 /* SpikeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpikeView.swift; sourceTree = "<group>"; };
 		7A579FAD96EDF17ED3469359 /* ScanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanModel.swift; sourceTree = "<group>"; };
+		91008C8EB5E1A3C9A8403B2B /* bills-heldout2.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "bills-heldout2.json"; sourceTree = "<group>"; };
 		CCA3DC4BDEC3775509669C4E /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 		D468890811FDC94BE2F8FE98 /* SampleBills.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleBills.swift; sourceTree = "<group>"; };
 		DC7FB3175EF07DE90AAAAEC6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -134,6 +136,7 @@
 			children = (
 				623972591A16CF9F71B03D16 /* bills-dev.json */,
 				2ADD963F0068304FCA49F69E /* bills-heldout.json */,
+				91008C8EB5E1A3C9A8403B2B /* bills-heldout2.json */,
 			);
 			path = EvalData;
 			sourceTree = "<group>";
@@ -211,6 +214,7 @@
 				C23370FB0D518ECC18A890B4 /* OFL.txt in Resources */,
 				6A970D3B40A0D04E7DB78655 /* bills-dev.json in Resources */,
 				B612F4F75D84AC7B55E41097 /* bills-heldout.json in Resources */,
+				308276CCEB17C62E599D97FD /* bills-heldout2.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

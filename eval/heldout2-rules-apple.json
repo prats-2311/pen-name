@@ -1,0 +1,279 @@
+{
+  "summary": {
+    "engine": "rules+apple-foundation-models (iPhone simulator)",
+    "bills": 12,
+    "piiValues": 90,
+    "piiRecallPct": 83.3,
+    "billsFullyProtected": 2,
+    "chargeLinesIntactPct": 75,
+    "deviceChecks": {
+      "duplicateRecall": "2/3",
+      "totalMismatchRecall": "0/2",
+      "falsePositives": 0
+    },
+    "byLayout": {
+      "P": {
+        "piiRecallPct": 81,
+        "billsFullyProtected": 1,
+        "bills": 3
+      },
+      "T": {
+        "piiRecallPct": 88.9,
+        "billsFullyProtected": 0,
+        "bills": 3
+      },
+      "S": {
+        "piiRecallPct": 90.5,
+        "billsFullyProtected": 1,
+        "bills": 3
+      },
+      "L": {
+        "piiRecallPct": 71.4,
+        "billsFullyProtected": 0,
+        "bills": 3
+      }
+    },
+    "byType": {
+      "PERSON_NAME": "15/15",
+      "DATE_OF_BIRTH": "10/12",
+      "ADDRESS": "24/24",
+      "PHONE": "9/9",
+      "ACCOUNT_NUMBER": "4/12",
+      "INSURANCE_ID": "7/12",
+      "EMAIL": "3/3",
+      "SSN": "3/3"
+    },
+    "nanoErrors": 0,
+    "medianLocalMs": 1632,
+    "generatedAt": "2026-11-29T13:31:34.742Z",
+    "platform": "iOS 27.2 simulator on Apple silicon Mac"
+  },
+  "scores": [
+    {
+      "id": "H2-P01",
+      "layout": "P",
+      "piiTotal": 7,
+      "piiCovered": 5,
+      "missed": [
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "RX8801373"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ7130517"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1668
+    },
+    {
+      "id": "H2-T02",
+      "layout": "T",
+      "piiTotal": 9,
+      "piiCovered": 8,
+      "missed": [
+        {
+          "type": "INSURANCE_ID",
+          "value": "GRP-40212"
+        }
+      ],
+      "chargeLinesIntact": false,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1661
+    },
+    {
+      "id": "H2-S03",
+      "layout": "S",
+      "piiTotal": 7,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "0l/29/l979"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1650
+    },
+    {
+      "id": "H2-L04",
+      "layout": "L",
+      "piiTotal": 7,
+      "piiCovered": 5,
+      "missed": [
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "ACC-5520844"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "SP90128"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1269
+    },
+    {
+      "id": "H2-P05",
+      "layout": "P",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1487
+    },
+    {
+      "id": "H2-T06",
+      "layout": "T",
+      "piiTotal": 9,
+      "piiCovered": 8,
+      "missed": [
+        {
+          "type": "INSURANCE_ID",
+          "value": "GRP-40216"
+        }
+      ],
+      "chargeLinesIntact": false,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1632
+    },
+    {
+      "id": "H2-S07",
+      "layout": "S",
+      "piiTotal": 7,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "09/l6/l949"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1689
+    },
+    {
+      "id": "H2-L08",
+      "layout": "L",
+      "piiTotal": 7,
+      "piiCovered": 5,
+      "missed": [
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "ACC-5521688"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "SP90156"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1151
+    },
+    {
+      "id": "H2-P09",
+      "layout": "P",
+      "piiTotal": 7,
+      "piiCovered": 5,
+      "missed": [
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "RX8812357"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ7374653"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1182
+    },
+    {
+      "id": "H2-T10",
+      "layout": "T",
+      "piiTotal": 9,
+      "piiCovered": 8,
+      "missed": [
+        {
+          "type": "INSURANCE_ID",
+          "value": "GRP-40220"
+        }
+      ],
+      "chargeLinesIntact": false,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1825
+    },
+    {
+      "id": "H2-S11",
+      "layout": "S",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1606
+    },
+    {
+      "id": "H2-L12",
+      "layout": "L",
+      "piiTotal": 7,
+      "piiCovered": 5,
+      "missed": [
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "ACC-5522532"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "SP90184"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1114
+    }
+  ]
+}

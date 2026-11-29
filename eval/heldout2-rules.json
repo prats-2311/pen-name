@@ -1,0 +1,376 @@
+{
+  "summary": {
+    "engine": "rules",
+    "bills": 12,
+    "piiValues": 90,
+    "piiRecallPct": 56.7,
+    "billsFullyProtected": 0,
+    "chargeLinesIntactPct": 100,
+    "deviceChecks": {
+      "duplicateRecall": "2/3",
+      "totalMismatchRecall": "0/2",
+      "falsePositives": 0
+    },
+    "byLayout": {
+      "P": {
+        "piiRecallPct": 57.1,
+        "billsFullyProtected": 0,
+        "bills": 3
+      },
+      "T": {
+        "piiRecallPct": 66.7,
+        "billsFullyProtected": 0,
+        "bills": 3
+      },
+      "S": {
+        "piiRecallPct": 28.6,
+        "billsFullyProtected": 0,
+        "bills": 3
+      },
+      "L": {
+        "piiRecallPct": 71.4,
+        "billsFullyProtected": 0,
+        "bills": 3
+      }
+    },
+    "byType": {
+      "PERSON_NAME": "9/15",
+      "DATE_OF_BIRTH": "6/12",
+      "ADDRESS": "21/24",
+      "PHONE": "9/9",
+      "ACCOUNT_NUMBER": "0/12",
+      "INSURANCE_ID": "0/12",
+      "EMAIL": "3/3",
+      "SSN": "3/3"
+    },
+    "nanoErrors": 0,
+    "medianLocalMs": 0,
+    "generatedAt": "2026-11-29T13:30:45.125Z"
+  },
+  "scores": [
+    {
+      "id": "H2-P01",
+      "layout": "P",
+      "piiTotal": 7,
+      "piiCovered": 4,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Odessa Quinlan"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "RX8801373"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ7130517"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 6
+    },
+    {
+      "id": "H2-T02",
+      "layout": "T",
+      "piiTotal": 9,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "10/02/1986"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ7161034"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "GRP-40212"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 2
+    },
+    {
+      "id": "H2-S03",
+      "layout": "S",
+      "piiTotal": 7,
+      "piiCovered": 2,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "INES CARVALHO"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ71 915 51"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "0l/29/l979"
+        },
+        {
+          "type": "ADDRESS",
+          "value": "1650 JUNIPER RIDGE ROAD"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "2026110111"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 3
+    },
+    {
+      "id": "H2-L04",
+      "layout": "L",
+      "piiTotal": 7,
+      "piiCovered": 5,
+      "missed": [
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "ACC-5520844"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "SP90128"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "H2-P05",
+      "layout": "P",
+      "piiTotal": 7,
+      "piiCovered": 4,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Marisol Duarte"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "RX8806865"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ7252585"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "H2-T06",
+      "layout": "T",
+      "piiTotal": 9,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "12/05/2012"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ7283102"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "GRP-40216"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "H2-S07",
+      "layout": "S",
+      "piiTotal": 7,
+      "piiCovered": 2,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "WENDELL HART"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ73 136 19"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "09/l6/l949"
+        },
+        {
+          "type": "ADDRESS",
+          "value": "5 LIGHTHOUSE POINT"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "2026110259"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "H2-L08",
+      "layout": "L",
+      "piiTotal": 7,
+      "piiCovered": 5,
+      "missed": [
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "ACC-5521688"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "SP90156"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "H2-P09",
+      "layout": "P",
+      "piiTotal": 7,
+      "piiCovered": 4,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Rafael Ibarra"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "RX8812357"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ7374653"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "H2-T10",
+      "layout": "T",
+      "piiTotal": 9,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "11/23/1995"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ7405170"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "GRP-40220"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "H2-S11",
+      "layout": "S",
+      "piiTotal": 7,
+      "piiCovered": 2,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "JONAH WHITFIELD"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "XQ74 356 87"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "04/04/l96l"
+        },
+        {
+          "type": "ADDRESS",
+          "value": "930 RIVERSIDE DRIVE"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "2026110407"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "H2-L12",
+      "layout": "L",
+      "piiTotal": 7,
+      "piiCovered": 5,
+      "missed": [
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "ACC-5522532"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "SP90184"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import type { PiiType } from '../engine/types';
 
 export interface EvalBill {
   id: string;
-  layout: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
+  layout: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'P' | 'T' | 'S' | 'L';
   text: string;
   pii: { type: PiiType; value: string }[];
   planted: { duplicate: boolean; totalMismatch: boolean };
