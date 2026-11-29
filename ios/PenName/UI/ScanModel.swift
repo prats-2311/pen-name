@@ -124,6 +124,13 @@ struct StepTiming: Identifiable {
     return p.shareAge == shareAge && p.shareState == shareState && p.shareSex == sex
   }
   func rememberSharing() { profiles.setSharing(age: shareAge, state: shareState, sex: sex) }
+  /// The person corrects the age; false if it's out of range.
+  func correctAge(_ n: Int) -> Bool {
+    guard let p = prepared, let next = try? withAge(p, n) else { return false }
+    prepared = next
+    return true
+  }
+
   private func applyContext() {
     guard let p = prepared else { return }
     prepared = setContext(p, ContextChoices(age: shareAge, state: shareState, sex: sex != nil), sex: sex)

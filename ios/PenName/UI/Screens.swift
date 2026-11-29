@@ -419,6 +419,9 @@ struct ContextPanel: View {
   @Bindable var model: ScanModel
   let context: PatientContext
   @State private var justSaved = false
+  @State private var editingAge = false
+  @State private var ageText = ""
+  @State private var ageError: String?
   var body: some View {
     if context.age != nil || context.state != nil {
       Panel {
@@ -432,6 +435,28 @@ struct ContextPanel: View {
             }
           }
           .tint(.vault)
+          if context.ageCorrected {
+            Text("You changed this to \(age.description).").font(.small).foregroundStyle(Color.ink2)
+          } else if let from = context.ageFrom {
+            Text(from.onLabel == "today"
+                 ? "From birth date \(from.birthDate) and today's date. Only the age is sent."
+                 : "From birth date \(from.birthDate) and \(from.onLabel) \(from.onDate). Only the age is sent.")
+              .font(.small).foregroundStyle(Color.ink3)
+          }
+          if editingAge {
+            HStack {
+              TextField("Age", text: $ageText).keyboardType(.numberPad).font(.bodyText)
+                .padding(10).background(RoundedRectangle(cornerRadius: 12).stroke(Color.lineStrong)).frame(maxWidth: 120)
+              Button("Save") {
+                if let n = Int(ageText.trimmingCharacters(in: .whitespaces)), model.correctAge(n) { editingAge = false; ageError = nil }
+                else { ageError = "Enter an age between 0 and 129." }
+              }.font(.atkinson(16, .bold))
+              Button("Cancel") { editingAge = false; ageError = nil }.font(.atkinson(16))
+            }
+            if let ageError { Text(ageError).font(.small).foregroundStyle(Color.blockedInk) }
+          } else {
+            Button("Change") { ageText = ""; editingAge = true }.font(.atkinson(16)).underline()
+          }
         }
         if let state = context.state {
           Toggle(isOn: $model.shareState) {

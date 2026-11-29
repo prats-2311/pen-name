@@ -314,3 +314,26 @@ struct DottedLeaderTests {
     #expect(v.contains("PERSON_NAME:June Okafor") && v.contains("DATE_OF_BIRTH:02/02/1980"))
   }
 }
+
+// Same cases as src/engine/ageSource.test.ts: where the age came from (device only), and correcting it.
+struct AgeSourceTests {
+  let bill = "RIVERBEND IMAGING CENTER\nPatient: Grace Liu   DOB: 03/19/1972\nAddress: 15 Maple Row, Raleigh, NC 27601\nService Date: 11/02/2026\n\nCPT 77067  Screening Mammography, Bilateral       $250.00"
+  @Test func ageFromIsShownButNeverSent() async {
+    let p = await prepare(bill, RulesOnly())
+    #expect(p.context.age == .years(54))
+    #expect(p.context.ageFrom?.birthDate == "03/19/1972" && p.context.ageFrom?.onDate == "11/02/2026" && p.context.ageFrom?.onLabel == "Service Date")
+    let sent = setContext(p, ContextChoices(age: true, state: true)).outgoing
+    #expect(sent.contains("age 54") && !sent.contains("03/19/1972"))
+  }
+  @Test func correctingTheAge() async throws {
+    let p = setContext(await prepare(bill, RulesOnly()), ContextChoices(age: true))
+    let younger = try withAge(p, 35)
+    #expect(younger.context.age == .years(35) && younger.context.ageCorrected)
+    #expect(!younger.deviceFindings.contains { ($0.issue + $0.reason).localizedCaseInsensitiveContains("mammogram") })
+    #expect(p.deviceFindings.contains { ($0.issue + $0.reason).localizedCaseInsensitiveContains("mammogram") })
+    #expect(younger.outgoing.contains("age 35"))
+    #expect(try withAge(p, 95).context.age == .ninetyOrOlder)
+    #expect(throws: (any Error).self) { try withAge(p, -1) }
+    #expect(throws: (any Error).self) { try withAge(p, 130) }
+  }
+}

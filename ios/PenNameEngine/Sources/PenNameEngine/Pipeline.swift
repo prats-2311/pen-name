@@ -66,6 +66,18 @@ func deviceChecks(_ p: Prepared) -> [Finding] {
   checkBill(p.safeText) + (p.contextOn.age ? checkPreventive(p.safeText, age: p.context.age?.numeric, sex: p.contextOn.sex ? p.context.sex : nil) : [])
 }
 
+public enum AgeError: LocalizedError { case outOfRange; public var errorDescription: String? { "Enter an age between 0 and 129." } }
+
+/// The person corrects the age shown before sending. Ages 90 and over are grouped, as everywhere else.
+public func withAge(_ p: Prepared, _ age: Int) throws -> Prepared {
+  guard (0...129).contains(age) else { throw AgeError.outOfRange }
+  var out = p
+  out.context.age = age >= 90 ? .ninetyOrOlder : .years(age)
+  out.context.ageCorrected = true
+  out.deviceFindings = deviceChecks(out)
+  return out
+}
+
 /// The person switches age, state or sex on or off; the device checks follow.
 public func setContext(_ p: Prepared, _ on: ContextChoices, sex: Sex? = nil) -> Prepared {
   var out = p

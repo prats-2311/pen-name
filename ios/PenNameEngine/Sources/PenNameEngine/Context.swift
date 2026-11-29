@@ -11,9 +11,14 @@ public enum Age: Equatable, Sendable, CustomStringConvertible {
 public enum Sex: String, CaseIterable, Sendable { case female, male, intersex, another }
 
 public struct PatientContext: Equatable, Sendable {
+  public struct AgeFrom: Equatable, Sendable { public var birthDate: String, onDate: String, onLabel: String }
   public var age: Age?
   public var state: String?
   public var sex: Sex?
+  /// Shown on the phone so the person can check the age. Never sent: contextLine only uses age, state and sex.
+  public var ageFrom: AgeFrom?
+  /// The person typed the age themselves.
+  public var ageCorrected = false
   public init(age: Age? = nil, state: String? = nil, sex: Sex? = nil) { self.age = age; self.state = state; self.sex = sex }
 }
 
@@ -45,10 +50,17 @@ func ageAt(_ dob: DateComponents, _ on: DateComponents) -> Int {
 public func deriveContext(_ rawText: String, _ detections: [Detection], today: Date = Date()) -> PatientContext {
   var ctx = PatientContext()
   let todayC = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: today)
-  let ref = refPattern.firstMatch(rawText).flatMap { $0[1] }.flatMap(parseDate) ?? todayC
+  let refMatch = refPattern.firstMatch(rawText)
+  let refDate = refMatch.flatMap { $0[1] }.flatMap(parseDate)
+  let ref = refDate ?? todayC
   if let v = detections.first(where: { $0.type == .dateOfBirth })?.value, let dob = parseDate(v) {
     let age = ageAt(dob, ref)
-    if age >= 0 && age < 130 { ctx.age = age >= 90 ? .ninetyOrOlder : .years(age) }
+    if age >= 0 && age < 130 {
+      ctx.age = age >= 90 ? .ninetyOrOlder : .years(age)
+      let label = refDate != nil ? (refMatch?[0] ?? "").components(separatedBy: CharacterSet(charactersIn: ":#")).first?.trimmingCharacters(in: .whitespaces) ?? "" : "today"
+      let on = refDate != nil ? (refMatch?[1] ?? "") ?? "" : "\(todayC.month!)/\(todayC.day!)/\(todayC.year!)"
+      ctx.ageFrom = .init(birthDate: datePattern.firstMatch(v)?[0] ?? v, onDate: on, onLabel: label)
+    }
   }
   for d in detections where d.type == .address {
     if let st = statePattern.firstMatch(d.value)?[1], states.contains(st) { ctx.state = st; break }
