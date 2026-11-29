@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pen Name — One Check Sequence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap"
+    />
+    <style>
+      :root {
+        --ground: #F7F6F2;
+        --surface: #FFFFFF;
+        --ink: #161B22;
+        --line: #DDDAD0;
+        --vault: #1E40AF;
+        --vault-tint: #E8EEF9;
+        --vault-ink: #1E3A8A;
+        --covered: #156150;
+        --covered-tint: #E2F0EC;
+        --covered-ink: #0F493C;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .canvas {
+        width: 1800px;
+        height: 1200px;
+        padding: 40px 64px 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--ground);
+      }
+      .kicker {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--covered);
+      }
+      .headline {
+        margin: 6px 0 0;
+        font-size: 48px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .card {
+        position: relative;
+        height: 980px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 26px;
+        overflow: hidden;
+      }
+      .lifeline {
+        position: absolute;
+        top: 90px;
+        bottom: 22px;
+        width: 0;
+        border-left: 3px dashed #B8C4BC;
+      }
+      .lane-box {
+        position: absolute;
+        top: 20px;
+        transform: translateX(-50%);
+        padding: 12px 22px;
+        border-radius: 14px;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.1;
+        text-align: center;
+        white-space: nowrap;
+        border: 2px solid var(--covered);
+        background: var(--covered-tint);
+        color: var(--covered-ink);
+        z-index: 2;
+      }
+      .lane-box.vault {
+        border-color: var(--vault);
+        background: var(--vault-tint);
+        color: var(--vault-ink);
+      }
+      .step-row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 82px;
+        z-index: 3;
+      }
+      .arrow-svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1668px;
+        height: 82px;
+        pointer-events: none;
+      }
+      .label-pill {
+        position: absolute;
+        top: 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 12px 2px 6px;
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 999px;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .label-pill.loop {
+        top: 22px;
+      }
+      .num {
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        background: var(--covered);
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+      .num.vault {
+        background: var(--vault);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <header>
+        <p class="kicker">ONE CHECK, STEP BY STEP</p>
+        <h1 class="headline">From bill photo to finished letter, without sending your identity.</h1>
+      </header>
+
+      <div class="card">
+        <!-- Lanes cleanly spaced at x = 96, 560, 1080, 1570 -->
+        <div class="lane-box" style="left: 96px;">Person</div>
+        <div class="lane-box" style="left: 560px;">Device (rules + on-device model)</div>
+        <div class="lane-box vault" style="left: 1080px;">Firebase AI Logic</div>
+        <div class="lane-box vault" style="left: 1570px;">Gemini</div>
+
+        <div class="lifeline" style="left: 96px;"></div>
+        <div class="lifeline" style="left: 560px;"></div>
+        <div class="lifeline" style="left: 1080px; border-color: #B4C2EB;"></div>
+        <div class="lifeline" style="left: 1570px; border-color: #B4C2EB;"></div>
+
+        <!-- Step 1: Person (96) -> Device (560) -->
+        <div class="step-row" style="top: 104px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M96 58H552" stroke="#156150" stroke-width="3.5"/>
+            <path d="M538 49L556 58L538 67" stroke="#156150" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill" style="left: 120px;">
+            <span class="num">1</span><span>photo read on the device</span>
+          </div>
+        </div>
+
+        <!-- Step 2: Device self -->
+        <div class="step-row" style="top: 189px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M560 22H620V60H566" stroke="#156150" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M580 51L563 60L580 69" stroke="#156150" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill loop" style="left: 636px;">
+            <span class="num">2</span><span>personal details covered with stand-ins</span>
+          </div>
+        </div>
+
+        <!-- Step 3: Device self -->
+        <div class="step-row" style="top: 274px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M560 22H620V60H566" stroke="#156150" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M580 51L563 60L580 69" stroke="#156150" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill loop" style="left: 636px;">
+            <span class="num">3</span><span>device checks (duplicates, totals, free screenings)</span>
+          </div>
+        </div>
+
+        <!-- Step 4: Device (560) -> Person (96) -->
+        <div class="step-row" style="top: 359px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M560 58H104" stroke="#156150" stroke-width="3.5"/>
+            <path d="M118 49L100 58L118 67" stroke="#156150" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill" style="left: 120px;">
+            <span class="num">4</span><span>the person reviews exactly what will be sent</span>
+          </div>
+        </div>
+
+        <!-- Step 5: Device self -->
+        <div class="step-row" style="top: 444px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M560 22H620V60H566" stroke="#156150" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M580 51L563 60L580 69" stroke="#156150" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill loop" style="left: 636px;">
+            <span class="num">5</span><span>the leak guard re-checks</span>
+          </div>
+        </div>
+
+        <!-- Step 6: Device (560) -> Firebase AI Logic (1080) -->
+        <div class="step-row" style="top: 529px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M560 58H1072" stroke="#1E40AF" stroke-width="3.5"/>
+            <path d="M1058 49L1076 58L1058 67" stroke="#1E40AF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill" style="left: 582px;">
+            <span class="num vault">6</span><span>App Check token and Remote Config model</span>
+          </div>
+        </div>
+
+        <!-- Step 7: Firebase (1080) -> Gemini (1570) -->
+        <div class="step-row" style="top: 614px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M1080 58H1562" stroke="#1E40AF" stroke-width="3.5"/>
+            <path d="M1548 49L1566 58L1548 67" stroke="#1E40AF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill" style="left: 1094px;">
+            <span class="num vault">7</span><span>Gemini reviews the stand-in text</span>
+          </div>
+        </div>
+
+        <!-- Step 8: Gemini (1570) -> Device (560) -->
+        <div class="step-row" style="top: 699px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M1570 58H568" stroke="#1E40AF" stroke-width="3.5"/>
+            <path d="M582 49L564 58L582 67" stroke="#1E40AF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill" style="left: 790px;">
+            <span class="num vault">8</span><span>the letter comes back with stand-ins</span>
+          </div>
+        </div>
+
+        <!-- Step 9: Device (560) -> Person (96) -->
+        <div class="step-row" style="top: 784px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M560 58H104" stroke="#156150" stroke-width="3.5"/>
+            <path d="M118 49L100 58L118 67" stroke="#156150" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill" style="left: 120px;">
+            <span class="num">9</span><span>the device fills in real details and adds its own findings</span>
+          </div>
+        </div>
+
+        <!-- Step 10: Device (560) -> Person (96) -->
+        <div class="step-row" style="top: 869px;">
+          <svg class="arrow-svg" viewBox="0 0 1668 82" fill="none">
+            <path d="M560 58H104" stroke="#156150" stroke-width="3.5"/>
+            <path d="M118 49L100 58L118 67" stroke="#156150" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="label-pill" style="left: 120px;">
+            <span class="num">10</span><span>optional: findings translated on the device</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

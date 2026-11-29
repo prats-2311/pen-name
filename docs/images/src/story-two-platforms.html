@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pen Name — Chrome and iPhone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap"
+    />
+    <style>
+      :root {
+        --ground: #F7F6F2;
+        --surface: #FFFFFF;
+        --ink: #161B22;
+        --ink-2: #424A53;
+        --line: #DDDAD0;
+        --vault: #1E40AF;
+        --vault-tint: #E8EEF9;
+        --vault-ink: #1E3A8A;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .canvas {
+        width: 1800px;
+        height: 1200px;
+        padding: 46px 72px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--ground);
+      }
+      .kicker {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--vault);
+      }
+      .headline {
+        margin: 8px 0 0;
+        font-size: 48px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .platforms {
+        display: grid;
+        grid-template-columns: 720px 540px;
+        justify-content: center;
+        gap: 80px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .platform-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .browser-frame {
+        width: 680px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 26px 52px -26px rgba(22, 27, 34, 0.24);
+      }
+      .browser-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 22px;
+        background: #F1EFE9;
+        border-bottom: 2px solid var(--line);
+      }
+      .dots {
+        display: flex;
+        gap: 9px;
+      }
+      .dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        background: #C9C4B8;
+      }
+      .url-pill {
+        margin-left: 10px;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--ink-2);
+        line-height: 1;
+      }
+      .web-crop {
+        position: relative;
+        width: 676px;
+        height: 752px;
+        overflow: hidden;
+        background: #F7F6F2;
+      }
+      .web-crop img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1096px;
+        height: 1283px;
+        max-width: none;
+      }
+      .phone-frame {
+        width: 342px;
+        height: 743px;
+        border-radius: 34px;
+        border: 8px solid var(--ink);
+        background: var(--surface);
+        overflow: hidden;
+        box-shadow: 0 26px 52px -24px rgba(22, 27, 34, 0.28);
+      }
+      .phone-frame img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .caption {
+        margin: 18px 0 0;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.28;
+        text-align: center;
+        color: var(--ink);
+      }
+      .bottom-note {
+        align-self: center;
+        margin: 0;
+        padding: 10px 28px;
+        border-radius: 999px;
+        background: var(--vault-tint);
+        color: var(--vault-ink);
+        font-size: 28px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <header>
+        <p class="kicker">3 · CHROME AND IPHONE</p>
+        <h1 class="headline">Same engine. Explained in your language, on your device.</h1>
+      </header>
+
+      <main class="platforms">
+        <div class="platform-col">
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <div class="dots" aria-hidden="true">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              </div>
+              <span class="url-pill">penname-app.web.app</span>
+            </div>
+            <div class="web-crop">
+              <img src="../screens/web-findings-es.png" alt="Chrome web findings translated to Spanish on device" />
+            </div>
+          </div>
+          <p class="caption">Chrome · Gemini Nano 4 translates on the device</p>
+        </div>
+
+        <div class="platform-col">
+          <div class="phone-frame">
+            <img src="../screens/ios-findings-es.png" alt="iPhone findings translated to Spanish on device" />
+          </div>
+          <p class="caption">iPhone · Apple's on-device model translates</p>
+        </div>
+      </main>
+
+      <p class="bottom-note">Your letter stays in English for the billing office.</p>
+    </div>
+  </body>
+</html>

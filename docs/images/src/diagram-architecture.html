@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pen Name — Architecture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap"
+    />
+    <style>
+      :root {
+        --ground: #F7F6F2;
+        --surface: #FFFFFF;
+        --ink: #161B22;
+        --ink-2: #424A53;
+        --line: #DDDAD0;
+        --vault: #1E40AF;
+        --vault-tint: #E8EEF9;
+        --vault-ink: #1E3A8A;
+        --covered: #156150;
+        --covered-tint: #E2F0EC;
+        --covered-ink: #0F493C;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .canvas {
+        width: 1800px;
+        height: 1200px;
+        padding: 46px 72px 42px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--ground);
+      }
+      .kicker {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--vault);
+      }
+      .headline {
+        margin: 8px 0 0;
+        font-size: 52px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .outer-card {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 26px;
+        padding: 32px 34px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .flow-grid {
+        display: grid;
+        grid-template-columns: 1.12fr 196px 0.9fr 100px 1fr;
+        align-items: stretch;
+        gap: 0;
+      }
+      .box {
+        background: var(--ground);
+        border: 2px solid var(--line);
+        border-radius: 20px;
+        padding: 24px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .box.device {
+        border-color: var(--covered);
+        border-top-width: 8px;
+      }
+      .box.firebase,
+      .box.cloud {
+        border-color: var(--vault);
+        border-top-width: 8px;
+      }
+      .box-title {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.15;
+        color: var(--ink);
+      }
+      .item {
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 18px;
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1.28;
+        color: var(--ink);
+      }
+      .item strong {
+        display: block;
+        font-weight: 800;
+        margin-bottom: 2px;
+      }
+      .arrow-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 0 8px;
+        text-align: center;
+      }
+      .arrow-tag {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.18;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--covered-tint);
+        color: var(--covered-ink);
+        border: 1.5px solid var(--covered);
+      }
+      .arrow-tag.vault {
+        background: var(--vault-tint);
+        color: var(--vault-ink);
+        border-color: var(--vault);
+      }
+      .return-band {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: var(--covered-tint);
+        border: 2px solid var(--covered);
+        border-radius: 18px;
+        padding: 18px 26px;
+      }
+      .return-text {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--covered-ink);
+      }
+      .device-line {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <header>
+        <p class="kicker">ARCHITECTURE</p>
+        <h1 class="headline">Private details stay on your device.</h1>
+      </header>
+
+      <main class="outer-card">
+        <div class="flow-grid">
+          <section class="box device">
+            <h2 class="box-title">On your device</h2>
+            <div class="item">
+              <strong>Read and cover</strong>
+              Personal details replaced by stand-ins
+            </div>
+            <div class="item">
+              <strong>Leak guard</strong>
+              Blocks anything private before leaving
+            </div>
+            <div class="item">
+              <strong>Device checks</strong>
+              Duplicates, totals, free screenings
+            </div>
+          </section>
+
+          <div class="arrow-col" aria-hidden="true">
+            <span class="arrow-tag"><span style="white-space: nowrap;">stand-ins</span> only</span>
+            <svg width="120" height="36" viewBox="0 0 120 36" fill="none">
+              <path d="M4 18H106" stroke="#156150" stroke-width="5" stroke-linecap="round"/>
+              <path d="M94 6L112 18L94 30" stroke="#156150" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <section class="box firebase">
+            <h2 class="box-title">Firebase AI Logic</h2>
+            <div class="item">
+              <strong>App Check</strong>
+              Verifies app requests before Gemini
+            </div>
+            <div class="item">
+              <strong>Remote Config</strong>
+              Selects primary model and fallback
+            </div>
+          </section>
+
+          <div class="arrow-col" aria-hidden="true">
+            <svg width="90" height="36" viewBox="0 0 90 36" fill="none">
+              <path d="M4 18H76" stroke="#1E40AF" stroke-width="5" stroke-linecap="round"/>
+              <path d="M64 6L82 18L64 30" stroke="#1E40AF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <section class="box cloud">
+            <h2 class="box-title">Gemini in the cloud</h2>
+            <div class="item">
+              <strong>Charge review</strong>
+              Reviews bill lines without identity
+            </div>
+            <div class="item">
+              <strong>Draft letter</strong>
+              Writes dispute letter with stand-ins
+            </div>
+          </section>
+        </div>
+
+        <div class="return-band">
+          <svg width="86" height="34" viewBox="0 0 86 34" fill="none" aria-hidden="true">
+            <path d="M82 17H12" stroke="#0F493C" stroke-width="5" stroke-linecap="round"/>
+            <path d="M24 6L8 17L24 28" stroke="#0F493C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="return-text">your device fills in your real details and adds device findings locally</span>
+        </div>
+
+        <p class="device-line">
+          Chrome: Gemini Nano (on-device, PREFER_ON_DEVICE for explain and translate) · iPhone: Apple Vision + Apple's on-device model
+        </p>
+      </main>
+    </div>
+  </body>
+</html>

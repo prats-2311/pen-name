@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pen Name — Translate, Don't Hide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap"
+    />
+    <style>
+      :root {
+        --ground: #F7F6F2;
+        --surface: #FFFFFF;
+        --ink: #161B22;
+        --ink-2: #424A53;
+        --line: #DDDAD0;
+        --vault: #1E40AF;
+        --vault-tint: #E8EEF9;
+        --vault-ink: #1E3A8A;
+        --covered: #156150;
+        --covered-tint: #E2F0EC;
+        --covered-ink: #0F493C;
+        --neutral: #ECEAE3;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .canvas {
+        width: 1800px;
+        height: 1200px;
+        padding: 48px 72px 42px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--ground);
+      }
+      .kicker {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--covered);
+      }
+      .headline {
+        margin: 8px 0 0;
+        font-size: 54px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 650px 1fr;
+        gap: 44px;
+        align-items: center;
+        margin: 18px 0;
+      }
+      .browser-frame {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 26px 52px -28px rgba(22, 27, 34, 0.22);
+      }
+      .browser-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 22px;
+        background: #F1EFE9;
+        border-bottom: 2px solid var(--line);
+      }
+      .dots {
+        display: flex;
+        gap: 9px;
+      }
+      .dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        background: #C9C4B8;
+      }
+      .url-pill {
+        margin-left: 10px;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--ink-2);
+        line-height: 1;
+      }
+      .landing-crop {
+        position: relative;
+        width: 646px;
+        height: 608px;
+        overflow: hidden;
+        background: #FFFFFF;
+      }
+      .landing-crop img {
+        position: absolute;
+        left: -698px;
+        top: -242px;
+        width: 1400px;
+        height: 897px;
+        max-width: none;
+      }
+      .chart-card {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 24px;
+        padding: 38px 42px;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+      }
+      .chart-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid var(--line);
+        padding-bottom: 18px;
+      }
+      .chart-title {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      .chart-col-label {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--covered-ink);
+        background: var(--covered-tint);
+        padding: 6px 18px;
+        border-radius: 999px;
+      }
+      .metric {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .metric-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 18px;
+      }
+      .metric-name {
+        font-size: 29px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--ink);
+      }
+      .metric-val {
+        flex-shrink: 0;
+        font-size: 30px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--covered-ink);
+        white-space: nowrap;
+      }
+      .metric-val.vault {
+        color: var(--vault-ink);
+      }
+      .bar-track {
+        position: relative;
+        height: 36px;
+        border-radius: 999px;
+        background: var(--neutral);
+        overflow: hidden;
+      }
+      .bar-after {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        border-radius: 999px;
+        background: var(--covered);
+      }
+      .bar-after.vault {
+        background: var(--vault);
+      }
+      .bar-before {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        border-radius: 999px 0 0 999px;
+        background: #9AA2AC;
+        border-right: 4px solid #FFFFFF;
+      }
+      .footnote {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <header>
+        <p class="kicker">2 · TRANSLATE, DON'T HIDE</p>
+        <h1 class="headline">Share your age, not your birth date.</h1>
+      </header>
+
+      <main class="split">
+        <div class="browser-frame">
+          <div class="browser-bar">
+            <div class="dots" aria-hidden="true">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+            <span class="url-pill">penname-app.web.app</span>
+          </div>
+          <div class="landing-crop">
+            <img src="../screens/web-landing.png" alt="Pen Name comparison card showing Age 44 and Texas" />
+          </div>
+        </div>
+
+        <section class="chart-card" aria-label="A/B comparison results">
+          <div class="chart-head">
+            <h2 class="chart-title">Both A/B tests</h2>
+            <span class="chart-col-label">Nothing shared → shared</span>
+          </div>
+
+          <div class="metric">
+            <div class="metric-top">
+              <span class="metric-name">Free screenings in the letter, test 1</span>
+              <span class="metric-val">1 of 12 → 12 of 12</span>
+            </div>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-after"></div>
+              <div class="bar-before" style="width: 8.33%;"></div>
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-top">
+              <span class="metric-name">Free screenings in the letter, test 2 (fresh bills)</span>
+              <span class="metric-val">4 of 12 → 12 of 12</span>
+            </div>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-after"></div>
+              <div class="bar-before" style="width: 33.33%;"></div>
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-top">
+              <span class="metric-name">Codes that don't match the patient's sex</span>
+              <span class="metric-val vault">0 of 4 → 4 of 4, both tests</span>
+            </div>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-after vault"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <p class="footnote">
+        Synthetic bills, real Gemini review (gemini-3.5-flash-lite). Small sets: the direction, not a rate.
+      </p>
+    </div>
+  </body>
+</html>
