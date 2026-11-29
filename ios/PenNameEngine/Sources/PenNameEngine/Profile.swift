@@ -12,10 +12,13 @@ public struct PrivacyProfile: Equatable, Sendable {
   public var alwaysCover: [String]
   public var neverCover: [String]
   public var categories: Set<ProfileCategory>
+  /// Which "share instead" switches each bill starts with. The choice is stored, never the age or state itself.
+  public var shareAge = false, shareState = false
+  public var shareSex: Sex? = nil
   public init(alwaysCover: [String] = [], neverCover: [String] = [], categories: Set<ProfileCategory> = []) {
     self.alwaysCover = alwaysCover; self.neverCover = neverCover; self.categories = categories
   }
-  public var isEmpty: Bool { alwaysCover.isEmpty && neverCover.isEmpty && categories.isEmpty }
+  public var isEmpty: Bool { alwaysCover.isEmpty && neverCover.isEmpty && categories.isEmpty && !shareAge && !shareState && shareSex == nil }
 }
 
 public enum ProfileList: Sendable { case always, never }
@@ -92,8 +95,13 @@ public func applyProfile(_ text: String, _ detections: [Detection], _ p: Privacy
 /// Same JSON shape as the web profile, so the two platforms describe a profile identically.
 public func encodeProfile(_ p: PrivacyProfile) throws -> Data {
   let cats = Dictionary(uniqueKeysWithValues: p.categories.map { ($0.rawValue, true) })
-  return try JSONSerialization.data(withJSONObject: ["version": 1, "alwaysCover": p.alwaysCover, "neverCover": p.neverCover, "categories": cats],
-                                    options: [.sortedKeys])
+  var obj: [String: Any] = ["version": 1, "alwaysCover": p.alwaysCover, "neverCover": p.neverCover, "categories": cats]
+  var sharing: [String: Any] = [:]
+  if p.shareAge { sharing["age"] = true }
+  if p.shareState { sharing["state"] = true }
+  if let sex = p.shareSex { sharing["sex"] = sex.rawValue }
+  if !sharing.isEmpty { obj["sharing"] = sharing }
+  return try JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys])
 }
 
 /// Missing or damaged data gives an empty profile rather than an error.
@@ -101,8 +109,14 @@ public func parseProfile(_ data: Data?) -> PrivacyProfile {
   guard let data, let raw = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return PrivacyProfile() }
   let strings = { (x: Any?) in (x as? [Any])?.compactMap { $0 as? String } ?? [] }
   let cats = (raw["categories"] as? [String: Any]) ?? [:]
-  return PrivacyProfile(alwaysCover: strings(raw["alwaysCover"]), neverCover: strings(raw["neverCover"]),
-                        categories: Set(ProfileCategory.allCases.filter { (cats[$0.rawValue] as? Bool) == true }))
+  var p = PrivacyProfile(alwaysCover: strings(raw["alwaysCover"]), neverCover: strings(raw["neverCover"]),
+                         categories: Set(ProfileCategory.allCases.filter { (cats[$0.rawValue] as? Bool) == true }))
+  let sharing = (raw["sharing"] as? [String: Any]) ?? [:]
+  // JSONSerialization reads true as an NSNumber; compare to true explicitly so 1 or "yes" don't count.
+  p.shareAge = (sharing["age"] as? NSNumber).map { CFGetTypeID($0) == CFBooleanGetTypeID() && $0.boolValue } ?? false
+  p.shareState = (sharing["state"] as? NSNumber).map { CFGetTypeID($0) == CFBooleanGetTypeID() && $0.boolValue } ?? false
+  p.shareSex = (sharing["sex"] as? String).flatMap(Sex.init(rawValue:))
+  return p
 }
 
 // MARK: Storage on the phone

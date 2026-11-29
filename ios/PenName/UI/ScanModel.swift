@@ -82,6 +82,9 @@ struct StepTiming: Identifiable {
       mark("find", .done, p.localSeconds)
       mark("check", .done, 0)
       prepared = p
+      // Start from the choices remembered in the privacy profile (off unless the person saved them).
+      let saved = profiles.profile
+      shareAge = saved.shareAge; shareState = saved.shareState; sex = saved.shareSex
     } catch {
       mark("read", .failed)
       self.error = "We couldn't read that photo. Try a clearer, straight-on photo of the bill."
@@ -104,6 +107,11 @@ struct StepTiming: Identifiable {
   var shareAge = false { didSet { applyContext() } }
   var shareState = false { didSet { applyContext() } }
   var sex: Sex? { didSet { applyContext() } }
+  var sharingMatchesProfile: Bool {
+    let p = profiles.profile
+    return p.shareAge == shareAge && p.shareState == shareState && p.shareSex == sex
+  }
+  func rememberSharing() { profiles.setSharing(age: shareAge, state: shareState, sex: sex) }
   private func applyContext() {
     guard let p = prepared else { return }
     prepared = setContext(p, ContextChoices(age: shareAge, state: shareState, sex: sex != nil), sex: sex)

@@ -374,6 +374,7 @@ struct SendView: View {
 struct ContextPanel: View {
   @Bindable var model: ScanModel
   let context: PatientContext
+  @State private var justSaved = false
   var body: some View {
     if context.age != nil || context.state != nil {
       Panel {
@@ -407,6 +408,16 @@ struct ContextPanel: View {
           }
           .pickerStyle(.menu).tint(.vault)
           Text("Only used for codes that usually apply to one sex. Findings never assume it.").font(.small).foregroundStyle(Color.ink3)
+        }
+        if model.sharingMatchesProfile {
+          if justSaved {
+            Text("Saved to your privacy profile. Future bills start with these choices.").font(.atkinson(16, .bold)).foregroundStyle(Color.coveredInk)
+          } else if model.shareAge || model.shareState || model.sex != nil {
+            Text("These choices came from your privacy profile.").font(.small).foregroundStyle(Color.ink2)
+          }
+        } else {
+          Button("Remember these choices for next time") { model.rememberSharing(); justSaved = true }
+            .font(.atkinson(16, .bold)).foregroundStyle(Color.vaultInk).underline()
         }
       }
     }

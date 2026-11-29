@@ -25,3 +25,24 @@ import Foundation
     #expect(!FileManager.default.fileExists(atPath: url.path))
   }
 }
+
+// Same as the web: the profile remembers which "share instead" switches to start with, never the values.
+struct SharingDefaultsTests {
+  @Test func savesChoicesNotValues() throws {
+    var p = PrivacyProfile()
+    p.shareAge = true; p.shareSex = .female
+    let json = String(data: try encodeProfile(p), encoding: .utf8)!
+    #expect(json.contains(#""sharing":{"age":true,"sex":"female"}"#))
+    let back = parseProfile(json.data(using: .utf8))
+    #expect(back.shareAge && !back.shareState && back.shareSex == .female)
+    #expect(!back.isEmpty)
+  }
+  @Test func readsTheWebFormatAndDropsJunk() {
+    let p = parseProfile(#"{"alwaysCover":[],"sharing":{"age":"yes","state":true,"sex":"robot"}}"#.data(using: .utf8))
+    #expect(!p.shareAge && p.shareState && p.shareSex == nil)
+  }
+  @Test func nothingSharedByDefault() {
+    let p = PrivacyProfile()
+    #expect(!p.shareAge && !p.shareState && p.shareSex == nil && p.isEmpty)
+  }
+}

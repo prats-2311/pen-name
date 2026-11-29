@@ -31,6 +31,9 @@ import PenNameEngine
   func forget(_ phrase: String) { update(PenNameEngine.forget(profile, phrase)) }
   func setCategory(_ cat: ProfileCategory, _ on: Bool) { update(PenNameEngine.setCategory(profile, cat, on)) }
   func forgetEverything() { update(PrivacyProfile()); showFirstSaveNotice = false }
+  func setSharing(age: Bool, state: Bool, sex: Sex?) {
+    var next = profile; next.shareAge = age; next.shareState = state; next.shareSex = sex; update(next)
+  }
 }
 
 struct ProfileView: View {
@@ -68,6 +71,23 @@ struct ProfileView: View {
           .font(.atkinson(17, .bold)).tint(.vault)
         Text("Every cover hides context from the review. If you cover provider names, the review can't spot a bill from the wrong provider.")
           .font(.small).foregroundStyle(Color.ink2)
+      }
+      Panel {
+        Text("Share instead, on future bills").font(.section)
+        Text("Start every bill with these switched on. Your phone works out the age and state from each bill; only the choice is saved.")
+          .font(.small).foregroundStyle(Color.ink2)
+        Toggle("Share my age, not my birth date", isOn: Binding(get: { p.shareAge }, set: { profiles.setSharing(age: $0, state: p.shareState, sex: p.shareSex) }))
+          .font(.atkinson(17, .bold)).tint(.vault)
+        Toggle("Share my state, not my address", isOn: Binding(get: { p.shareState }, set: { profiles.setSharing(age: p.shareAge, state: $0, sex: p.shareSex) }))
+          .font(.atkinson(17, .bold)).tint(.vault)
+        Picker("Sex for future bills", selection: Binding(get: { p.shareSex }, set: { profiles.setSharing(age: p.shareAge, state: p.shareState, sex: $0) })) {
+          Text("Don't share").tag(Sex?.none)
+          Text("Female").tag(Sex?.some(.female))
+          Text("Male").tag(Sex?.some(.male))
+          Text("Intersex").tag(Sex?.some(.intersex))
+        }
+        .pickerStyle(.menu).tint(.vault)
+        Text("You can still change any of these on each bill before it's sent.").font(.small).foregroundStyle(Color.ink3)
       }
       Text("IDs, SSNs, birth dates and contact details are always covered and can't be uncovered.").font(.small).foregroundStyle(Color.ink3)
       Button("Forget everything") { confirmForget = true }.buttonStyle(SecondaryButton()).disabled(p.isEmpty)
