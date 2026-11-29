@@ -27,7 +27,10 @@ private let datePattern = Pattern(#"\b(\d{1,2})/(\d{1,2})/(\d{4})\b"#)
 private let refPattern = Pattern(#"(?:Service Date|Date of Service|Billing Date|Statement Date|Admit Date)\s*[:#]?\s*(\d{1,2}/\d{1,2}/\d{4})"#, [.caseInsensitive])
 private let statePattern = Pattern(#",\s*([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?\s*$"#)
 
-private func parseDate(_ s: String) -> DateComponents? {
+private func parseDate(_ raw: String) -> DateComponents? {
+  // Scanned pages read 1 as l or I and 0 as O; fix those inside date-shaped text only.
+  let s = raw.replacingOccurrences(of: #"(?<=[\dlIoO/])[lI]|[lI](?=[\dlIoO/])"#, with: "1", options: .regularExpression)
+    .replacingOccurrences(of: #"(?<=[\d/])[oO]|[oO](?=[\d/])"#, with: "0", options: .regularExpression)
   guard let m = datePattern.firstMatch(s), let mo = Int(m[1] ?? ""), let d = Int(m[2] ?? ""), let y = Int(m[3] ?? ""),
         (1...12).contains(mo), (1...31).contains(d) else { return nil }
   return DateComponents(year: y, month: mo, day: d)

@@ -14,7 +14,9 @@ public func mergeDetections(_ text: String, rules: [Detection], model: [Detectio
       order.append(v)
     }
   }
-  let all = order.compactMap { byValue[$0] }.filter { !($0.type == .dateOfBirth && $0.source == .model && onlyOtherDates(text, $0.value)) }
+  let all = order.compactMap { byValue[$0] }
+    .filter { !($0.type == .dateOfBirth && $0.source == .model && onlyOtherDates(text, $0.value)) }
+    .filter { !($0.source == .model && onlyChargeCodes(text, $0.value)) }
   // Drop a value that only ever appears inside a longer detected value (the street line of a full address).
   return all.filter { d in !onlyInsideLonger(text, d.value, all.map(\.value).filter { $0.count > d.value.count && $0.contains(d.value) }) }
 }
@@ -44,5 +46,18 @@ private func onlyOtherDates(_ text: String, _ v: String) -> Bool {
     let lineStart = text[..<r.lowerBound].lastIndex(of: "\n").map { text.index(after: $0) } ?? text.startIndex
     let before = String(text[lineStart..<r.lowerBound].suffix(40))
     return otherDate.firstMatch(before) != nil
+  }
+}
+
+// The on-device model sometimes calls a billing code (D0120, CPT 99285, an NDC number) an ID. A value it alone found is
+// dropped when every occurrence is the code at the start of a priced charge line, so the charges stay readable.
+private let codePrefix = Pattern(#"^\s*(?:(?:CPT|HCPCS|CDT|NDC|RX)\s*)?$"#, [.caseInsensitive])
+private let priced = Pattern(#"\$[\d,]+\.\d{2}\s*$"#)
+
+private func onlyChargeCodes(_ text: String, _ v: String) -> Bool {
+  positions(text, v).allSatisfy { r in
+    let lineStart = text[..<r.lowerBound].lastIndex(of: "\n").map { text.index(after: $0) } ?? text.startIndex
+    let lineEnd = text[r.lowerBound...].firstIndex(of: "\n") ?? text.endIndex
+    return codePrefix.firstMatch(String(text[lineStart..<r.lowerBound])) != nil && priced.firstMatch(String(text[r.lowerBound..<lineEnd])) != nil
   }
 }

@@ -3,12 +3,12 @@ import Foundation
 // Deterministic local detector. Runs on every bill, with or without the on-device model,
 // so a model miss alone can never leak a detail. Same patterns as src/engine/rules.ts.
 private let labels: [(PiiType, String)] = [
-  (.personName, #"Patient(?: Name)?|Name|Guarantor|Responsible Party|Subscriber"#),
-  (.dateOfBirth, #"DOB|D\.O\.B\.?|Date of Birth|Birth ?Date"#),
+  (.personName, #"Patient(?: Name)?|Name|Guarantor|Responsible Party|Subscriber|Customer|Member(?![ \t]*(?:[Il1]D|#|No\b|Number))"#),
+  (.dateOfBirth, #"DOB|D\.O\.B\.?|Date [o0]f Birth|Birth ?[Dd]ate"#),
   (.ssn, #"SSN|Social Security(?: No\.?| Number)?"#),
-  (.insuranceId, #"Insurance ID|Member ID|Policy (?:ID|No\.?|#)|Subscriber ID|Group (?:ID|No\.?|#)"#),
+  (.insuranceId, #"Insurance [Il1]D|Member (?:[Il1]D|No\.?|Number)|Member ?#|Policy (?:[Il1]D|No\.?|#)|Subscriber [Il1]D|Group (?:[Il1]D|No\.?|#)|Cardholder [Il1]D|Card(?:holder)? (?:No\.?|#)"#),
   (.address, #"Address|Home Address|Mailing Address"#),
-  (.accountNumber, #"Account(?: No\.?| Number| ?#)?|Acct\.?(?: ?#)?|MRN|Medical Record(?: No\.?| Number| ?#)?|Patient ID|Claim (?:No\.?|Number|ID|#)|Claim ?#|Encounter(?: No\.?| Number| ID| ?#)?|Visit (?:No\.?|Number|ID|#)|Invoice (?:No\.?|Number|#)|Reference (?:No\.?|Number|#)|Driver'?s Licen[cs]e(?: No\.?| Number| ?#)?|Licen[cs]e (?:No\.?|Number|#)"#),
+  (.accountNumber, #"Account(?: No\.?| Number| ?#)?|Acct\.?(?: ?#)?|MRN|Medical Record(?: No\.?| Number| ?#)?|Patient ID|Claim (?:No\.?|Number|ID|#)|Claim ?#|Encounter(?: No\.?| Number| ID| ?#)?|Visit (?:No\.?|Number|ID|#)|Invoice (?:No\.?|Number|#)|Reference (?:No\.?|Number|#)|Driver'?s Licen[cs]e(?: No\.?| Number| ?#)?|Licen[cs]e (?:No\.?|Number|#)|Rx ?#|Rx (?:No\.?|Number)|Prescription (?:No\.?|Number|#)|Accession(?: No\.?| Number| ?#)?|Specimen (?:[Il1]D|No\.?|#)"#),
   (.phone, #"Phone|Tel\.?|Mobile|Cell|Fax"#),
   (.email, #"E-?mail"#),
 ]
@@ -16,8 +16,13 @@ private let otherLabels = #"Claim Date|Billing Date|Statement Date|Service Date|
 private let stop = "(?:" + labels.map(\.1).joined(separator: "|") + "|" + otherLabels + ")"
 private let value = #"[ \t]*[:#][ \t]*(\S(?:[^\n\t]*?\S)?)(?=[ \t]+"# + stop + #"[ \t]*[:#]|[ ]{2,}|\t|[ \t]*$)"#
 
+// Without a colon ("Patient Acct PT304111", "Group # GRP-1"), take only the next word, and only if it has a digit.
+private let bareValue = #"[ \t]+([A-Za-z-]*\d[\w./-]*)(?=[\s,.;]|$)"#
+// A priced line ("CPT 99285 ... $2,450.00") is a charge; the rules never look there.
+private let chargeLine = Pattern(#"\$[\d,]+\.\d{2}\s*$"#)
+
 private let labelPatterns: [(PiiType, Pattern)] = labels.map { type, label in
-  (type, Pattern(#"(?:^|[ \t]+|\|[ \t]*)(?:"# + label + ")" + value, [.caseInsensitive, .anchorsMatchLines]))
+  (type, Pattern(#"(?:^|[ \t]+|\|[ \t]*)(?:"# + label + ")(?:" + value + "|" + bareValue + ")", [.caseInsensitive, .anchorsMatchLines]))
 }
 private let freePatterns: [(PiiType, Pattern)] = [
   (.ssn, Pattern(#"\b\d{3}-\d{2}-\d{4}\b"#)),
@@ -29,8 +34,9 @@ private let freePatterns: [(PiiType, Pattern)] = [
 
 public func findByRules(_ text: String) -> [Detection] {
   var found: [Detection] = []
+  let notCharges = text.components(separatedBy: "\n").filter { chargeLine.firstMatch($0) == nil }.joined(separator: "\n")
   for (type, p) in labelPatterns {
-    for m in p.matches(text) { if let v = m[1] { found.append(Detection(type: type, value: v, source: .rules)) } }
+    for m in p.matches(notCharges) { if let v = m[1] ?? m[2] { found.append(Detection(type: type, value: v, source: .rules)) } }
   }
   for (type, p) in freePatterns {
     for m in p.matches(text) { if let v = m[0] { found.append(Detection(type: type, value: v, source: .rules)) } }

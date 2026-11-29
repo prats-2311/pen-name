@@ -1,0 +1,209 @@
+{
+  "summary": {
+    "engine": "rules+apple-foundation-models (iPhone simulator)",
+    "bills": 12,
+    "piiValues": 90,
+    "piiRecallPct": 100,
+    "billsFullyProtected": 12,
+    "chargeLinesIntactPct": 100,
+    "deviceChecks": {
+      "duplicateRecall": "3/3",
+      "totalMismatchRecall": "1/2",
+      "falsePositives": 0
+    },
+    "byLayout": {
+      "P": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 3,
+        "bills": 3
+      },
+      "T": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 3,
+        "bills": 3
+      },
+      "S": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 3,
+        "bills": 3
+      },
+      "L": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 3,
+        "bills": 3
+      }
+    },
+    "byType": {
+      "PERSON_NAME": "15/15",
+      "DATE_OF_BIRTH": "12/12",
+      "ADDRESS": "24/24",
+      "PHONE": "9/9",
+      "ACCOUNT_NUMBER": "12/12",
+      "INSURANCE_ID": "12/12",
+      "EMAIL": "3/3",
+      "SSN": "3/3"
+    },
+    "nanoErrors": 0,
+    "medianLocalMs": 1598,
+    "generatedAt": "2026-11-29T13:36:44.215Z",
+    "platform": "iOS 27.2 simulator on Apple silicon Mac"
+  },
+  "scores": [
+    {
+      "id": "H2-P01",
+      "layout": "P",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1486
+    },
+    {
+      "id": "H2-T02",
+      "layout": "T",
+      "piiTotal": 9,
+      "piiCovered": 9,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1633
+    },
+    {
+      "id": "H2-S03",
+      "layout": "S",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1765
+    },
+    {
+      "id": "H2-L04",
+      "layout": "L",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1204
+    },
+    {
+      "id": "H2-P05",
+      "layout": "P",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1228
+    },
+    {
+      "id": "H2-T06",
+      "layout": "T",
+      "piiTotal": 9,
+      "piiCovered": 9,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1598
+    },
+    {
+      "id": "H2-S07",
+      "layout": "S",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1704
+    },
+    {
+      "id": "H2-L08",
+      "layout": "L",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1129
+    },
+    {
+      "id": "H2-P09",
+      "layout": "P",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1241
+    },
+    {
+      "id": "H2-T10",
+      "layout": "T",
+      "piiTotal": 9,
+      "piiCovered": 9,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1841
+    },
+    {
+      "id": "H2-S11",
+      "layout": "S",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1674
+    },
+    {
+      "id": "H2-L12",
+      "layout": "L",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+model",
+      "localMs": 1245
+    }
+  ]
+}

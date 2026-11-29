@@ -1,0 +1,396 @@
+{
+  "summary": {
+    "engine": "rules",
+    "bills": 15,
+    "piiValues": 120,
+    "piiRecallPct": 70.8,
+    "billsFullyProtected": 0,
+    "chargeLinesIntactPct": 100,
+    "deviceChecks": {
+      "duplicateRecall": "4/4",
+      "totalMismatchRecall": "3/3",
+      "falsePositives": 0
+    },
+    "byLayout": {
+      "F": {
+        "piiRecallPct": 87.5,
+        "billsFullyProtected": 0,
+        "bills": 5
+      },
+      "G": {
+        "piiRecallPct": 50,
+        "billsFullyProtected": 0,
+        "bills": 5
+      },
+      "H": {
+        "piiRecallPct": 75,
+        "billsFullyProtected": 0,
+        "bills": 5
+      }
+    },
+    "byType": {
+      "PERSON_NAME": "0/15",
+      "DATE_OF_BIRTH": "5/15",
+      "SSN": "15/15",
+      "INSURANCE_ID": "10/15",
+      "ADDRESS": "30/30",
+      "ACCOUNT_NUMBER": "10/15",
+      "PHONE": "15/15"
+    },
+    "nanoErrors": 0,
+    "medianLocalMs": 0,
+    "generatedAt": "2026-11-29T13:37:24.875Z"
+  },
+  "scores": [
+    {
+      "id": "HOLD-01",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 7,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Imani Brooks"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 10
+    },
+    {
+      "id": "HOLD-02",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 4,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Felix Romero"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "07/23/1970"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "MEM54691342"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "PT308222"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 2
+    },
+    {
+      "id": "HOLD-03",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Sofia Marchetti"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "12/01/1995"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-04",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 7,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Arjun Malhotra"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-05",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 4,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Leah Goldberg"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "09/17/1961"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "MEM61728355"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "PT320555"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-06",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Mateo Silva"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "05/04/1999"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-07",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 7,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Chloe Anderson"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-08",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 4,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Yusuf Karim"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "01/19/1967"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "MEM68765368"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "PT332888"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-09",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Tessa Morgan"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "08/26/1991"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-10",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 7,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Hugo Lindqvist"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-11",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 4,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Naomi Clarke"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "06/02/1988"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "MEM75802381"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "PT345221"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-12",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Diego Navarro"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "10/31/1965"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-13",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 7,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Ruth Abernathy"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-14",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 4,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Kofi Mensah"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "07/12/1993"
+        },
+        {
+          "type": "INSURANCE_ID",
+          "value": "MEM82839394"
+        },
+        {
+          "type": "ACCOUNT_NUMBER",
+          "value": "PT357554"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "HOLD-15",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Freya Holm"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "12/24/1980"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    }
+  ]
+}

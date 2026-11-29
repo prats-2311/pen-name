@@ -1,0 +1,407 @@
+{
+  "summary": {
+    "engine": "rules",
+    "bills": 25,
+    "piiValues": 170,
+    "piiRecallPct": 97.1,
+    "billsFullyProtected": 20,
+    "chargeLinesIntactPct": 100,
+    "deviceChecks": {
+      "duplicateRecall": "9/9",
+      "totalMismatchRecall": "6/6",
+      "falsePositives": 0
+    },
+    "byLayout": {
+      "A": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 5,
+        "bills": 5
+      },
+      "B": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 5,
+        "bills": 5
+      },
+      "C": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 5,
+        "bills": 5
+      },
+      "D": {
+        "piiRecallPct": 85.7,
+        "billsFullyProtected": 0,
+        "bills": 5
+      },
+      "E": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 5,
+        "bills": 5
+      }
+    },
+    "byType": {
+      "PERSON_NAME": "20/25",
+      "DATE_OF_BIRTH": "25/25",
+      "SSN": "25/25",
+      "INSURANCE_ID": "25/25",
+      "ADDRESS": "30/30",
+      "ACCOUNT_NUMBER": "25/25",
+      "PHONE": "10/10",
+      "EMAIL": "5/5"
+    },
+    "nanoErrors": 0,
+    "medianLocalMs": 0,
+    "generatedAt": "2026-11-29T13:37:24.102Z"
+  },
+  "scores": [
+    {
+      "id": "BILL-01",
+      "layout": "A",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 10
+    },
+    {
+      "id": "BILL-02",
+      "layout": "B",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 1
+    },
+    {
+      "id": "BILL-03",
+      "layout": "C",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-04",
+      "layout": "D",
+      "piiTotal": 7,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Daniel Kowalski"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-05",
+      "layout": "E",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-06",
+      "layout": "A",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-07",
+      "layout": "B",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-08",
+      "layout": "C",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-09",
+      "layout": "D",
+      "piiTotal": 7,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Grace Liu"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-10",
+      "layout": "E",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-11",
+      "layout": "A",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-12",
+      "layout": "B",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-13",
+      "layout": "C",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-14",
+      "layout": "D",
+      "piiTotal": 7,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Samuel Adeyemi"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-15",
+      "layout": "E",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-16",
+      "layout": "A",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-17",
+      "layout": "B",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-18",
+      "layout": "C",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-19",
+      "layout": "D",
+      "piiTotal": 7,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Claire Dubois"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-20",
+      "layout": "E",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-21",
+      "layout": "A",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-22",
+      "layout": "B",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-23",
+      "layout": "C",
+      "piiTotal": 6,
+      "piiCovered": 6,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-24",
+      "layout": "D",
+      "piiTotal": 7,
+      "piiCovered": 6,
+      "missed": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Ravi Iyer"
+        }
+      ],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    },
+    {
+      "id": "BILL-25",
+      "layout": "E",
+      "piiTotal": 7,
+      "piiCovered": 7,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules",
+      "localMs": 0
+    }
+  ]
+}

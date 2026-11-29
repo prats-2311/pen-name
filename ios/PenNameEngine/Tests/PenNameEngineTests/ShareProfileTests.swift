@@ -219,3 +219,43 @@ struct MoreIdentifierTests {
     #expect(!values.contains { $0.contains("11/04/2026") || $0.contains("99285") })
   }
 }
+
+// Same cases as src/engine/formats.test.ts.
+struct FormatFixTests {
+  @Test func labelsTheRulesMissed() {
+    let text = """
+    Rx#: RX5550123   Prescriber: Dr. Kim
+    BIN 610014   Cardholder ID ZK4410982
+    Subscriber ID ZK4410982   Group # GRP-77001
+    Accession #: ACC-0991234   Specimen ID: SP44012
+    Member lD: ZK44 109 82   Date 0f Birth: 0l/23/l975
+    MEMBER: JUNE ALVAREZ
+    Patient Acct PT998877   Member # MEM44556677
+    """
+    let values = findByRules(text).map(\.value)
+    for v in ["RX5550123", "ZK4410982", "GRP-77001", "ACC-0991234", "SP44012", "ZK44 109 82", "0l/23/l975", "JUNE ALVAREZ", "PT998877", "MEM44556677"] {
+      #expect(values.contains(v), "\(v)")
+    }
+    let sentence = findByRules("Please reference account PT312333 or call us from 503-555-0133.").map(\.value)
+    #expect(sentence.contains("PT312333") && !sentence.contains { $0.contains("or call") })
+  }
+  @Test func chargeLinesStayVisible() {
+    let bill = "D0120 Periodic Oral Evaluation $65.00\nNDC 00093-7146-56 Atorvastatin 20mg Tab #30 $45.00\nCPT 99442 Telehealth Encounter 20 min $90.00\nPatient: June Alvarez"
+    #expect(findByRules(bill).map(\.value) == ["June Alvarez"])
+    let model = [Detection(type: .accountNumber, value: "D0120", source: .model), Detection(type: .accountNumber, value: "00093-7146-56", source: .model),
+                 Detection(type: .personName, value: "June Alvarez", source: .model)]
+    #expect(mergeDetections(bill, rules: [], model: model).map(\.value) == ["June Alvarez"])
+  }
+  @Test func dentalAndPharmacyChecks() {
+    let dental = checkBill("D0120 Periodic Oral Evaluation $65.00\nD1110 Prophylaxis, Adult $110.00\nD0120 Periodic Oral Evaluation $65.00\n\nTOTAL DUE $240.00")
+    #expect(dental.contains { $0.issue.hasPrefix("Same code") } && !dental.contains { $0.issue.hasPrefix("Total") })
+    let ok = "NDC 00093-7146-56 Atorvastatin 20mg Tab #30 $45.00\nDispensing Fee $12.00\n\nTOTAL DUE $57.00"
+    #expect(!checkBill(ok).contains { $0.issue.hasPrefix("Total") })
+    #expect(checkBill(ok.replacingOccurrences(of: "$57.00", with: "$132.00")).contains { $0.issue.hasPrefix("Total") })
+    #expect(!checkBill("CPT 99214 Office Visit, Established Billed $210.00\n\nYOU MAY OWE $40.00").contains { $0.issue.hasPrefix("Total") })
+  }
+  @Test func scannedDateAge() {
+    let c = deriveContext("Service Date: 11/02/2026", [Detection(type: .dateOfBirth, value: "0l/23/l975", source: .rules)])
+    #expect(c.age == .years(51))
+  }
+}
