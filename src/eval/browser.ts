@@ -60,7 +60,9 @@ const dl = document.getElementById('dl') as HTMLAnchorElement;
 const deps = { nanoAvailable, nanoFindPii, cloudAudit: async () => { throw new Error('eval never calls the cloud'); } };
 
 type EvalSet = 'dev' | 'heldout' | 'heldout2';
-const FILES: Record<EvalSet, string> = { dev: 'results-rules-nano.json', heldout: 'heldout-rules-nano.json', heldout2: 'heldout2-rules-nano.json' };
+// ?model=gemma4 saves a run on Chrome's Gemma 4 (Gemini Nano 4) model to its own files, next to the Nano v3 ones.
+const MODEL = new URLSearchParams(location.search).get('model') === 'gemma4' ? '-gemma4' : '';
+const FILES: Record<EvalSet, string> = { dev: `results-rules-nano${MODEL}.json`, heldout: `heldout-rules-nano${MODEL}.json`, heldout2: `heldout2-rules-nano.after-fixes${MODEL}.json` };
 
 async function run(set: EvalSet, keepLog = false): Promise<boolean> {
   if (!keepLog) out.textContent = '';
@@ -77,7 +79,7 @@ async function run(set: EvalSet, keepLog = false): Promise<boolean> {
     scores.push(s);
     out.textContent += `${s.id} [${s.layout}] ${s.piiCovered}/${s.piiTotal} covered, ${s.localMs} ms${s.missed.length ? ' MISSED ' + JSON.stringify(s.missed) : ''}${s.localError ? ' ERROR ' + s.localError : ''}\n`;
   }
-  const summary = summarize('rules+nano', bills, scores);
+  const summary = summarize(MODEL ? 'rules+nano4-gemma4' : 'rules+nano', bills, scores);
   out.textContent += `\n${set}: ${summary.piiRecallPct}% covered, ${summary.billsFullyProtected}/${summary.bills} bills\n\n`;
   console.log('[eval]', set, summary);
   const body = JSON.stringify({ summary, scores }, null, 2) + '\n';
