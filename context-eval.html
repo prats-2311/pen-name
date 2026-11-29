@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Share a little: A/B test · Pen Name</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; color: #161b22; background: #f7f6f2; }
+    table { border-collapse: collapse; margin-top: 12px; } td, th { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+    button { font: inherit; padding: 8px 16px; }
+  </style>
+</head>
+<body>
+  <h1>Share a little: does sharing age, state and sex give better reviews?</h1>
+  <p>Dev-only page. Runs each synthetic bill through the real cloud review twice: arm A shares nothing, arm B shares age, state and sex. Never part of the production build.</p>
+  <button id="run">Run the test</button>
+  <pre id="log"></pre>
+  <div id="out"></div>
+  <script type="module" src="/src/eval/contextRunner.ts"></script>
+</body>
+</html>

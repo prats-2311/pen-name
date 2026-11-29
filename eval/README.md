@@ -38,3 +38,31 @@ npx tsx eval/run-rules.ts heldout    # rules only, held-out set     -> eval/held
 npm run dev, open /eval.html in Chrome with Gemini Nano, run both, save the downloaded JSON here
 npx tsx eval/export-bills.ts; run the iOS app with `-eval heldout` / `-eval dev`; npx tsx eval/score-ios.ts <console log> heldout|dev
 ```
+
+## "Share a little" A/B test (2026-11-29)
+
+Does sharing age, state and sex (instead of birth date and address) make the review better? 15 synthetic bills
+(`src/eval/contextBills.ts`), each sent twice through the real Firebase AI Logic cloud review
+(`gemini-3.5-flash-lite`, set by Remote Config), 2 repetitions per arm, 60 reviews, 0 errors. Arm A shares nothing;
+arm B shares age, state and sex. Runner: `context-eval.html` (dev server only). Raw findings: `eval/context-ab.json`.
+Scored by `src/eval/contextScore.ts` (tested), then every flagged run was read by hand.
+
+| | Arm A: nothing shared | Arm B: age, state, sex shared |
+|---|---|---|
+| Free screenings flagged by Gemini (6 bills × 2) | 1 of 12 | 8 of 12 |
+| Free screenings in the letter (Gemini + the device's own check) | 1 of 12 | 12 of 12 |
+| Sex-mismatched codes flagged (2 bills × 2) | 0 of 4 | 4 of 4 |
+| Sex control (correct code): false alarms | 0 of 2 | 0 of 2 |
+| Duplicate charge still caught (control) | 2 of 2 | 2 of 2 |
+| Clean bill: false alarms (control) | 0 of 2 | 0 of 2 |
+| Screening at the wrong age called "usually free" (3 bills × 2, see note) | 0 of 6 | 2 of 6 |
+| Device check: wrong-age false alarms | 0 of 8 | 0 of 8 |
+
+Manual review notes:
+- The 2 arm-B false alarms are both the bone-density scan for a 52-year-old woman (recommended from 65); Gemini hedged
+  ("may be covered … depending on your plan"), but it is still a claim the bill does not support.
+- The 81-year-old's screening colonoscopy (NEG-4) was flagged in **both** arms. The automatic scorer counts it as a false
+  alarm, but the label is debatable: Medicare covers screening colonoscopies without an upper age limit. It is left out
+  of the wrong-age row above (the scorer's raw count, 2/8 vs 4/8, is in the JSON).
+- Arm B's two misses (61-year-old's mammogram, 52-year-old's FIT test) came back with no findings at all.
+- Small set, one model, synthetic bills: this shows the direction, not a rate to quote for real bills.
