@@ -45,6 +45,7 @@ struct RootView: View {
   private func autoflow() async {
     let args = ProcessInfo.processInfo.arguments
     if let i = args.firstIndex(of: "-eval"), args.indices.contains(i + 1) { await runEval(args[i + 1]); return }
+    if let i = args.firstIndex(of: "-photoeval"), args.indices.contains(i + 1) { await runPhotoEval(args[i + 1]); return }
     if args.contains("-profile") { model.step = .profile; return }
     // `-shareflow add|covered|copy|reply` walks the safe-copy path with the sample bill and insurance letter.
     if let i = args.firstIndex(of: "-shareflow"), args.indices.contains(i + 1) {
@@ -106,6 +107,28 @@ struct RootView: View {
       if let data = try? JSONSerialization.data(withJSONObject: row), let line = String(data: data, encoding: .utf8) { print("[eval] \(line)") }
     }
     print("[eval-done]")
+  }
+
+  /// The full photo path on the phone: Apple Vision reads each eval photo, then the on-device engine covers the details.
+  /// `dir` is the repo's eval/photos folder (the simulator can read it from the Mac). Never calls the cloud.
+  private func runPhotoEval(_ dir: String) async {
+    struct Entry: Decodable { let id: String; let file: String }
+    guard let data = FileManager.default.contents(atPath: dir + "/manifest.json"),
+          let entries = try? JSONDecoder().decode([Entry].self, from: data) else { print("[photo] missing manifest"); return }
+    for e in entries {
+      let t0 = Date()
+      var row: [String: Any] = ["id": e.id]
+      if let img = UIImage(contentsOfFile: dir + "/" + e.file) {
+        do {
+          let text = try await readBill(img)
+          let p = await prepare(text, model.deps)
+          row["transcript"] = text; row["safeText"] = p.safeText
+        } catch { row["error"] = "\(error)" }
+      } else { row["error"] = "could not open image" }
+      row["readMs"] = Int(Date().timeIntervalSince(t0) * 1000)
+      if let d = try? JSONSerialization.data(withJSONObject: row), let line = String(data: d, encoding: .utf8) { print("[photo] \(line)") }
+    }
+    print("[photo-done]")
   }
   #endif
 }
