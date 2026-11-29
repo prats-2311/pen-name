@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { addCover, runScan, setContext, uncover, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
+import { addCover, runScan, setContext, uncover, withAge, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
 import { forget, loadProfile, remember, saveProfile, setSharing, sharingChoices, PROFILE_KEY, type PrivacyProfile } from './engine/profile';
 import {
+  HISTORY_KEY,
   addRecord,
   clearHistory,
   loadHistory,
@@ -10,7 +11,14 @@ import {
   saveHistory,
   type CheckRecord,
 } from './engine/history';
-import type { ContextChoices, Sex } from './engine/context';
+import {
+  isLocked,
+  loadLocked,
+  lockedKey,
+  saveLocked,
+  type HistoryKey,
+} from './engine/historyLock';
+import { numericAge, type ContextChoices, type Sex } from './engine/context';
 import type { ModelConfig } from './engine/config';
 import { SAMPLE_BILLS, drawBillImage, type SampleBill } from './samples/bills';
 import { Landing } from './screens/Landing';
@@ -132,7 +140,11 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [profileReturnScreen, setProfileReturnScreen] = useState<ScreenId>('landing');
   const [historyReturnScreen, setHistoryReturnScreen] = useState<ScreenId>('landing');
   const [profile, setProfile] = useState<PrivacyProfile>(() => loadProfile(deviceStorage));
-  const [history, setHistory] = useState<CheckRecord[]>(() => loadHistory(deviceStorage));
+  const [historyLocked, setHistoryLocked] = useState<boolean>(() => isLocked(deviceStorage));
+  const [historyKey, setHistoryKey] = useState<HistoryKey | null>(null);
+  const [history, setHistory] = useState<CheckRecord[]>(() =>
+    isLocked(deviceStorage) ? [] : loadHistory(deviceStorage)
+  );
   const [savedRecordId, setSavedRecordId] = useState<string | null>(null);
   const [billMeta, setBillMeta] = useState<{ title: string; printedTotal?: string }>({
     title: 'Your bill',
@@ -189,6 +201,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [perBillUncovers, setPerBillUncovers] = useState<string[]>([]);
   const [contextOn, setContextOn] = useState<ContextChoices>({});
   const [contextSex, setContextSex] = useState<Sex | undefined>(undefined);
+  const [correctedAge, setCorrectedAge] = useState<number | null>(null);
 
   const [sending, setSending] = useState(false);
   const [thoughts, setThoughts] = useState('');
@@ -249,9 +262,13 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const adjustedPrepared: Prepared | null = coveredPrepared
     ? perBillUncovers.reduce((acc, phrase) => uncover(acc, phrase), coveredPrepared)
     : null;
-  const prepared: Prepared | null = adjustedPrepared
+  const contextedPrepared: Prepared | null = adjustedPrepared
     ? setContext(adjustedPrepared, contextOn, contextSex)
     : null;
+  const prepared: Prepared | null =
+    contextedPrepared && correctedAge !== null
+      ? withAge(contextedPrepared, correctedAge)
+      : contextedPrepared;
 
   canRenderRef.current = (target: ScreenId): boolean => {
     if (
@@ -427,6 +444,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setShowFirstSaveNotice(false);
     setContextOn({});
     setContextSex(undefined);
+    setCorrectedAge(null);
     setSending(false);
     setSendError(null);
     setResult(null);
@@ -436,7 +454,28 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setLocalStepTimes({ readStatus: 'pending', coverStatus: 'pending', checkStatus: 'pending' });
   };
 
-  const handleKeepCurrentCheck = () => {
+  const handleUnlockHistory = async (passcode: string) => {
+    const k = await lockedKey(passcode, deviceStorage.getItem(HISTORY_KEY));
+    const list = await loadLocked(deviceStorage, k);
+    setHistoryKey(k);
+    setHistoryLocked(true);
+    setHistory(list);
+  };
+
+  const handleLockHistory = async (passcode: string) => {
+    const k = await lockedKey(passcode);
+    await saveLocked(deviceStorage, history, k);
+    setHistoryKey(k);
+    setHistoryLocked(true);
+  };
+
+  const handleRemoveHistoryLock = () => {
+    saveHistory(deviceStorage, history, { removeLock: true });
+    setHistoryKey(null);
+    setHistoryLocked(false);
+  };
+
+  const handleKeepCurrentCheck = async (passcode?: string) => {
     if (!prepared || !result || savedRecordId) return;
     const rec = makeRecord({
       title: billMeta.title,
@@ -445,15 +484,34 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       letter: result.letter,
       tokenMap: prepared.tokenMap,
     });
+    if (historyLocked) {
+      let k = historyKey;
+      let baseList = history;
+      if (!k) {
+        if (!passcode) throw new Error('Enter your passcode to keep this check.');
+        k = await lockedKey(passcode, deviceStorage.getItem(HISTORY_KEY));
+        baseList = await loadLocked(deviceStorage, k);
+        setHistoryKey(k);
+      }
+      const next = addRecord(baseList, rec);
+      await saveLocked(deviceStorage, next, k);
+      setHistory(next);
+      setSavedRecordId(rec.id);
+      return;
+    }
     const next = addRecord(history, rec);
     saveHistory(deviceStorage, next);
     setHistory(next);
     setSavedRecordId(rec.id);
   };
 
-  const handleDeleteHistoryOne = (id: string) => {
+  const handleDeleteHistoryOne = async (id: string) => {
     const next = removeRecord(history, id);
-    saveHistory(deviceStorage, next);
+    if (historyLocked && historyKey) {
+      await saveLocked(deviceStorage, next, historyKey);
+    } else {
+      saveHistory(deviceStorage, next);
+    }
     setHistory(next);
     if (savedRecordId === id) setSavedRecordId(null);
   };
@@ -461,6 +519,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const handleDeleteHistoryAll = () => {
     clearHistory(deviceStorage);
     setHistory([]);
+    setHistoryKey(null);
+    setHistoryLocked(false);
     setSavedRecordId(null);
   };
 
@@ -608,6 +668,11 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     return (
       <HistoryScreen
         records={history}
+        isLocked={historyLocked}
+        isUnlocked={Boolean(historyKey)}
+        onUnlock={handleUnlockHistory}
+        onLock={handleLockHistory}
+        onRemoveLock={handleRemoveHistoryLock}
         onDeleteOne={handleDeleteHistoryOne}
         onDeleteAll={handleDeleteHistoryAll}
         onBack={() => goBack(historyReturnScreen)}
@@ -621,6 +686,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       <ProfileScreen
         profile={profile}
         historyCount={history.length}
+        historyLocked={historyLocked && !historyKey}
         onSave={persistProfile}
         onOpenHistory={() => openHistoryFrom('profile')}
         onBack={() => goBack(profileReturnScreen)}
@@ -633,6 +699,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
       <Landing
         result={result}
         historyCount={history.length}
+        historyLocked={historyLocked && !historyKey}
         onCheckBill={() => navigate('add')}
         onTrySample={() => navigate('add')}
         onTakeToAnyAi={() => navigate('share-add')}
@@ -700,6 +767,10 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onUpdateContext={(nextPrepared) => {
           setContextOn(nextPrepared.contextOn);
           setContextSex(nextPrepared.context.sex);
+          if (nextPrepared.context.ageCorrected) {
+            const parsedAge = numericAge(nextPrepared.context.age);
+            if (parsedAge !== undefined) setCorrectedAge(parsedAge);
+          }
         }}
         onRememberSharing={() => persistProfile(setSharing(profile, contextOn, contextSex))}
         onBack={() => goBack('device')}
@@ -747,6 +818,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         result={result}
         telemetry={telemetry}
         savedRecordId={savedRecordId}
+        historyLocked={historyLocked}
+        historyNeedsPasscode={historyLocked && !historyKey}
         onKeepCheck={handleKeepCurrentCheck}
         onOpenHistory={() => openHistoryFrom('letter')}
         onBack={() => goBack('findings')}

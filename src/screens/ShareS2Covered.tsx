@@ -272,6 +272,19 @@ export function ShareS2Covered({
         context={bundle.context}
         contextOn={bundle.contextOn}
         onChange={(choices, sex) => onUpdateBundle(setShareContext(bundle, choices, sex))}
+        onSaveAge={(age) => {
+          if (!Number.isInteger(age) || age < 0 || age > 129) {
+            throw new Error('Enter an age between 0 and 129.');
+          }
+          onUpdateBundle({
+            ...bundle,
+            context: {
+              ...bundle.context,
+              age: age >= 90 ? '90 or older' : age,
+              ageCorrected: true,
+            },
+          });
+        }}
       />
 
       <div className="mt-7 flex flex-col gap-3">

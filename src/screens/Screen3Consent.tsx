@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { outgoing, setContext, type Prepared, type ScanResult } from '../engine/pipeline';
+import { outgoing, setContext, withAge, type Prepared, type ScanResult } from '../engine/pipeline';
 import { contextLine } from '../engine/context';
 import { sharingChoices, type PrivacyProfile } from '../engine/profile';
 import { Button } from '../ui/Button';
@@ -200,6 +200,7 @@ export function Screen3Consent({
         context={prepared.context}
         contextOn={prepared.contextOn}
         onChange={(choices, sex) => onUpdateContext(setContext(prepared, choices, sex))}
+        onSaveAge={(age) => onUpdateContext(withAge(prepared, age))}
         saved={sharingChoices(profile)}
         onRemember={onRememberSharing}
       />

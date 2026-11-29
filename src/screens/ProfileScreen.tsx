@@ -19,12 +19,14 @@ import { isModifiedClick } from '../ui/routes';
 export function ProfileScreen({
   profile,
   historyCount = 0,
+  historyLocked = false,
   onSave,
   onOpenHistory,
   onBack,
 }: {
   profile: PrivacyProfile;
   historyCount?: number;
+  historyLocked?: boolean;
   onSave: (next: PrivacyProfile) => void;
   onOpenHistory?: () => void;
   onBack: () => void;
@@ -259,7 +261,9 @@ export function ProfileScreen({
       <Card className="mt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[17px] font-bold text-ink">
-            Your past checks: {historyCount} saved
+            {historyLocked
+              ? 'Your past checks: locked on this device'
+              : `Your past checks: ${historyCount} saved`}
           </span>
           {onOpenHistory && (
             <a

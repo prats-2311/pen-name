@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Prepared, ScanResult } from '../engine/pipeline';
 import { DEVICE_FINDINGS_INTRO } from '../engine/letter';
+import { WrongPasscodeError } from '../engine/historyLock';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Notice } from '../ui/Notice';
@@ -59,6 +60,8 @@ export function Screen5Letter({
   result,
   telemetry,
   savedRecordId,
+  historyLocked = false,
+  historyNeedsPasscode = false,
   onKeepCheck,
   onOpenHistory,
   onBack,
@@ -70,7 +73,9 @@ export function Screen5Letter({
   result: ScanResult;
   telemetry: RunTelemetry;
   savedRecordId?: string | null;
-  onKeepCheck?: () => void;
+  historyLocked?: boolean;
+  historyNeedsPasscode?: boolean;
+  onKeepCheck?: (passcode?: string) => Promise<void> | void;
   onOpenHistory?: () => void;
   onBack: () => void;
   onStartOver: () => void;
@@ -83,6 +88,9 @@ export function Screen5Letter({
   const [viewMode, setViewMode] = useState<'filled' | 'cloud'>(reducedMotion ? 'filled' : 'cloud');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const [passcode, setPasscode] = useState('');
+  const [keeping, setKeeping] = useState(false);
+  const [keepError, setKeepError] = useState<string | null>(null);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -129,6 +137,24 @@ export function Screen5Letter({
 
   const handlePrint = () => {
     window.print?.();
+  };
+
+  const handleKeepSubmit = async () => {
+    if (!onKeepCheck) return;
+    setKeepError(null);
+    setKeeping(true);
+    try {
+      await onKeepCheck(historyLocked && historyNeedsPasscode ? passcode : undefined);
+      setPasscode('');
+    } catch (err) {
+      if (err instanceof WrongPasscodeError) {
+        setKeepError("That passcode doesn't open these checks.");
+      } else {
+        setKeepError(err instanceof Error ? err.message : String(err));
+      }
+    } finally {
+      setKeeping(false);
+    }
   };
 
   return (
@@ -213,12 +239,39 @@ export function Screen5Letter({
         <Card data-print-hide className="mt-5">
           <h2 className="m-0 text-[19px] font-bold text-ink">Keep this check on this device?</h2>
           <p className="mt-1.5 mb-0 text-[16px] leading-relaxed text-ink-2">
-            Saves the date, what was flagged and your letter, in this browser on this computer only. It isn&apos;t encrypted, and anyone using this browser could open it. The bill itself is never saved.
+            {historyLocked
+              ? 'Saves the date, what was flagged and your letter, encrypted with your passcode on this computer.'
+              : "Saves the date, what was flagged and your letter, in this browser on this computer only. It isn't encrypted, and anyone using this browser could open it. The bill itself is never saved. You can lock your past checks with a passcode."}
           </p>
           {!savedRecordId ? (
-            <div className="mt-3.5">
-              <Button variant="secondary" onClick={onKeepCheck}>
-                Keep it
+            <div className="mt-3.5 flex flex-col gap-3">
+              {historyLocked && historyNeedsPasscode && (
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="step5-keep-passcode" className="text-[16px] font-bold text-ink">
+                    Passcode
+                  </label>
+                  <input
+                    id="step5-keep-passcode"
+                    name="step5-keep-passcode"
+                    type="password"
+                    autoComplete="current-password"
+                    value={passcode}
+                    onChange={(e) => setPasscode(e.target.value)}
+                    className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
+                  />
+                </div>
+              )}
+              {keepError && (
+                <Notice tone="error">
+                  {keepError}
+                </Notice>
+              )}
+              <Button variant="secondary" onClick={handleKeepSubmit} disabled={keeping}>
+                {keeping
+                  ? historyLocked && historyNeedsPasscode
+                    ? 'Unlocking…'
+                    : 'Saving…'
+                  : 'Keep it'}
               </Button>
             </div>
           ) : (

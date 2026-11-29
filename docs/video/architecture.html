@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pen Name — Hybrid AI Architecture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap"
+    />
+    <style>
+      :root {
+        --ground: #FBF9F5;
+        --surface: #FFFFFF;
+        --ink: #14181F;
+        --ink-2: #4A515E;
+        --ink-3: #646D7C;
+        --line: #E2DDD3;
+        --vault: #1E40AF;
+        --vault-tint: #EEF2FF;
+        --vault-ink: #1E3A8A;
+        --covered: #115E48;
+        --covered-tint: #E6F4EE;
+        --covered-ink: #0F513E;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: 'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .canvas {
+        width: 1920px;
+        height: 1080px;
+        padding: 64px 72px 52px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--ground);
+      }
+      .top-bar {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        border-bottom: 2px solid var(--line);
+        padding-bottom: 20px;
+      }
+      .brand {
+        font-size: 36px;
+        font-weight: 800;
+        color: var(--vault);
+        letter-spacing: -0.02em;
+      }
+      .headline {
+        font-size: 30px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .flow-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 210px 0.9fr 170px 1fr;
+        align-items: center;
+        gap: 0;
+        margin-top: 12px;
+      }
+      .column {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 22px;
+        padding: 34px 32px;
+        min-height: 610px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .column.device {
+        border-color: var(--covered);
+        border-top-width: 8px;
+      }
+      .column.bridge {
+        border-color: var(--vault);
+        border-top-width: 8px;
+      }
+      .column.cloud {
+        border-color: var(--vault);
+        border-top-width: 8px;
+      }
+      .col-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 16px;
+      }
+      .device .col-badge {
+        background: var(--covered-tint);
+        color: var(--covered-ink);
+      }
+      .bridge .col-badge, .cloud .col-badge {
+        background: var(--vault-tint);
+        color: var(--vault-ink);
+      }
+      .col-title {
+        margin: 0 0 22px;
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+      }
+      .step-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .step-item {
+        background: var(--ground);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 20px;
+        font-size: 22px;
+        line-height: 1.38;
+        font-weight: 500;
+        color: var(--ink);
+      }
+      .step-item strong {
+        display: block;
+        font-size: 23px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .arrow-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 12px;
+        text-align: center;
+      }
+      .arrow-label {
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.32;
+        color: var(--covered-ink);
+        background: var(--covered-tint);
+        border: 1.5px solid var(--covered);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      .arrow-label.vault {
+        color: var(--vault-ink);
+        background: var(--vault-tint);
+        border-color: var(--vault);
+      }
+      .return-band {
+        margin-top: 22px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: var(--surface);
+        border: 2px solid var(--covered);
+        border-radius: 18px;
+        padding: 20px 32px;
+      }
+      .return-tag {
+        background: var(--covered-tint);
+        color: var(--covered-ink);
+        font-size: 21px;
+        font-weight: 800;
+        padding: 8px 18px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .return-text {
+        font-size: 25px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 2px solid var(--line);
+        padding-top: 18px;
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--ink-2);
+      }
+      .token-chip {
+        display: inline-block;
+        background: var(--covered-tint);
+        color: var(--covered-ink);
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <header class="top-bar">
+        <div class="brand">Pen Name</div>
+        <div class="headline">Hybrid AI architecture — private details stay on your device</div>
+      </header>
+
+      <main>
+        <div class="flow-grid">
+          <section class="column device">
+            <div>
+              <span class="col-badge">Step 1 · Local only</span>
+              <h2 class="col-title">On your device</h2>
+              <ul class="step-list">
+                <li class="step-item">
+                  <strong>Read bill on device</strong>
+                  Photo read by Gemini Nano (Chrome) or Apple Vision (iPhone)
+                </li>
+                <li class="step-item">
+                  <strong>Cover personal details</strong>
+                  Rules plus the on-device model cover personal details
+                </li>
+                <li class="step-item">
+                  <strong>Leak guard</strong>
+                  Stops any send if covered details remain in outgoing text
+                </li>
+                <li class="step-item">
+                  <strong>Device checks</strong>
+                  Duplicates, totals, free screenings
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <div class="arrow-box" aria-hidden="true">
+            <div class="arrow-label">
+              only stand-ins, e.g. <span style="white-space: nowrap;"><span class="token-chip">[PERSON_NAME_1]</span>,</span> plus age/state if you share them
+            </div>
+            <svg width="150" height="36" viewBox="0 0 150 36" fill="none">
+              <path d="M4 18H136" stroke="#115E48" stroke-width="5" stroke-linecap="round"/>
+              <path d="M124 6L142 18L124 30" stroke="#115E48" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <section class="column bridge">
+            <div>
+              <span class="col-badge">Step 2 · Gate &amp; config</span>
+              <h2 class="col-title">Firebase AI Logic</h2>
+              <ul class="step-list">
+                <li class="step-item">
+                  <strong>Firebase App Check</strong>
+                  Verifies app requests before reaching Gemini
+                </li>
+                <li class="step-item">
+                  <strong>Firebase Remote Config</strong>
+                  Selects primary cloud model plus fallback model and thinking budget
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <div class="arrow-box" aria-hidden="true">
+            <div class="arrow-label vault">clean request</div>
+            <svg width="110" height="36" viewBox="0 0 110 36" fill="none">
+              <path d="M4 18H96" stroke="#1E40AF" stroke-width="5" stroke-linecap="round"/>
+              <path d="M84 6L102 18L84 30" stroke="#1E40AF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <section class="column cloud">
+            <div>
+              <span class="col-badge">Step 3 · Review &amp; draft</span>
+              <h2 class="col-title">Gemini in the cloud</h2>
+              <ul class="step-list">
+                <li class="step-item">
+                  <strong>Charge review</strong>
+                  Reviews charges without knowing who you are
+                </li>
+                <li class="step-item">
+                  <strong>Dispute letter draft</strong>
+                  Writes the letter with stand-ins such as <span class="token-chip">[PERSON_NAME_1]</span>
+                </li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="return-band">
+          <svg width="96" height="36" viewBox="0 0 96 36" fill="none" aria-hidden="true">
+            <path d="M92 18H12" stroke="#115E48" stroke-width="5" stroke-linecap="round"/>
+            <path d="M24 6L6 18L24 30" stroke="#115E48" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="return-tag">Cloud → Device return path</span>
+          <span class="return-text">
+            Your device fills in your real details and adds device findings locally before you copy or save
+          </span>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span>Same engine on Chrome and iPhone</span>
+        <span>penname-app.web.app</span>
+      </footer>
+    </div>
+  </body>
+</html>

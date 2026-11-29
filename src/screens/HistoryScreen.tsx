@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CheckRecord } from '../engine/history';
+import { MIN_PASSCODE, WrongPasscodeError } from '../engine/historyLock';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Notice } from '../ui/Notice';
@@ -28,13 +29,23 @@ function formatMoney(amount: number): string {
 
 export function HistoryScreen({
   records,
+  isLocked,
+  isUnlocked,
+  onUnlock,
+  onLock,
+  onRemoveLock,
   onDeleteOne,
   onDeleteAll,
   onBack,
   onOpenProfile,
 }: {
   records: CheckRecord[];
-  onDeleteOne: (id: string) => void;
+  isLocked: boolean;
+  isUnlocked: boolean;
+  onUnlock: (passcode: string) => Promise<void>;
+  onLock: (passcode: string) => Promise<void>;
+  onRemoveLock: () => void;
+  onDeleteOne: (id: string) => Promise<void> | void;
   onDeleteAll: () => void;
   onBack: () => void;
   onOpenProfile?: () => void;
@@ -43,6 +54,15 @@ export function HistoryScreen({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+
+  const [unlockPasscode, setUnlockPasscode] = useState('');
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockError, setUnlockError] = useState<string | null>(null);
+
+  const [lockPasscode, setLockPasscode] = useState('');
+  const [lockConfirm, setLockConfirm] = useState('');
+  const [locking, setLocking] = useState(false);
+  const [lockError, setLockError] = useState<string | null>(null);
 
   const handleCopy = async (record: CheckRecord) => {
     setCopyError(null);
@@ -70,6 +90,51 @@ export function HistoryScreen({
     URL.revokeObjectURL(url);
   };
 
+  const handleUnlockSubmit = async () => {
+    setUnlockError(null);
+    if (unlockPasscode.length < MIN_PASSCODE) {
+      setUnlockError("That passcode doesn't open these checks.");
+      return;
+    }
+    setUnlocking(true);
+    try {
+      await onUnlock(unlockPasscode);
+      setUnlockPasscode('');
+    } catch (err) {
+      if (err instanceof WrongPasscodeError) {
+        setUnlockError("That passcode doesn't open these checks.");
+      } else {
+        setUnlockError(err instanceof Error ? err.message : String(err));
+      }
+    } finally {
+      setUnlocking(false);
+    }
+  };
+
+  const handleLockSubmit = async () => {
+    setLockError(null);
+    if (lockPasscode.length < MIN_PASSCODE) {
+      setLockError(`Use at least ${MIN_PASSCODE} characters.`);
+      return;
+    }
+    if (lockPasscode !== lockConfirm) {
+      setLockError("Passcodes don't match.");
+      return;
+    }
+    setLocking(true);
+    try {
+      await onLock(lockPasscode);
+      setLockPasscode('');
+      setLockConfirm('');
+    } catch (err) {
+      setLockError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLocking(false);
+    }
+  };
+
+  const lockedGateActive = isLocked && !isUnlocked;
+
   return (
     <ScreenShell onBack={onBack} backLabel="Back" onOpenProfile={onOpenProfile}>
       <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
@@ -77,10 +142,47 @@ export function HistoryScreen({
       </h1>
 
       <Notice tone="covered" className="mt-4">
-        Saved in this browser on this computer only. It isn&apos;t encrypted, and anyone using this browser could open it. The bill itself is never saved.
+        {isLocked
+          ? 'Encrypted with your passcode on this computer only. Without your passcode nobody can open these checks. The bill itself is never saved.'
+          : "Saved in this browser on this computer only. It isn't encrypted, and anyone using this browser could open it. The bill itself is never saved."}
       </Notice>
 
-      {records.length === 0 ? (
+      {lockedGateActive ? (
+        <Card className="mt-5">
+          <h2 className="m-0 text-[19px] font-bold text-ink">Enter your passcode</h2>
+          <p className="mt-1.5 mb-0 text-[16px] text-ink-2">
+            Your past checks are encrypted on this computer.
+          </p>
+          <div className="mt-3.5 flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="history-unlock-passcode" className="text-[16px] font-bold text-ink">
+                Passcode
+              </label>
+              <input
+                id="history-unlock-passcode"
+                name="history-unlock-passcode"
+                type="password"
+                autoComplete="current-password"
+                value={unlockPasscode}
+                onChange={(e) => setUnlockPasscode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    void handleUnlockSubmit();
+                  }
+                }}
+                className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
+              />
+            </div>
+
+            {unlockError && <Notice tone="error">{unlockError}</Notice>}
+
+            <Button variant="primary" onClick={handleUnlockSubmit} disabled={unlocking}>
+              {unlocking ? 'Unlocking…' : 'Unlock'}
+            </Button>
+          </div>
+        </Card>
+      ) : records.length === 0 ? (
         <Card className="mt-5">
           <p className="m-0 text-[17px] leading-relaxed text-ink-2">
             Nothing saved yet. At the end of a check, choose &quot;Keep it&quot; to see it here.
@@ -183,7 +285,7 @@ export function HistoryScreen({
                           type="button"
                           onClick={() => {
                             setExpandedId((prev) => (prev === record.id ? null : prev));
-                            onDeleteOne(record.id);
+                            void onDeleteOne(record.id);
                           }}
                           className="min-h-[44px] px-1 text-[16px] font-bold text-blocked-ink underline underline-offset-4 hover:text-blocked"
                         >
@@ -197,40 +299,93 @@ export function HistoryScreen({
             })}
           </ul>
 
-          <div className="mt-6">
-            {!confirmDeleteAll ? (
-              <Button variant="secondary" onClick={() => setConfirmDeleteAll(true)}>
-                Delete all
-              </Button>
-            ) : (
-              <Card className="border-blocked">
-                <p className="m-0 text-[17px] font-bold text-ink">
-                  Remove all saved checks from this device?
-                </p>
-                <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
-                  <Button
-                    variant="danger"
-                    onClick={() => {
-                      onDeleteAll();
-                      setConfirmDeleteAll(false);
-                      setExpandedId(null);
-                    }}
-                    className="sm:flex-1"
-                  >
-                    Confirm delete all
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    onClick={() => setConfirmDeleteAll(false)}
-                    className="sm:flex-1"
-                  >
-                    Cancel
-                  </Button>
+          {!isLocked ? (
+            <Card className="mt-5">
+              <h2 className="m-0 text-[19px] font-bold text-ink">Lock with a passcode</h2>
+              <p className="mt-1.5 mb-0 text-[16px] leading-relaxed text-ink-2">
+                Encrypts your past checks on this computer. Without the passcode nobody can open them, including us. If you forget it, these saved checks can&apos;t be recovered; the bill was never saved anyway.
+              </p>
+              <div className="mt-3.5 flex flex-col gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="history-lock-passcode" className="text-[16px] font-bold text-ink">
+                    Passcode (at least {MIN_PASSCODE} characters)
+                  </label>
+                  <input
+                    id="history-lock-passcode"
+                    name="history-lock-passcode"
+                    type="password"
+                    autoComplete="new-password"
+                    value={lockPasscode}
+                    onChange={(e) => setLockPasscode(e.target.value)}
+                    className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
+                  />
                 </div>
-              </Card>
-            )}
-          </div>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="history-lock-confirm" className="text-[16px] font-bold text-ink">
+                    Confirm passcode
+                  </label>
+                  <input
+                    id="history-lock-confirm"
+                    name="history-lock-confirm"
+                    type="password"
+                    autoComplete="new-password"
+                    value={lockConfirm}
+                    onChange={(e) => setLockConfirm(e.target.value)}
+                    className="min-h-[48px] w-full rounded-control border border-line-strong bg-surface px-3.5 text-[16px] text-ink"
+                  />
+                </div>
+
+                {lockError && <Notice tone="error">{lockError}</Notice>}
+
+                <Button variant="secondary" onClick={handleLockSubmit} disabled={locking}>
+                  {locking ? 'Locking…' : 'Lock'}
+                </Button>
+              </div>
+            </Card>
+          ) : (
+            <div className="mt-5">
+              <Button variant="secondary" onClick={onRemoveLock}>
+                Remove the lock
+              </Button>
+            </div>
+          )}
         </>
+      )}
+
+      {(records.length > 0 || lockedGateActive) && (
+        <div className="mt-4">
+          {!confirmDeleteAll ? (
+            <Button variant="secondary" onClick={() => setConfirmDeleteAll(true)}>
+              Delete all
+            </Button>
+          ) : (
+            <Card className="border-blocked">
+              <p className="m-0 text-[17px] font-bold text-ink">
+                Remove all saved checks from this device?
+              </p>
+              <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    onDeleteAll();
+                    setConfirmDeleteAll(false);
+                    setExpandedId(null);
+                  }}
+                  className="sm:flex-1"
+                >
+                  Confirm delete all
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => setConfirmDeleteAll(false)}
+                  className="sm:flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </Card>
+          )}
+        </div>
       )}
 
       <div className="mt-5">
