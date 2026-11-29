@@ -60,6 +60,8 @@ const FILES: Record<EvalSet, string> = { dev: 'results-rules-nano.json', heldout
 
 async function run(set: EvalSet, keepLog = false): Promise<boolean> {
   if (!keepLog) out.textContent = '';
+  out.textContent += `Running ${set}…\n`;
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (!(await nanoAvailable())) {
     out.textContent = 'Gemini Nano is not turned on in this browser, so the live run is unavailable here. The tables above are the committed results.';
     return false;

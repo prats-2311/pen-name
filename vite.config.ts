@@ -24,7 +24,8 @@ const saveEval: Plugin = {
 
 export default defineConfig({
   plugins: [react(), saveEval],
-  server: { port: 5173, strictPort: true },
+  // Eval results written by the dev server must not reload the eval page mid-run.
+  server: { port: 5173, strictPort: true, watch: { ignored: ['**/eval/*.json'] } },
   preview: { port: 4173, strictPort: true },
   // The eval page ships too, so the landing page's "Open the eval" link works for judges.
   build: { rollupOptions: { input: { main: 'index.html', eval: 'eval.html' } } },
