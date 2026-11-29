@@ -33,6 +33,8 @@ Chrome without an on-device model still works: Pen Name says so and covers detai
 
 ## How it works
 
+<img src="docs/images/story-the-check.png" alt="Google wrote it. Your phone signed it: step 3, exactly what Google sees; step 4, Gemini's review under a pen name; step 5, the letter filled in on the phone" width="100%">
+
 ### 1. Covered on your device
 <img src="docs/images/screens/ios-cover.png" alt="Step 2: reading your bill, finding personal details and checking the charges, all on the phone, with each covered detail listed" width="280" align="right">
 
@@ -63,12 +65,16 @@ The letter comes back with stand-ins, and your device fills your real details ba
 
 <br clear="right">
 
+<img src="docs/images/story-share-a-little.png" alt="Share your age, not your birth date: free screenings in the letter went from 1 to 12 of 12 and 4 to 12 of 12 in two A/B tests" width="100%">
+
 ### 5. In your language
 <img src="docs/images/screens/ios-findings-es.png" alt="Step 4 in Spanish: Mismo código emitido dos veces, translated on the phone" width="280" align="right">
 
 The findings, and a copy of the letter to read, in Spanish, French, German or Japanese. Translation runs on the device first (Gemini Nano 4 in Chrome, Apple's model on iPhone), with Gemini in the cloud as the fallback. Personal details are swapped back to stand-ins before translating, so nothing personal reaches the cloud even on the fallback. A translation that changes any billing code or amount is rejected. **The letter you send stays in English** for the billing office.
 
 <br clear="right">
+
+<img src="docs/images/story-two-platforms.png" alt="Same engine on Chrome and iPhone: findings explained in Spanish on the device" width="100%">
 
 ### 6. Take it to any AI, and a profile that learns
 <img src="docs/images/screens/ios-share-covered.png" alt="Safe copy: two documents covered with one shared set of stand-ins" width="280" align="right">
@@ -98,19 +104,25 @@ The cloud model comes from Remote Config: the code defaults to `gemini-3.5-flash
 
 Synthetic bills with every personal detail known in advance; scripts run the real engine; results are committed in `eval/*.json`. Method and every run: [`eval/README.md`](eval/README.md) and https://penname-app.web.app/eval.html.
 
+<img src="docs/images/result-numbers.png" alt="The headline numbers: 120 of 120 held-out details, 90 of 90 on the second set, 210 of 210 on photos, and the share-a-little A/B results" width="100%">
+
 <img src="docs/images/screens/web-eval.png" alt="The eval page: held-out results for rules only, Gemini Nano v3, Gemini Nano 4 and Apple's model" width="100%">
 
 | Test | Result |
 |---|---|
-| **Held-out bills** (15, layouts never used while writing the rules) | Rules alone 60 of 120 details (first run). With the on-device model: **120 of 120** on Chrome (Nano v3 first run; Nano 4 119 on its first run, 120 after fixes) and on iPhone |
+| **Held-out bills** (15, layouts never used while writing the rules) | Rules alone 60 of 120 details (first run). With the on-device model: **120 of 120** on Chrome (Gemini Nano 4: 119 on its first run, 120 after fixes; Nano v3: 120 on its first run) and on iPhone |
 | **Second held-out set** (pharmacy, dental, scanned EOB, lab report) | First run: iPhone 75 of 90. After fixing what it exposed: **90 of 90** on Chrome (Nano v3 and Nano 4) and iPhone. No longer a blind test, so both are published |
-| **Starting from a photo** (27 bills as photos in 4 looks) | First runs 207–209 of 210. After line-wrap fixes: **210 of 210** on iPhone and on Chrome (Nano v3); Nano 4's latest run 208, with the two misses since covered by the rules. No charge line damaged on any after-fix run |
+| **Starting from a photo** (27 bills as photos in 4 looks) | First runs 207–209 of 210. After line-wrap fixes: **210 of 210** on Chrome (Gemini Nano 4, and Nano v3) and on iPhone. No charge line damaged on any after-fix run |
 | **Share a little** (two A/B tests through the real Gemini review) | Free screenings in the letter: **1 → 12 of 12** and **4 → 12 of 12**. Codes that don't match the patient's sex: **0 → 4 of 4** in both. Duplicate and clean-bill controls unchanged |
 | **Device checks** (held-out set 1) | 4 of 4 duplicates, 3 of 3 wrong totals, 0 false alarms |
 
 Rules alone now cover 110 of 120 details on held-out set 1, so a browser without an on-device model still protects most details.
 
 ## Architecture
+
+<img src="docs/images/diagram-architecture.png" alt="Architecture: on your device, then Firebase AI Logic with App Check and Remote Config, then Gemini in the cloud, with the device filling in real details on the way back" width="100%">
+
+<img src="docs/images/diagram-one-check.png" alt="One check, step by step, from bill photo to finished letter" width="100%">
 
 ```mermaid
 flowchart LR

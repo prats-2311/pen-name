@@ -26,6 +26,7 @@ import photoNano3 from '../../eval/photo-nano.json';
 import photoNano3Fixed from '../../eval/photo-nano.after-fixes.json';
 import photoNano4 from '../../eval/photo-nano-gemma4.json';
 import photoNano4Fixed from '../../eval/photo-nano-gemma4.after-fixes.json';
+import photoNano4Final from '../../eval/photo-nano-gemma4.final.json';
 import photoApple from '../../eval/photo-apple.json';
 import photoAppleFixed from '../../eval/photo-apple.after-fixes.json';
 import ab1 from '../../eval/context-ab.json';
@@ -81,6 +82,7 @@ const photoRows: [string, string, PhotoSummary][] = [
   ['Chrome · Gemini Nano v3', 'after fixes', S(photoNano3Fixed) as unknown as PhotoSummary],
   ['Chrome · Gemini Nano 4 / Gemma 4', 'first run', S(photoNano4) as unknown as PhotoSummary],
   ['Chrome · Gemini Nano 4 / Gemma 4', 'after fixes (before the dotted-leader fix)', S(photoNano4Fixed) as unknown as PhotoSummary],
+  ['Chrome · Gemini Nano 4 / Gemma 4', 'today’s engine', S(photoNano4Final) as unknown as PhotoSummary],
   ['iPhone · Apple Vision + Apple model', 'first run', S(photoApple) as unknown as PhotoSummary],
   ['iPhone · Apple Vision + Apple model', 'today’s engine', S(photoAppleFixed) as unknown as PhotoSummary],
 ];
