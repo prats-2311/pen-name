@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react';
 export type ScreenId =
   | 'landing'
   | 'profile'
+  | 'history'
   | 'add'
   | 'device'
   | 'consent'
@@ -29,6 +30,7 @@ export const ROUTE_PATHS: Record<ScreenId, string> = {
   'share-copy': '/share/copy',
   'share-restore': '/share/reply',
   profile: '/profile',
+  history: '/history',
   receipt: '/how-it-ran',
 };
 
@@ -44,6 +46,7 @@ export const SCREEN_TITLES: Record<ScreenId, string> = {
   'share-copy': 'Share 3 of 4 · Your safe copy · Pen Name',
   'share-restore': 'Share 4 of 4 · Fill your details back in · Pen Name',
   profile: 'Your privacy profile · Pen Name',
+  history: 'Your past checks · Pen Name',
   receipt: 'How this ran · Pen Name',
 };
 

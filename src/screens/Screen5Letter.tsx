@@ -7,6 +7,7 @@ import { Notice } from '../ui/Notice';
 import type { RunTelemetry } from '../ui/ReceiptPanel';
 import { ScreenShell } from '../ui/ScreenShell';
 import { renderHighlightedValues } from '../ui/TokenText';
+import { isModifiedClick } from '../ui/routes';
 import { CopyIcon, DownloadSimpleIcon, PrinterIcon } from '../ui/icons';
 
 function prefersReducedMotion(): boolean {
@@ -14,7 +15,7 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function renderLetterContent(
+export function renderLetterContent(
   text: string,
   isCloud: boolean,
   restoredValues: string[],
@@ -57,6 +58,9 @@ export function Screen5Letter({
   prepared,
   result,
   telemetry,
+  savedRecordId,
+  onKeepCheck,
+  onOpenHistory,
   onBack,
   onStartOver,
   onOpenReceipt,
@@ -65,6 +69,9 @@ export function Screen5Letter({
   prepared: Prepared;
   result: ScanResult;
   telemetry: RunTelemetry;
+  savedRecordId?: string | null;
+  onKeepCheck?: () => void;
+  onOpenHistory?: () => void;
   onBack: () => void;
   onStartOver: () => void;
   onOpenReceipt: () => void;
@@ -201,6 +208,43 @@ export function Screen5Letter({
       <Notice tone="error" className="mt-3">
         {copyError}
       </Notice>
+
+      {onKeepCheck && (
+        <Card data-print-hide className="mt-5">
+          <h2 className="m-0 text-[19px] font-bold text-ink">Keep this check on this device?</h2>
+          <p className="mt-1.5 mb-0 text-[16px] leading-relaxed text-ink-2">
+            Saves the date, what was flagged and your letter, in this browser on this computer only. It isn&apos;t encrypted, and anyone using this browser could open it. The bill itself is never saved.
+          </p>
+          {!savedRecordId ? (
+            <div className="mt-3.5">
+              <Button variant="secondary" onClick={onKeepCheck}>
+                Keep it
+              </Button>
+            </div>
+          ) : (
+            <div
+              role="status"
+              className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-control bg-covered-tint px-3.5 py-2.5 text-[16px] text-covered-ink"
+            >
+              <span className="font-bold">Saved to Your past checks</span>
+              {onOpenHistory && (
+                <a
+                  href="/history"
+                  onClick={(e) => {
+                    if (!isModifiedClick(e)) {
+                      e.preventDefault();
+                      onOpenHistory();
+                    }
+                  }}
+                  className="inline-flex min-h-[44px] items-center font-bold text-covered-ink underline underline-offset-4 hover:opacity-85"
+                >
+                  Open Your past checks
+                </a>
+              )}
+            </div>
+          )}
+        </Card>
+      )}
 
       <Card data-print-hide className="mt-6">
         <h2 className="m-0 mb-2.5 text-[19px] font-bold text-ink">What to do next</h2>

@@ -14,14 +14,19 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Notice } from '../ui/Notice';
 import { ScreenShell } from '../ui/ScreenShell';
+import { isModifiedClick } from '../ui/routes';
 
 export function ProfileScreen({
   profile,
+  historyCount = 0,
   onSave,
+  onOpenHistory,
   onBack,
 }: {
   profile: PrivacyProfile;
+  historyCount?: number;
   onSave: (next: PrivacyProfile) => void;
+  onOpenHistory?: () => void;
   onBack: () => void;
 }) {
   const [newPhrase, setNewPhrase] = useState('');
@@ -248,6 +253,32 @@ export function ProfileScreen({
             ))}
           </ul>
         )}
+      </Card>
+
+      {/* Past checks count link */}
+      <Card className="mt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[17px] font-bold text-ink">
+            Your past checks: {historyCount} saved
+          </span>
+          {onOpenHistory && (
+            <a
+              href="/history"
+              onClick={(e) => {
+                if (!isModifiedClick(e)) {
+                  e.preventDefault();
+                  onOpenHistory();
+                }
+              }}
+              className="inline-flex min-h-[44px] items-center text-[16px] font-bold text-vault underline underline-offset-4 hover:text-vault-dark"
+            >
+              Open Your past checks
+            </a>
+          )}
+        </div>
+        <p className="mt-1 mb-0 text-[16px] text-ink-2">
+          Forget everything below does not delete Your past checks — those stay separate on this device.
+        </p>
       </Card>
 
       {/* Forget everything */}

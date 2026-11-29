@@ -1,11 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { addCover, runScan, setContext, uncover, type Prepared, type ScanDeps, type ScanResult } from './engine/pipeline';
 import { forget, loadProfile, remember, saveProfile, setSharing, sharingChoices, PROFILE_KEY, type PrivacyProfile } from './engine/profile';
+import {
+  addRecord,
+  clearHistory,
+  loadHistory,
+  makeRecord,
+  removeRecord,
+  saveHistory,
+  type CheckRecord,
+} from './engine/history';
 import type { ContextChoices, Sex } from './engine/context';
 import type { ModelConfig } from './engine/config';
 import { SAMPLE_BILLS, drawBillImage, type SampleBill } from './samples/bills';
 import { Landing } from './screens/Landing';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { HistoryScreen } from './screens/HistoryScreen';
 import { Screen1AddBill } from './screens/Screen1AddBill';
 import { Screen2OnDevice } from './screens/Screen2OnDevice';
 import { Screen3Consent } from './screens/Screen3Consent';
@@ -87,7 +97,7 @@ async function fileToBase64(file: File): Promise<{ base64: string; mimeType: 'im
 }
 
 // Touching window.localStorage itself throws when site data is blocked, so every access goes through here.
-const deviceStorage: Pick<Storage, 'getItem' | 'setItem'> = {
+const deviceStorage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = {
   getItem: (k) => {
     try {
       return window.localStorage.getItem(k);
@@ -98,6 +108,13 @@ const deviceStorage: Pick<Storage, 'getItem' | 'setItem'> = {
   setItem: (k, v) => {
     try {
       window.localStorage.setItem(k, v);
+    } catch {
+      // Not remembered in this browser.
+    }
+  },
+  removeItem: (k) => {
+    try {
+      window.localStorage.removeItem(k);
     } catch {
       // Not remembered in this browser.
     }
@@ -113,7 +130,13 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const canRenderRef = useRef<(target: ScreenId) => boolean>(() => true);
   const [prevScreen, setPrevScreen] = useState<ScreenId>('findings');
   const [profileReturnScreen, setProfileReturnScreen] = useState<ScreenId>('landing');
+  const [historyReturnScreen, setHistoryReturnScreen] = useState<ScreenId>('landing');
   const [profile, setProfile] = useState<PrivacyProfile>(() => loadProfile(deviceStorage));
+  const [history, setHistory] = useState<CheckRecord[]>(() => loadHistory(deviceStorage));
+  const [savedRecordId, setSavedRecordId] = useState<string | null>(null);
+  const [billMeta, setBillMeta] = useState<{ title: string; printedTotal?: string }>({
+    title: 'Your bill',
+  });
   const [showFirstSaveNotice, setShowFirstSaveNotice] = useState(false);
 
   useEffect(() => {
@@ -231,7 +254,13 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     : null;
 
   canRenderRef.current = (target: ScreenId): boolean => {
-    if (target === 'landing' || target === 'add' || target === 'share-add' || target === 'profile') {
+    if (
+      target === 'landing' ||
+      target === 'add' ||
+      target === 'share-add' ||
+      target === 'profile' ||
+      target === 'history'
+    ) {
       return true;
     }
     if (target === 'device') {
@@ -401,8 +430,38 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSending(false);
     setSendError(null);
     setResult(null);
+    setSavedRecordId(null);
+    setBillMeta({ title: 'Your bill' });
     setExplanations({});
     setLocalStepTimes({ readStatus: 'pending', coverStatus: 'pending', checkStatus: 'pending' });
+  };
+
+  const handleKeepCurrentCheck = () => {
+    if (!prepared || !result || savedRecordId) return;
+    const rec = makeRecord({
+      title: billMeta.title,
+      printedTotal: billMeta.printedTotal,
+      findings: result.findings,
+      letter: result.letter,
+      tokenMap: prepared.tokenMap,
+    });
+    const next = addRecord(history, rec);
+    saveHistory(deviceStorage, next);
+    setHistory(next);
+    setSavedRecordId(rec.id);
+  };
+
+  const handleDeleteHistoryOne = (id: string) => {
+    const next = removeRecord(history, id);
+    saveHistory(deviceStorage, next);
+    setHistory(next);
+    if (savedRecordId === id) setSavedRecordId(null);
+  };
+
+  const handleDeleteHistoryAll = () => {
+    clearHistory(deviceStorage);
+    setHistory([]);
+    setSavedRecordId(null);
   };
 
   const runLocalPrepare = async (rawText: string, d: AppDeps, measuredReadMs?: number) => {
@@ -430,6 +489,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const startWithText = async (rawText: string, kind: 'sample' | 'paste') => {
     resetRunState();
     setInputKind(kind);
+    setBillMeta({ title: kind === 'paste' ? 'Pasted bill' : 'Your bill' });
     setPreparing(true);
     navigate('device');
     const t0 = performance.now();
@@ -443,6 +503,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const startWithSample = async (bill: SampleBill) => {
     resetRunState();
     setInputKind('sample');
+    setBillMeta({ title: bill.title, printedTotal: bill.printedTotal });
     setPreparing(true);
     navigate('device');
 
@@ -486,6 +547,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const startWithPhoto = async (file: File) => {
     resetRunState();
     setInputKind('photo');
+    setBillMeta({ title: 'Your bill' });
     setPendingPhotoFile(file);
     setPhotoReading(true);
     navigate('device');
@@ -512,6 +574,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSending(true);
     setSendError(null);
     setResult(null);
+    setSavedRecordId(null);
     setThoughts('');
     navigate('findings');
 
@@ -536,11 +599,30 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     navigate('profile');
   };
 
+  const openHistoryFrom = (from: ScreenId) => {
+    setHistoryReturnScreen(from);
+    navigate('history');
+  };
+
+  if (screen === 'history') {
+    return (
+      <HistoryScreen
+        records={history}
+        onDeleteOne={handleDeleteHistoryOne}
+        onDeleteAll={handleDeleteHistoryAll}
+        onBack={() => goBack(historyReturnScreen)}
+        onOpenProfile={() => openProfileFrom('history')}
+      />
+    );
+  }
+
   if (screen === 'profile') {
     return (
       <ProfileScreen
         profile={profile}
+        historyCount={history.length}
         onSave={persistProfile}
+        onOpenHistory={() => openHistoryFrom('profile')}
         onBack={() => goBack(profileReturnScreen)}
       />
     );
@@ -550,10 +632,12 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     return (
       <Landing
         result={result}
+        historyCount={history.length}
         onCheckBill={() => navigate('add')}
         onTrySample={() => navigate('add')}
         onTakeToAnyAi={() => navigate('share-add')}
         onOpenProfile={() => openProfileFrom('landing')}
+        onOpenHistory={() => openHistoryFrom('landing')}
       />
     );
   }
@@ -662,6 +746,9 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         prepared={prepared}
         result={result}
         telemetry={telemetry}
+        savedRecordId={savedRecordId}
+        onKeepCheck={handleKeepCurrentCheck}
+        onOpenHistory={() => openHistoryFrom('letter')}
         onBack={() => goBack('findings')}
         onStartOver={() => {
           resetRunState();

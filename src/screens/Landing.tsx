@@ -7,16 +7,20 @@ import { FileTextIcon, LockKeyIcon, ShieldCheckIcon } from '../ui/icons';
 
 export function Landing({
   result,
+  historyCount = 0,
   onCheckBill,
   onTrySample,
   onTakeToAnyAi,
   onOpenProfile,
+  onOpenHistory,
 }: {
   result?: ScanResult | null;
+  historyCount?: number;
   onCheckBill: () => void;
   onTrySample: () => void;
   onTakeToAnyAi?: () => void;
   onOpenProfile?: () => void;
+  onOpenHistory?: () => void;
 }) {
   return (
     <div className="min-h-screen bg-ground text-ink">
@@ -93,6 +97,16 @@ export function Landing({
                     className="w-auto justify-start px-0 text-left underline"
                   >
                     Your privacy profile
+                  </ButtonLink>
+                )}
+                {historyCount > 0 && onOpenHistory && (
+                  <ButtonLink
+                    href="/history"
+                    variant="quiet"
+                    onNavigate={onOpenHistory}
+                    className="w-auto justify-start px-0 text-left underline"
+                  >
+                    Your past checks ({historyCount})
                   </ButtonLink>
                 )}
               </div>

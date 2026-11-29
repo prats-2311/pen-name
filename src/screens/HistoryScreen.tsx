@@ -1,0 +1,243 @@
+import { useState } from 'react';
+import type { CheckRecord } from '../engine/history';
+import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
+import { Notice } from '../ui/Notice';
+import { ScreenShell } from '../ui/ScreenShell';
+import { CopyIcon, DownloadSimpleIcon } from '../ui/icons';
+import { renderLetterContent } from './Screen5Letter';
+
+function formatSavedDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+function formatMoney(amount: number): string {
+  const decimals = amount % 1 === 0 ? 0 : 2;
+  return `$${amount.toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export function HistoryScreen({
+  records,
+  onDeleteOne,
+  onDeleteAll,
+  onBack,
+  onOpenProfile,
+}: {
+  records: CheckRecord[];
+  onDeleteOne: (id: string) => void;
+  onDeleteAll: () => void;
+  onBack: () => void;
+  onOpenProfile?: () => void;
+}) {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+
+  const handleCopy = async (record: CheckRecord) => {
+    setCopyError(null);
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable');
+      }
+      await navigator.clipboard.writeText(record.letter);
+      setCopiedId(record.id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === record.id ? null : prev)), 2000);
+    } catch {
+      setCopyError('Could not copy automatically — select the letter above to copy.');
+    }
+  };
+
+  const handleDownload = (record: CheckRecord) => {
+    const blob = new Blob([record.letter], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'penname-dispute-letter.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <ScreenShell onBack={onBack} backLabel="Back" onOpenProfile={onOpenProfile}>
+      <h1 className="mt-5 text-[30px] font-extrabold leading-[1.16] tracking-[-0.015em]">
+        Your past checks
+      </h1>
+
+      <Notice tone="covered" className="mt-4">
+        Saved in this browser on this computer only. It isn&apos;t encrypted, and anyone using this browser could open it. The bill itself is never saved.
+      </Notice>
+
+      {records.length === 0 ? (
+        <Card className="mt-5">
+          <p className="m-0 text-[17px] leading-relaxed text-ink-2">
+            Nothing saved yet. At the end of a check, choose &quot;Keep it&quot; to see it here.
+          </p>
+        </Card>
+      ) : (
+        <>
+          <ul className="mt-5 flex list-none flex-col gap-3 p-0">
+            {records.map((record) => {
+              const isOpen = expandedId === record.id;
+              const flaggedLabel =
+                record.flaggedAmount > 0 ? `${formatMoney(record.flaggedAmount)} flagged` : 'Nothing flagged';
+
+              return (
+                <li
+                  key={record.id}
+                  className="rounded-panel border border-line bg-surface p-4"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedId((prev) => (prev === record.id ? null : record.id))}
+                    className="flex min-h-[44px] w-full items-start justify-between gap-3 text-left"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[18px] font-bold text-ink">{record.title}</div>
+                      <div className="mt-0.5 text-[16px] text-ink-2">
+                        {formatSavedDate(record.savedAt)}
+                        {record.printedTotal ? ` · ${record.printedTotal}` : ''}
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-0.5 text-right">
+                      <span
+                        className={`tabular text-[16px] font-bold ${
+                          record.flaggedAmount > 0 ? 'text-vault-ink' : 'text-ink-2'
+                        }`}
+                      >
+                        {flaggedLabel}
+                      </span>
+                      <span className="text-[16px] font-medium text-vault underline underline-offset-4">
+                        {isOpen ? 'Hide' : 'Open'}
+                      </span>
+                    </div>
+                  </button>
+
+                  {isOpen && (
+                    <div className="mt-4 border-t border-line pt-4">
+                      <h2 className="m-0 text-[17px] font-bold text-ink">Flagged findings</h2>
+                      {record.findings.length === 0 ? (
+                        <p className="mt-1.5 mb-0 text-[16px] text-ink-2">Nothing flagged.</p>
+                      ) : (
+                        <ul className="mt-2 list-none space-y-1.5 p-0">
+                          {record.findings.map((f, idx) => (
+                            <li
+                              key={`${f.issue}-${idx}`}
+                              className="flex items-baseline justify-between gap-3 text-[16px] text-ink-2"
+                            >
+                              <span className="min-w-0 flex-1">{f.issue}</span>
+                              <span className="tabular font-bold text-ink">{formatMoney(f.amount)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <h2 className="mt-4 mb-2 text-[17px] font-bold text-ink">Letter</h2>
+                      <article className="whitespace-pre-wrap break-words rounded-panel border border-line bg-ground p-4 text-[16px] leading-[1.58] text-ink">
+                        {renderLetterContent(record.letter, true, [], false)}
+                      </article>
+
+                      <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+                        <Button
+                          variant="primary"
+                          onClick={() => handleCopy(record)}
+                          className="sm:flex-1 sm:px-3"
+                        >
+                          <CopyIcon aria-hidden="true" size={20} weight="bold" />
+                          <span role="status" aria-live="polite" className="whitespace-nowrap">
+                            {copiedId === record.id ? 'Copied' : 'Copy letter'}
+                          </span>
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          onClick={() => handleDownload(record)}
+                          title="Download as a .txt file"
+                          className="sm:flex-1 sm:px-3"
+                        >
+                          <DownloadSimpleIcon aria-hidden="true" size={20} weight="bold" />
+                          <span className="whitespace-nowrap">Download</span>
+                        </Button>
+                      </div>
+
+                      {copyError && (
+                        <Notice tone="error" className="mt-3">
+                          {copyError}
+                        </Notice>
+                      )}
+
+                      <div className="mt-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setExpandedId((prev) => (prev === record.id ? null : prev));
+                            onDeleteOne(record.id);
+                          }}
+                          className="min-h-[44px] px-1 text-[16px] font-bold text-blocked-ink underline underline-offset-4 hover:text-blocked"
+                        >
+                          Delete this check
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-6">
+            {!confirmDeleteAll ? (
+              <Button variant="secondary" onClick={() => setConfirmDeleteAll(true)}>
+                Delete all
+              </Button>
+            ) : (
+              <Card className="border-blocked">
+                <p className="m-0 text-[17px] font-bold text-ink">
+                  Remove all saved checks from this device?
+                </p>
+                <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      onDeleteAll();
+                      setConfirmDeleteAll(false);
+                      setExpandedId(null);
+                    }}
+                    className="sm:flex-1"
+                  >
+                    Confirm delete all
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setConfirmDeleteAll(false)}
+                    className="sm:flex-1"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </Card>
+            )}
+          </div>
+        </>
+      )}
+
+      <div className="mt-5">
+        <Button variant="quiet" onClick={onBack}>
+          Back
+        </Button>
+      </div>
+    </ScreenShell>
+  );
+}
