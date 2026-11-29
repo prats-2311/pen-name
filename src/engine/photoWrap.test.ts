@@ -62,3 +62,11 @@ describe('all-caps street lines from scanned pages', () => {
     expect(findByRules('CPT 74177 ABDOMEN PELVIS CT $3,200.00').filter((d) => d.type === 'ADDRESS')).toEqual([]);
   });
 });
+
+describe('dotted leaders instead of a colon', () => {
+  it('covers a name after a row of dots', () => {
+    const v = findByRules('Patient Name .......... June Okafor\nBirth Date .......... 02/02/1980').map((d) => d.type + ':' + d.value);
+    expect(v).toContain('PERSON_NAME:June Okafor');
+    expect(v).toContain('DATE_OF_BIRTH:02/02/1980');
+  });
+});

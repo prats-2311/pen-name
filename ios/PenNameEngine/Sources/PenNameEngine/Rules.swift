@@ -14,7 +14,8 @@ private let labels: [(PiiType, String)] = [
 ]
 private let otherLabels = #"Claim Date|Billing Date|Statement Date|Service Date|Date of Service|Due Date|Admit Date|Discharge Date|Provider|Physician|Total|Amount Due|Balance"#
 private let stop = "(?:" + labels.map(\.1).joined(separator: "|") + "|" + otherLabels + ")"
-private let value = #"[ \t]*[:#][ \t]*(\S(?:[^\n\t]*?\S)?)(?=[ \t]+"# + stop + #"[ \t]*[:#]|[ ]{2,}|\t|[ \t]*$)"#
+// A colon, a hash, or a dotted leader ("Patient Name ....... Jane Roe") separates a label from its value.
+private let value = #"[ \t]*(?:[:#]|\.{3,})[ \t]*(\S(?:[^\n\t]*?\S)?)(?=[ \t]+"# + stop + #"[ \t]*[:#]|[ ]{2,}|\t|[ \t]*$)"#
 
 // Without a colon ("Patient Acct PT304111", "Group # GRP-1"), take only the next word, and only if it has a digit.
 private let bareValue = #"[ \t]+([A-Za-z-]*\d[\w./-]*)(?=[\s,.;]|$)"#

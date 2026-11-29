@@ -1,0 +1,241 @@
+{
+  "summary": {
+    "engine": "rules+nano4-gemma4",
+    "bills": 15,
+    "piiValues": 120,
+    "piiRecallPct": 100,
+    "billsFullyProtected": 15,
+    "chargeLinesIntactPct": 100,
+    "deviceChecks": {
+      "duplicateRecall": "4/4",
+      "totalMismatchRecall": "3/3",
+      "falsePositives": 0
+    },
+    "byLayout": {
+      "F": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 5,
+        "bills": 5
+      },
+      "G": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 5,
+        "bills": 5
+      },
+      "H": {
+        "piiRecallPct": 100,
+        "billsFullyProtected": 5,
+        "bills": 5
+      }
+    },
+    "byType": {
+      "PERSON_NAME": "15/15",
+      "DATE_OF_BIRTH": "15/15",
+      "SSN": "15/15",
+      "INSURANCE_ID": "15/15",
+      "ADDRESS": "30/30",
+      "ACCOUNT_NUMBER": "15/15",
+      "PHONE": "15/15"
+    },
+    "nanoErrors": 0,
+    "medianLocalMs": 2312,
+    "generatedAt": "2026-11-29T18:08:12.558Z"
+  },
+  "scores": [
+    {
+      "id": "HOLD-01",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 3925
+    },
+    {
+      "id": "HOLD-02",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2303
+    },
+    {
+      "id": "HOLD-03",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2370
+    },
+    {
+      "id": "HOLD-04",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2310
+    },
+    {
+      "id": "HOLD-05",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2312
+    },
+    {
+      "id": "HOLD-06",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2308
+    },
+    {
+      "id": "HOLD-07",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2332
+    },
+    {
+      "id": "HOLD-08",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2325
+    },
+    {
+      "id": "HOLD-09",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2296
+    },
+    {
+      "id": "HOLD-10",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 1501
+    },
+    {
+      "id": "HOLD-11",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2334
+    },
+    {
+      "id": "HOLD-12",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2285
+    },
+    {
+      "id": "HOLD-13",
+      "layout": "F",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2293
+    },
+    {
+      "id": "HOLD-14",
+      "layout": "G",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": false,
+      "totalMismatchFound": true,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2315
+    },
+    {
+      "id": "HOLD-15",
+      "layout": "H",
+      "piiTotal": 8,
+      "piiCovered": 8,
+      "missed": [],
+      "chargeLinesIntact": true,
+      "duplicateFound": true,
+      "totalMismatchFound": false,
+      "falseDeviceFindings": 0,
+      "localEngine": "rules+nano",
+      "localMs": 2352
+    }
+  ]
+}

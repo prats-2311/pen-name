@@ -19,7 +19,8 @@ const STOP = `(?:${LABELS.map(([, l]) => l).join('|')}|${OTHER_LABELS})`;
 
 // A labelled value runs from after "Label:" to the next label, two spaces, a tab, or end of line.
 // Nano transcripts collapse column gaps to one space, so the next label is the reliable boundary.
-const VALUE = `[ \\t]*[:#][ \\t]*(\\S(?:[^\\n\\t]*?\\S)?)(?=[ \\t]+(?:${STOP})[ \\t]*[:#]|[ ]{2,}|\\t|[ \\t]*$)`;
+// A colon, a hash, or a dotted leader ("Patient Name ....... Jane Roe") separates a label from its value.
+const VALUE = `[ \\t]*(?:[:#]|\\.{3,})[ \\t]*(\\S(?:[^\\n\\t]*?\\S)?)(?=[ \\t]+(?:${STOP})[ \\t]*[:#]|[ ]{2,}|\\t|[ \\t]*$)`;
 
 const PATTERNS: [PiiType, RegExp][] = [
   ['SSN', /\b\d{3}-\d{2}-\d{4}\b/g],

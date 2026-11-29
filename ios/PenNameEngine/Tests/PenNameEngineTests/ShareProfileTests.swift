@@ -306,3 +306,11 @@ struct AllCapsStreetTests {
   @Test func notACTScan() { #expect(findByRules("CPT 74177 ABDOMEN PELVIS CT $3,200.00").filter { $0.type == .address }.isEmpty) }
   @Test func apartmentStillAttached() { #expect(findByRules("58 Larch Road Apt 4B\nSalem, OR 97301").map(\.value).contains("58 Larch Road Apt 4B")) }
 }
+
+// Same case as the web: a dotted leader separates a label from its value.
+struct DottedLeaderTests {
+  @Test func nameAfterDots() {
+    let v = findByRules("Patient Name .......... June Okafor\nBirth Date .......... 02/02/1980").map { "\($0.type.rawValue):\($0.value)" }
+    #expect(v.contains("PERSON_NAME:June Okafor") && v.contains("DATE_OF_BIRTH:02/02/1980"))
+  }
+}
