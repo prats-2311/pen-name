@@ -7,6 +7,8 @@ import { makeHeldout2Bills } from './heldout2';
 import { scorePhoto, summarizePhotos, type PhotoScore } from './photoScore';
 import manifest from '../../eval/photos/manifest.json';
 
+// ?after=1 saves to the after-fixes file, so the committed first run is never overwritten.
+const FILE = new URLSearchParams(location.search).get('after') ? 'photo-nano.after-fixes.json' : 'photo-nano.json';
 const log = (s: string) => { (document.getElementById('log') as HTMLElement).textContent += s + '\n'; };
 const deps = { nanoAvailable, nanoFindPii, cloudAudit: async () => { throw new Error('the photo eval never calls the cloud'); } };
 const bills = new Map([...makeHeldoutBills(), ...makeHeldout2Bills()].map((b) => [b.id, b]));
@@ -42,6 +44,6 @@ document.getElementById('run')?.addEventListener('click', async () => {
   }
   const summary = summarizePhotos('nano-photo+rules+nano', scores);
   log('\n' + JSON.stringify(summary, null, 2));
-  const saved = await fetch('/__save-eval?file=photo-nano.json', { method: 'POST', body: JSON.stringify({ summary, scores, rows }) }).then((r) => r.ok).catch(() => false);
-  log(saved ? 'DONE: saved to eval/photo-nano.json' : 'DONE (not saved)');
+  const saved = await fetch(`/__save-eval?file=${FILE}`, { method: 'POST', body: JSON.stringify({ summary, scores, rows }) }).then((r) => r.ok).catch(() => false);
+  log(saved ? `DONE: saved to eval/${FILE}` : 'DONE (not saved)');
 });
