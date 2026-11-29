@@ -8,11 +8,11 @@ private let labels: [(PiiType, String)] = [
   (.ssn, #"SSN|Social Security(?: No\.?| Number)?"#),
   (.insuranceId, #"Insurance ID|Member ID|Policy (?:ID|No\.?|#)|Subscriber ID|Group (?:ID|No\.?|#)"#),
   (.address, #"Address|Home Address|Mailing Address"#),
-  (.accountNumber, #"Account(?: No\.?| Number| ?#)?|Acct\.?(?: ?#)?|MRN|Medical Record(?: No\.?| Number| ?#)?|Patient ID"#),
-  (.phone, #"Phone|Tel\.?|Mobile|Cell"#),
+  (.accountNumber, #"Account(?: No\.?| Number| ?#)?|Acct\.?(?: ?#)?|MRN|Medical Record(?: No\.?| Number| ?#)?|Patient ID|Claim (?:No\.?|Number|ID|#)|Claim ?#|Encounter(?: No\.?| Number| ID| ?#)?|Visit (?:No\.?|Number|ID|#)|Invoice (?:No\.?|Number|#)|Reference (?:No\.?|Number|#)|Driver'?s Licen[cs]e(?: No\.?| Number| ?#)?|Licen[cs]e (?:No\.?|Number|#)"#),
+  (.phone, #"Phone|Tel\.?|Mobile|Cell|Fax"#),
   (.email, #"E-?mail"#),
 ]
-private let otherLabels = #"Billing Date|Statement Date|Service Date|Date of Service|Due Date|Admit Date|Discharge Date|Provider|Physician|Total|Amount Due|Balance"#
+private let otherLabels = #"Claim Date|Billing Date|Statement Date|Service Date|Date of Service|Due Date|Admit Date|Discharge Date|Provider|Physician|Total|Amount Due|Balance"#
 private let stop = "(?:" + labels.map(\.1).joined(separator: "|") + "|" + otherLabels + ")"
 private let value = #"[ \t]*[:#][ \t]*(\S(?:[^\n\t]*?\S)?)(?=[ \t]+"# + stop + #"[ \t]*[:#]|[ ]{2,}|\t|[ \t]*$)"#
 

@@ -133,7 +133,7 @@ export async function nanoReadImage(base64: string, mimeType: 'image/png' | 'ima
 export async function nanoFindPii(text: string): Promise<Detection[]> {
   const res = await localPii.generateContent(
     'List every personal detail in this medical bill that identifies the patient or their accounts: ' +
-      'names, date of birth, SSN, insurance or member IDs, home address, account or record numbers, phone, email. ' +
+      'names, date of birth, SSN, insurance or member IDs, home address, account, record, claim, encounter or invoice numbers, licence numbers, phone, fax, email. ' +
       'Do not list provider names, billing dates, codes or prices. Copy each value exactly as written.\n\n' + text,
   );
   const parsed = JSON.parse(res.response.text().replace(/^```\w*\n?|```$/g, '')) as { items: Detection[] };

@@ -85,7 +85,7 @@ struct AppleDeps: ScanDeps {
       "You find personal details in the user's own medical bill so the app can hide them. Never list provider names, billing dates, codes or prices.")
     let r = try await session.respond(to: """
       List every personal detail that identifies the patient or their accounts in this bill: names, date of birth, SSN, \
-      insurance or member IDs, home address, account or record numbers, phone, email.
+      insurance or member IDs, home address, account, record, claim, encounter or invoice numbers, licence numbers, phone, fax, email.
       Write one per line exactly as: TYPE | value
       TYPE is one of PERSON_NAME, DATE_OF_BIRTH, SSN, INSURANCE_ID, ADDRESS, ACCOUNT_NUMBER, PHONE, EMAIL. Copy each value exactly. Nothing else.
 

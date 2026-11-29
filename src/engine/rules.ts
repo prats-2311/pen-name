@@ -8,13 +8,13 @@ const LABELS: [PiiType, string][] = [
   ['SSN', 'SSN|Social Security(?: No\\.?| Number)?'],
   ['INSURANCE_ID', 'Insurance ID|Member ID|Policy (?:ID|No\\.?|#)|Subscriber ID|Group (?:ID|No\\.?|#)'],
   ['ADDRESS', 'Address|Home Address|Mailing Address'],
-  ['ACCOUNT_NUMBER', 'Account(?: No\\.?| Number| ?#)?|Acct\\.?(?: ?#)?|MRN|Medical Record(?: No\\.?| Number| ?#)?|Patient ID'],
-  ['PHONE', 'Phone|Tel\\.?|Mobile|Cell'],
+  ['ACCOUNT_NUMBER', 'Account(?: No\\.?| Number| ?#)?|Acct\\.?(?: ?#)?|MRN|Medical Record(?: No\\.?| Number| ?#)?|Patient ID|Claim (?:No\\.?|Number|ID|#)|Claim ?#|Encounter(?: No\\.?| Number| ID| ?#)?|Visit (?:No\\.?|Number|ID|#)|Invoice (?:No\\.?|Number|#)|Reference (?:No\\.?|Number|#)|Driver\'?s Licen[cs]e(?: No\\.?| Number| ?#)?|Licen[cs]e (?:No\\.?|Number|#)'],
+  ['PHONE', 'Phone|Tel\\.?|Mobile|Cell|Fax'],
   ['EMAIL', 'E-?mail'],
 ];
 
 // Labels that are not personal but still end the value before them.
-const OTHER_LABELS = 'Billing Date|Statement Date|Service Date|Date of Service|Due Date|Admit Date|Discharge Date|Provider|Physician|Total|Amount Due|Balance';
+const OTHER_LABELS = 'Claim Date|Billing Date|Statement Date|Service Date|Date of Service|Due Date|Admit Date|Discharge Date|Provider|Physician|Total|Amount Due|Balance';
 const STOP = `(?:${LABELS.map(([, l]) => l).join('|')}|${OTHER_LABELS})`;
 
 // A labelled value runs from after "Label:" to the next label, two spaces, a tab, or end of line.

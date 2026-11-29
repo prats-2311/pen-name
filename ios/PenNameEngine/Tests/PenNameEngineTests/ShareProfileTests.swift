@@ -200,3 +200,22 @@ struct FakeModel: ScanDeps {
     #expect(mergeDetections(t, rules: [], model: [Detection(type: .dateOfBirth, value: "03/02/1990", source: .model)]).count == 1)
   }
 }
+
+// Same cases as src/engine/identifiers.test.ts.
+struct MoreIdentifierTests {
+  let bill = """
+  Claim #: CLM-2026-55810   Claim Date: 11/04/2026
+  Encounter No: ENC-7781   Visit ID: V-99120
+  Invoice Number: INV-30412
+  Fax: (512) 555-0177
+  Driver's License: TX-08812345
+  CPT 99285  Emergency Dept Visit, Level 5          $2,450.00
+  """
+  @Test func coversClaimEncounterVisitInvoiceFaxAndLicence() {
+    let found = findByRules(bill)
+    let values = found.map(\.value)
+    for v in ["CLM-2026-55810", "ENC-7781", "V-99120", "INV-30412", "TX-08812345"] { #expect(values.contains(v)) }
+    #expect(found.first { $0.value == "(512) 555-0177" }?.type == .phone)
+    #expect(!values.contains { $0.contains("11/04/2026") || $0.contains("99285") })
+  }
+}
