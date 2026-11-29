@@ -53,3 +53,12 @@ describe('one-line transcripts and unlabelled names under a heading', () => {
     expect(v).toEqual([]);
   });
 });
+
+describe('all-caps street lines from scanned pages', () => {
+  it('covers an all-caps street with an all-caps suffix', () => {
+    expect(findByRules('MEMBER: ANA RUIZ\n742 BIRCH HOLLOW ROAD\nBOISE, ID 83702').map((d) => d.value)).toContain('742 BIRCH HOLLOW ROAD');
+  });
+  it('never treats a CT scan charge as a street', () => {
+    expect(findByRules('CPT 74177 ABDOMEN PELVIS CT $3,200.00').filter((d) => d.type === 'ADDRESS')).toEqual([]);
+  });
+});

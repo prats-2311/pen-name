@@ -299,3 +299,10 @@ struct OneLineAndHeadedNameTests {
     #expect(findByRules("BILL TO\n9 Elm Lane\nReno, NV 89501").filter { $0.type == .personName }.isEmpty)
   }
 }
+
+// Same cases as the web: all-caps street lines, and the apartment ending still attached to Title Case streets.
+struct AllCapsStreetTests {
+  @Test func allCaps() { #expect(findByRules("MEMBER: ANA RUIZ\n742 BIRCH HOLLOW ROAD\nBOISE, ID 83702").map(\.value).contains("742 BIRCH HOLLOW ROAD")) }
+  @Test func notACTScan() { #expect(findByRules("CPT 74177 ABDOMEN PELVIS CT $3,200.00").filter { $0.type == .address }.isEmpty) }
+  @Test func apartmentStillAttached() { #expect(findByRules("58 Larch Road Apt 4B\nSalem, OR 97301").map(\.value).contains("58 Larch Road Apt 4B")) }
+}
