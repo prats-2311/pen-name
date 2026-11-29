@@ -148,6 +148,18 @@ struct Header: View {
 
 // MARK: Landing
 
+struct FeatureCard: View {
+  let title: String, text: String
+  var note: String? = nil
+  var body: some View {
+    Panel {
+      Text(title).font(.atkinson(19, .bold))
+      Text(text).font(.small).foregroundStyle(Color.ink2)
+      if let note { Text(note).font(.atkinson(16, .bold)).foregroundStyle(Color.coveredInk) }
+    }
+  }
+}
+
 struct LandingView: View {
   let model: ScanModel
   var body: some View {
@@ -162,9 +174,17 @@ struct LandingView: View {
       Button("Your privacy profile") { model.profileReturn = .landing; model.step = .profile }.font(.atkinson(16)).underline()
       HStack(alignment: .top, spacing: 10) {
         Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.covered)
-        Text("On 15 bill layouts it had never seen, the web version's on-device model covered 120 of 120 personal details.").font(.small)
+        Text("On 15 bill layouts it had never seen, the on-device step covered 120 of 120 personal details, on iPhone (Apple's model) and on Chrome (Gemini Nano).").font(.small)
       }
       .padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Color.coveredTint))
+      Text("Better answers, still private").font(.section)
+      FeatureCard(title: "Share a little, not who you are",
+                  text: "Some billing errors depend on who the patient is. You can share your age instead of your full birth date, your state instead of your address, and your sex only if you choose. That's enough to catch a screening that should have been free.",
+                  note: "Each one is off until you turn it on.")
+      FeatureCard(title: "Your phone double-checks",
+                  text: "Before anything is sent, your phone looks for codes billed twice, totals that don't add up, and screenings that are usually free at your age. What it finds goes into your letter.")
+      FeatureCard(title: "See what Google saw",
+                  text: "Compare your letter with the version Google wrote, which only has stand-ins like [PERSON_NAME_1]. A receipt shows every step, where it ran and how long it took.")
       Text("Medical bill checker. Not legal or medical advice.").font(.small).foregroundStyle(Color.ink3)
     }
   }

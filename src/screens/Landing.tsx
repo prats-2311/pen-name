@@ -192,6 +192,10 @@ export function Landing({
                     Insurance ID 1
                   </span>
                 </div>
+                <div className="mt-1.5 rounded-control border border-dashed border-covered px-2.5 py-1.5">
+                  <span className="font-bold text-covered-ink">Age 44 · Texas</span>
+                  <span className="block text-[16px] text-ink-2">Instead of birth date and address, only if you share them</span>
+                </div>
               </div>
               <div className="mt-3.5 space-y-1.5 border-t border-dashed border-line pt-3">
                 <div className="tabular flex justify-between gap-2">
@@ -235,10 +239,35 @@ export function Landing({
                 <span className="text-[16px] font-extrabold text-vault-ink">3. In the cloud &amp; back</span>
                 <span className="text-[20px] font-extrabold">Check charges &amp; write</span>
                 <span className="text-[17px] text-ink-2">
-                  Your device checks the math; Google reviews the codes and drafts a letter. Your device fills your details back in.
+                  Your device checks the charges; Google reviews the codes and drafts a letter. Your device fills your details back in.
                 </span>
               </li>
             </ol>
+
+            <h2 className="m-0 mt-14 text-[28px] font-extrabold leading-tight sm:text-[30px]">
+              Better answers, still private
+            </h2>
+            <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-3">
+              <section className="flex flex-col gap-2 rounded-panel border border-line bg-surface p-5">
+                <h3 className="m-0 text-[20px] font-extrabold text-ink">Share a little, not who you are</h3>
+                <p className="m-0 text-[17px] leading-[1.5] text-ink-2">
+                  Some billing errors depend on who the patient is. You can share your age instead of your full birth date, your state instead of your address, and your sex only if you choose. That&apos;s enough to catch a screening that should have been free.
+                </p>
+                <p className="m-0 text-[16px] font-bold text-covered-ink">Each one is off until you turn it on.</p>
+              </section>
+              <section className="flex flex-col gap-2 rounded-panel border border-line bg-surface p-5">
+                <h3 className="m-0 text-[20px] font-extrabold text-ink">Your device double-checks</h3>
+                <p className="m-0 text-[17px] leading-[1.5] text-ink-2">
+                  Before anything is sent, your device looks for codes billed twice, totals that don&apos;t add up, and screenings that are usually free at your age. What it finds goes into your letter.
+                </p>
+              </section>
+              <section className="flex flex-col gap-2 rounded-panel border border-line bg-surface p-5">
+                <h3 className="m-0 text-[20px] font-extrabold text-ink">See what Google saw</h3>
+                <p className="m-0 text-[17px] leading-[1.5] text-ink-2">
+                  Compare your letter with the version Google wrote, which only has stand-ins like [PERSON_NAME_1]. A receipt shows every step, where it ran and how long it took.
+                </p>
+              </section>
+            </div>
           </div>
         </section>
       </main>
