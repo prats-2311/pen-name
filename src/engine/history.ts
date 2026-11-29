@@ -90,8 +90,19 @@ export function loadHistory(storage: Pick<Storage, 'getItem'>): CheckRecord[] {
   }
 }
 
-export function saveHistory(storage: DeviceStorage, list: CheckRecord[]): void {
+function holdsLockedData(storage: Pick<Storage, 'getItem'>): boolean {
   try {
+    const x = JSON.parse(storage.getItem(HISTORY_KEY) ?? 'null');
+    return !!x && !Array.isArray(x) && x.v === 1 && typeof x.data === 'string';
+  } catch {
+    return false;
+  }
+}
+
+/** Plain save. It never replaces a passcode-locked history unless `removeLock` says the person turned the lock off. */
+export function saveHistory(storage: DeviceStorage, list: CheckRecord[], opts: { removeLock?: boolean } = {}): void {
+  try {
+    if (!opts.removeLock && holdsLockedData(storage)) return;
     if (list.length === 0) storage.removeItem(HISTORY_KEY);
     else storage.setItem(HISTORY_KEY, JSON.stringify(list));
   } catch {
@@ -100,5 +111,5 @@ export function saveHistory(storage: DeviceStorage, list: CheckRecord[]): void {
 }
 
 export function clearHistory(storage: DeviceStorage): void {
-  saveHistory(storage, []);
+  saveHistory(storage, [], { removeLock: true });
 }
