@@ -44,8 +44,8 @@
       "SSN": "3/3"
     },
     "nanoErrors": 0,
-    "medianLocalMs": 1598,
-    "generatedAt": "2026-11-29T13:36:44.215Z",
+    "medianLocalMs": 1612,
+    "generatedAt": "2026-11-29T18:58:49.889Z",
     "platform": "iOS 27.2 simulator on Apple silicon Mac"
   },
   "scores": [
@@ -60,7 +60,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1486
+      "localMs": 1612
     },
     {
       "id": "H2-T02",
@@ -73,7 +73,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1633
+      "localMs": 1612
     },
     {
       "id": "H2-S03",
@@ -86,7 +86,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1765
+      "localMs": 1790
     },
     {
       "id": "H2-L04",
@@ -99,7 +99,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1204
+      "localMs": 1132
     },
     {
       "id": "H2-P05",
@@ -112,7 +112,7 @@
       "totalMismatchFound": true,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1228
+      "localMs": 1231
     },
     {
       "id": "H2-T06",
@@ -125,7 +125,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1598
+      "localMs": 1645
     },
     {
       "id": "H2-S07",
@@ -138,7 +138,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1704
+      "localMs": 1601
     },
     {
       "id": "H2-L08",
@@ -151,7 +151,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1129
+      "localMs": 1154
     },
     {
       "id": "H2-P09",
@@ -164,7 +164,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1241
+      "localMs": 1503
     },
     {
       "id": "H2-T10",
@@ -177,7 +177,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1841
+      "localMs": 1808
     },
     {
       "id": "H2-S11",
@@ -190,7 +190,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1674
+      "localMs": 1665
     },
     {
       "id": "H2-L12",
@@ -203,7 +203,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1245
+      "localMs": 1240
     }
   ]
 }

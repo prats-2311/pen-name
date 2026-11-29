@@ -3,8 +3,8 @@
     "engine": "rules",
     "bills": 12,
     "piiValues": 90,
-    "piiRecallPct": 96.7,
-    "billsFullyProtected": 9,
+    "piiRecallPct": 98.9,
+    "billsFullyProtected": 11,
     "chargeLinesIntactPct": 100,
     "deviceChecks": {
       "duplicateRecall": "3/3",
@@ -23,8 +23,8 @@
         "bills": 3
       },
       "S": {
-        "piiRecallPct": 85.7,
-        "billsFullyProtected": 0,
+        "piiRecallPct": 95.2,
+        "billsFullyProtected": 2,
         "bills": 3
       },
       "L": {
@@ -36,7 +36,7 @@
     "byType": {
       "PERSON_NAME": "15/15",
       "DATE_OF_BIRTH": "12/12",
-      "ADDRESS": "21/24",
+      "ADDRESS": "23/24",
       "PHONE": "9/9",
       "ACCOUNT_NUMBER": "12/12",
       "INSURANCE_ID": "12/12",
@@ -45,7 +45,7 @@
     },
     "nanoErrors": 0,
     "medianLocalMs": 0,
-    "generatedAt": "2026-11-29T13:37:25.701Z"
+    "generatedAt": "2026-11-29T18:57:49.975Z"
   },
   "scores": [
     {
@@ -59,7 +59,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules",
-      "localMs": 10
+      "localMs": 12
     },
     {
       "id": "H2-T02",
@@ -78,13 +78,8 @@
       "id": "H2-S03",
       "layout": "S",
       "piiTotal": 7,
-      "piiCovered": 6,
-      "missed": [
-        {
-          "type": "ADDRESS",
-          "value": "1650 JUNIPER RIDGE ROAD"
-        }
-      ],
+      "piiCovered": 7,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": false,
@@ -192,13 +187,8 @@
       "id": "H2-S11",
       "layout": "S",
       "piiTotal": 7,
-      "piiCovered": 6,
-      "missed": [
-        {
-          "type": "ADDRESS",
-          "value": "930 RIVERSIDE DRIVE"
-        }
-      ],
+      "piiCovered": 7,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": false,

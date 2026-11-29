@@ -36,6 +36,7 @@
         checks that no charge line was damaged, and that the device spotted the duplicate charges and wrong totals planted in the bills.
       </p>
       <h2>Held-out bills: 15 bills in 3 layouts never used while building the rules</h2>
+      <p class="note">“First run” rows are the result before any change was tested against this set. “Today’s engine” rows include later fixes found by held-out set 2, the photo test and the Gemini Nano 4 runs (each fixed with its own test on new values), so they are no longer blind.</p>
       <div class="card" id="heldout-table"></div>
       <h2>Held-out bills, set 2: 12 bills in 4 new document types</h2>
       <p class="note">A pharmacy receipt, a dental bill with a second person on it, a scanned insurance statement (EOB) with scanner errors, and a lab report. Written on 29 November 2026, before any engine was run on it.</p>
@@ -44,6 +45,12 @@
       <h3>After fixing what the first run exposed</h3>
       <p class="note">The first run found general gaps: a label with "#" and no colon, label words like "Rx#" and "Accession #", scanned dates with "l" for "1", and the on-device model covering a dental code. They were fixed on both platforms, each with its own test using new values. So this table is no longer a blind test. Gemini Nano was only run on this set after the fixes.</p>
       <div class="card" id="heldout2-fixed"></div>
+      <h2>Starting from a photo: 27 held-out bills as photos</h2>
+      <p class="note">Each held-out bill rendered as an image in one of four looks (printed statement, pharmacy receipt, faxed scan, phone photo of paper), saved as a low-quality JPEG. The reader runs on the device, then the same engine covers the details. A misread detail that still reaches the outgoing text counts as leaked. The Nano 4 “after fixes” run missed two names after dotted leaders (“Patient Name ....... Jane Roe”); the rules now cover that layout, checked on the exact text that run produced.</p>
+      <div class="card" id="photo-table"></div>
+      <h2>Does sharing a little help? Two A/B tests through the real cloud review</h2>
+      <p class="note">The same synthetic bills, reviewed by Gemini (gemini-3.5-flash-lite) with nothing shared, then with age, state and sex shared instead of the birth date and address. Each bill was reviewed twice per arm. Controls (a duplicate charge and a clean bill) were unchanged. With age shared, Gemini twice called a screening outside its age range possibly free in test 1. Small synthetic sets: this shows the direction, not a rate for real bills. Details: eval/README.md.</p>
+      <div class="card" id="ab-table"></div>
       <h2>Development bills: 25 bills in 5 layouts</h2>
       <div class="card" id="dev-table"></div>
       <p class="note" id="dev-note"></p>

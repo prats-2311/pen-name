@@ -16,6 +16,20 @@ import h2Apple from '../../eval/heldout2-rules-apple.json';
 import h2RulesFixed from '../../eval/heldout2-rules.after-fixes.json';
 import h2NanoFixed from '../../eval/heldout2-rules-nano.after-fixes.json';
 import h2AppleFixed from '../../eval/heldout2-rules-apple.after-fixes.json';
+import heldRulesFixed from '../../eval/heldout-rules.after-fixes.json';
+import heldAppleFixed from '../../eval/heldout-rules-apple.after-fixes.json';
+import heldNano4 from '../../eval/heldout-rules-nano-gemma4.json';
+import heldNano4Fixed from '../../eval/heldout-rules-nano-gemma4.after-fixes.json';
+import h2Nano4Fixed from '../../eval/heldout2-rules-nano.after-fixes-gemma4.after-fixes.json';
+import devNano4Fixed from '../../eval/results-rules-nano-gemma4.after-fixes.json';
+import photoNano3 from '../../eval/photo-nano.json';
+import photoNano3Fixed from '../../eval/photo-nano.after-fixes.json';
+import photoNano4 from '../../eval/photo-nano-gemma4.json';
+import photoNano4Fixed from '../../eval/photo-nano-gemma4.after-fixes.json';
+import photoApple from '../../eval/photo-apple.json';
+import photoAppleFixed from '../../eval/photo-apple.after-fixes.json';
+import ab1 from '../../eval/context-ab.json';
+import ab2 from '../../eval/context-ab2.json';
 
 // The committed results, exactly as the eval scripts wrote them.
 interface Summary {
@@ -25,16 +39,18 @@ interface Summary {
 }
 const NAMES: Record<string, string> = {
   rules: 'Rules only (any browser)',
-  'rules+nano': 'Rules + Gemini Nano (Chrome)',
+  'rules+nano': 'Rules + Gemini Nano v3 (Chrome)',
+  'rules+nano4-gemma4': 'Rules + Gemini Nano 4 / Gemma 4 (Chrome)',
   'rules+apple-foundation-models (iPhone simulator)': "Rules + Apple's on-device model (iPhone)",
 };
 const ms = (v: number) => (v < 50 ? 'under 0.1 s' : `${(v / 1000).toFixed(1)} s`);
-function table(el: HTMLElement, rows: Summary[]) {
+function table(el: HTMLElement, input: (Summary | [Summary, string])[]) {
+  const rows = input.map((x) => (Array.isArray(x) ? { ...x[0], label: x[1] } : { ...x, label: '' }));
   const head = ['Engine', 'Personal details covered', 'Bills fully protected', 'Charge lines intact', 'Median time on device', 'Duplicates found', 'Wrong totals found', 'False alarms'];
   const body = rows.map((s) => {
     const covered = Math.round((s.piiRecallPct / 100) * s.piiValues);
     return [
-      NAMES[s.engine] ?? s.engine,
+      (NAMES[s.engine] ?? s.engine) + (s.label ? `<br><span class="note">${s.label}</span>` : ''),
       `<span class="strong">${covered} of ${s.piiValues}</span> (${s.piiRecallPct}%)`,
       `${s.billsFullyProtected} of ${s.bills}`,
       `${s.chargeLinesIntactPct}%`,
@@ -48,10 +64,43 @@ function table(el: HTMLElement, rows: Summary[]) {
     .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td class="num">${c}</td>`)).join('')}</tr>`)
     .join('')}</tbody></table>`;
 }
-table(document.getElementById('heldout-table')!, [heldRules.summary, heldNano.summary, heldApple.summary]);
-table(document.getElementById('dev-table')!, [devRules.summary, devNano.summary, devApple.summary]);
-table(document.getElementById('heldout2-first')!, [h2Rules.summary, h2Apple.summary]);
-table(document.getElementById('heldout2-fixed')!, [h2RulesFixed.summary, h2NanoFixed.summary, h2AppleFixed.summary]);
+const S = (x: { summary: unknown }) => x.summary as Summary;
+table(document.getElementById('heldout-table')!, [
+  [S(heldRules), 'first run'], [S(heldRulesFixed), 'today’s engine'],
+  [S(heldNano), 'first run'], [S(heldNano4), 'first run'], [S(heldNano4Fixed), 'today’s engine'],
+  [S(heldApple), 'first run'], [S(heldAppleFixed), 'today’s engine'],
+]);
+table(document.getElementById('dev-table')!, [S(devRules), S(devNano), [S(devNano4Fixed), 'today’s engine'], S(devApple)]);
+table(document.getElementById('heldout2-first')!, [S(h2Rules), S(h2Apple)]);
+table(document.getElementById('heldout2-fixed')!, [[S(h2RulesFixed), 'today’s engine'], S(h2NanoFixed), [S(h2Nano4Fixed), 'today’s engine'], [S(h2AppleFixed), 'today’s engine']]);
+
+// Photo path: the same held-out bills rendered as photos, read on the device.
+interface PhotoSummary { photos: number; piiValues: number; covered: number; photosFullyProtected: number; detailsReadPct: number; chargesReadPct: number; chargesDamagedByCovering: number; medianReadMs: number }
+const photoRows: [string, string, PhotoSummary][] = [
+  ['Chrome · Gemini Nano v3', 'first run', S(photoNano3) as unknown as PhotoSummary],
+  ['Chrome · Gemini Nano v3', 'after fixes', S(photoNano3Fixed) as unknown as PhotoSummary],
+  ['Chrome · Gemini Nano 4 / Gemma 4', 'first run', S(photoNano4) as unknown as PhotoSummary],
+  ['Chrome · Gemini Nano 4 / Gemma 4', 'after fixes (before the dotted-leader fix)', S(photoNano4Fixed) as unknown as PhotoSummary],
+  ['iPhone · Apple Vision + Apple model', 'first run', S(photoApple) as unknown as PhotoSummary],
+  ['iPhone · Apple Vision + Apple model', 'today’s engine', S(photoAppleFixed) as unknown as PhotoSummary],
+];
+document.getElementById('photo-table')!.innerHTML = `<table><thead><tr>${['Reader + engine', 'Personal details covered', 'Photos fully protected', 'Details read exactly', 'Charge lines read exactly', 'Charge lines damaged by covering', 'Median time per photo']
+  .map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${photoRows
+  .map(([name, run, p]) => `<tr><th scope="row">${name}<br><span class="note">${run}</span></th><td class="num"><span class="strong">${p.covered} of ${p.piiValues}</span></td><td class="num">${p.photosFullyProtected} of ${p.photos}</td><td class="num">${p.detailsReadPct}%</td><td class="num">${p.chargesReadPct}%</td><td class="num">${p.chargesDamagedByCovering}</td><td class="num">${ms(p.medianReadMs)}</td></tr>`)
+  .join('')}</tbody></table>`;
+
+// "Share a little" A/B tests: the same bills through the real cloud review, with and without age, state and sex.
+type Arm = { cloudFreeScreeningsCaught: string; cloudSexMismatchCaught: string; deviceFreeScreeningsCaught: string; controlsDuplicateCaught: string };
+const a1 = ab1.summary as unknown as Record<string, Arm>;
+const a2 = ab2.summary as unknown as Record<string, Arm>;
+const inLetter = (cloud: string, device: string) => (device.startsWith('12/') ? device : cloud).replace('/', ' of ');
+const abRows: [string, string, string][] = [
+  ['Free screenings in the letter (Gemini + device check)', `${inLetter(a1['A-nothing'].cloudFreeScreeningsCaught, a1['A-nothing'].deviceFreeScreeningsCaught)} → ${inLetter(a1['B-age-state-sex'].cloudFreeScreeningsCaught, a1['B-age-state-sex'].deviceFreeScreeningsCaught)}`, `${inLetter(a2['A-nothing'].cloudFreeScreeningsCaught, a2['A-nothing'].deviceFreeScreeningsCaught)} → ${inLetter(a2['B-age-state-sex'].cloudFreeScreeningsCaught, a2['B-age-state-sex'].deviceFreeScreeningsCaught)}`],
+  ['Free screenings flagged by Gemini alone', `${a1['A-nothing'].cloudFreeScreeningsCaught} → ${a1['B-age-state-sex'].cloudFreeScreeningsCaught}`.replace(/\//g, ' of '), `${a2['A-nothing'].cloudFreeScreeningsCaught} → ${a2['B-age-state-sex'].cloudFreeScreeningsCaught}`.replace(/\//g, ' of ')],
+  ['Codes that don’t match the patient’s sex', `${a1['A-nothing'].cloudSexMismatchCaught} → ${a1['B-age-state-sex'].cloudSexMismatchCaught}`.replace(/\//g, ' of '), `${a2['A-nothing'].cloudSexMismatchCaught} → ${a2['B-age-state-sex'].cloudSexMismatchCaught}`.replace(/\//g, ' of ')],
+];
+document.getElementById('ab-table')!.innerHTML = `<table><thead><tr><th scope="col">Nothing shared → age, state, sex shared</th><th scope="col">Test 1 (15 bills, 60 reviews)</th><th scope="col">Test 2, fresh bills (16 bills, 128 reviews)</th></tr></thead><tbody>${abRows
+  .map((r) => `<tr><th scope="row">${r[0]}</th><td class="num"><span class="strong">${r[1]}</span></td><td class="num"><span class="strong">${r[2]}</span></td></tr>`).join('')}</tbody></table>`;
 document.getElementById('dev-note')!.textContent =
   'The rules were written while looking at the development bills, which is why the held-out sets are the fair test.';
 

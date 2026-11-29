@@ -3,8 +3,8 @@
     "engine": "rules",
     "bills": 15,
     "piiValues": 120,
-    "piiRecallPct": 70.8,
-    "billsFullyProtected": 0,
+    "piiRecallPct": 91.7,
+    "billsFullyProtected": 10,
     "chargeLinesIntactPct": 100,
     "deviceChecks": {
       "duplicateRecall": "4/4",
@@ -13,13 +13,13 @@
     },
     "byLayout": {
       "F": {
-        "piiRecallPct": 87.5,
-        "billsFullyProtected": 0,
+        "piiRecallPct": 100,
+        "billsFullyProtected": 5,
         "bills": 5
       },
       "G": {
-        "piiRecallPct": 50,
-        "billsFullyProtected": 0,
+        "piiRecallPct": 100,
+        "billsFullyProtected": 5,
         "bills": 5
       },
       "H": {
@@ -29,60 +29,38 @@
       }
     },
     "byType": {
-      "PERSON_NAME": "0/15",
-      "DATE_OF_BIRTH": "5/15",
+      "PERSON_NAME": "10/15",
+      "DATE_OF_BIRTH": "10/15",
       "SSN": "15/15",
-      "INSURANCE_ID": "10/15",
+      "INSURANCE_ID": "15/15",
       "ADDRESS": "30/30",
-      "ACCOUNT_NUMBER": "10/15",
+      "ACCOUNT_NUMBER": "15/15",
       "PHONE": "15/15"
     },
     "nanoErrors": 0,
     "medianLocalMs": 0,
-    "generatedAt": "2026-11-29T13:37:24.875Z"
+    "generatedAt": "2026-11-29T18:57:49.295Z"
   },
   "scores": [
     {
       "id": "HOLD-01",
       "layout": "F",
       "piiTotal": 8,
-      "piiCovered": 7,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Imani Brooks"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules",
-      "localMs": 10
+      "localMs": 12
     },
     {
       "id": "HOLD-02",
       "layout": "G",
       "piiTotal": 8,
-      "piiCovered": 4,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Felix Romero"
-        },
-        {
-          "type": "DATE_OF_BIRTH",
-          "value": "07/23/1970"
-        },
-        {
-          "type": "INSURANCE_ID",
-          "value": "MEM54691342"
-        },
-        {
-          "type": "ACCOUNT_NUMBER",
-          "value": "PT308222"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": false,
@@ -116,13 +94,8 @@
       "id": "HOLD-04",
       "layout": "F",
       "piiTotal": 8,
-      "piiCovered": 7,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Arjun Malhotra"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": true,
@@ -134,25 +107,8 @@
       "id": "HOLD-05",
       "layout": "G",
       "piiTotal": 8,
-      "piiCovered": 4,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Leah Goldberg"
-        },
-        {
-          "type": "DATE_OF_BIRTH",
-          "value": "09/17/1961"
-        },
-        {
-          "type": "INSURANCE_ID",
-          "value": "MEM61728355"
-        },
-        {
-          "type": "ACCOUNT_NUMBER",
-          "value": "PT320555"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": false,
@@ -186,13 +142,8 @@
       "id": "HOLD-07",
       "layout": "F",
       "piiTotal": 8,
-      "piiCovered": 7,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Chloe Anderson"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": true,
       "totalMismatchFound": false,
@@ -204,25 +155,8 @@
       "id": "HOLD-08",
       "layout": "G",
       "piiTotal": 8,
-      "piiCovered": 4,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Yusuf Karim"
-        },
-        {
-          "type": "DATE_OF_BIRTH",
-          "value": "01/19/1967"
-        },
-        {
-          "type": "INSURANCE_ID",
-          "value": "MEM68765368"
-        },
-        {
-          "type": "ACCOUNT_NUMBER",
-          "value": "PT332888"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": false,
@@ -256,13 +190,8 @@
       "id": "HOLD-10",
       "layout": "F",
       "piiTotal": 8,
-      "piiCovered": 7,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Hugo Lindqvist"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": false,
@@ -274,25 +203,8 @@
       "id": "HOLD-11",
       "layout": "G",
       "piiTotal": 8,
-      "piiCovered": 4,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Naomi Clarke"
-        },
-        {
-          "type": "DATE_OF_BIRTH",
-          "value": "06/02/1988"
-        },
-        {
-          "type": "INSURANCE_ID",
-          "value": "MEM75802381"
-        },
-        {
-          "type": "ACCOUNT_NUMBER",
-          "value": "PT345221"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": true,
       "totalMismatchFound": false,
@@ -326,13 +238,8 @@
       "id": "HOLD-13",
       "layout": "F",
       "piiTotal": 8,
-      "piiCovered": 7,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Ruth Abernathy"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": false,
@@ -344,25 +251,8 @@
       "id": "HOLD-14",
       "layout": "G",
       "piiTotal": 8,
-      "piiCovered": 4,
-      "missed": [
-        {
-          "type": "PERSON_NAME",
-          "value": "Kofi Mensah"
-        },
-        {
-          "type": "DATE_OF_BIRTH",
-          "value": "07/12/1993"
-        },
-        {
-          "type": "INSURANCE_ID",
-          "value": "MEM82839394"
-        },
-        {
-          "type": "ACCOUNT_NUMBER",
-          "value": "PT357554"
-        }
-      ],
+      "piiCovered": 8,
+      "missed": [],
       "chargeLinesIntact": true,
       "duplicateFound": false,
       "totalMismatchFound": true,

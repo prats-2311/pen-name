@@ -155,7 +155,9 @@ struct Header: View {
         Text(model.step.label).font(.atkinson(15, .bold)).foregroundStyle(Color.ink3)
       }
       HStack {
-        if model.step.isShare || model.step == .profile {
+        if model.step == .pastChecks {
+          StatusChip(text: "Saved on this phone only", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
+        } else if model.step.isShare || model.step == .profile {
           StatusChip(text: "Pen Name sends nothing on this path", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)
         } else if model.sending {
           StatusChip(text: "Sending to Google, no personal details", icon: "lock.fill", fg: .coveredInk, bg: .coveredTint)

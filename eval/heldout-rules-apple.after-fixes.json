@@ -38,8 +38,8 @@
       "PHONE": "15/15"
     },
     "nanoErrors": 0,
-    "medianLocalMs": 1754,
-    "generatedAt": "2026-11-29T13:37:15.198Z",
+    "medianLocalMs": 1743,
+    "generatedAt": "2026-11-29T18:58:29.022Z",
     "platform": "iOS 27.2 simulator on Apple silicon Mac"
   },
   "scores": [
@@ -54,7 +54,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1912
+      "localMs": 2049
     },
     {
       "id": "HOLD-02",
@@ -67,7 +67,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1754
+      "localMs": 1752
     },
     {
       "id": "HOLD-03",
@@ -80,7 +80,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1855
+      "localMs": 1794
     },
     {
       "id": "HOLD-04",
@@ -93,7 +93,7 @@
       "totalMismatchFound": true,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1749
+      "localMs": 1742
     },
     {
       "id": "HOLD-05",
@@ -106,7 +106,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1744
+      "localMs": 1743
     },
     {
       "id": "HOLD-06",
@@ -119,7 +119,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1191
+      "localMs": 1413
     },
     {
       "id": "HOLD-07",
@@ -132,7 +132,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1810
+      "localMs": 1676
     },
     {
       "id": "HOLD-08",
@@ -145,7 +145,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1795
+      "localMs": 1785
     },
     {
       "id": "HOLD-09",
@@ -158,7 +158,7 @@
       "totalMismatchFound": true,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1735
+      "localMs": 1714
     },
     {
       "id": "HOLD-10",
@@ -171,7 +171,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1774
+      "localMs": 1804
     },
     {
       "id": "HOLD-11",
@@ -184,7 +184,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1726
+      "localMs": 1723
     },
     {
       "id": "HOLD-12",
@@ -197,7 +197,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1417
+      "localMs": 1684
     },
     {
       "id": "HOLD-13",
@@ -210,7 +210,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1758
+      "localMs": 1761
     },
     {
       "id": "HOLD-14",
@@ -223,7 +223,7 @@
       "totalMismatchFound": true,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1770
+      "localMs": 1750
     },
     {
       "id": "HOLD-15",
@@ -236,7 +236,7 @@
       "totalMismatchFound": false,
       "falseDeviceFindings": 0,
       "localEngine": "rules+model",
-      "localMs": 1259
+      "localMs": 1289
     }
   ]
 }
