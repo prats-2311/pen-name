@@ -52,6 +52,8 @@ export interface AppDeps extends ScanDeps {
   explainCharge?: (line: string) => Promise<{ text: string; inferenceSource?: 'on_device' | 'in_cloud' | undefined }>;
   /** Translates findings for the patient (on the device first). Wired here for the findings screen (Checkpoint J). */
   translateFindings?: typeof import('./engine/firebase').translateFindings;
+  /** A translated copy of the letter to read (Checkpoint K); the letter that is copied or sent stays English. */
+  translateLetter?: typeof import('./engine/firebase').translateLetter;
   modelConfig?: Promise<ModelConfig>;
   /** Optional: load the on-device model and App Check token ahead of time. */
   warmUp?: () => Promise<void>;
@@ -87,6 +89,7 @@ async function loadFirebaseDeps(): Promise<AppDeps> {
     nanoReadImage: mod.nanoReadImage,
     explainCharge: mod.explainCharge,
     translateFindings: mod.translateFindings,
+    translateLetter: mod.translateLetter,
     modelConfig: mod.modelConfig,
     warmUp: mod.warmUp,
   };

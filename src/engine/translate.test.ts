@@ -54,3 +54,29 @@ describe('translating findings for the patient', () => {
     expect(out.items[0].issue).toBe('Same code billed twice');
   });
 });
+
+describe('reading the letter in the patient\'s language (the sent letter stays English)', async () => {
+  const { translateLetter } = await import('./translate');
+  const letter = 'Dear Billing Department,\n\nPlease review CPT 99285 ($1,850.00) on account MRH-882019.\n\nSincerely,\nMaria Alvarez';
+  it('covers personal details before translating, keeps paragraphs, fills details back in', async () => {
+    const ask = vi.fn(async (prompt: string) => {
+      expect(prompt).not.toContain('Maria Alvarez');
+      expect(prompt).not.toContain('MRH-882019');
+      return { text: JSON.stringify({ text: 'Estimado Departamento de Facturación:\n\nRevisen el CPT 99285 ($1,850.00) de la cuenta [ACCOUNT_NUMBER_1].\n\nAtentamente,\n[PERSON_NAME_1]' }), inferenceSource: 'on_device' as const };
+    });
+    const out = await translateLetter(letter, 'es', tokenMap, { ask });
+    expect(out.text).toContain('Maria Alvarez');
+    expect(out.text).toContain('MRH-882019');
+    expect(out.text.split('\n\n').length).toBe(letter.split('\n\n').length);
+    expect(out.inferenceSource).toBe('on_device');
+  });
+  it('rejects a translation that changes a code or amount', async () => {
+    const ask = async () => ({ text: JSON.stringify({ text: 'Revisen el cargo de la cuenta [ACCOUNT_NUMBER_1].' }), inferenceSource: 'in_cloud' as const });
+    await expect(translateLetter(letter, 'es', tokenMap, { ask })).rejects.toThrow(/codes or amounts/);
+  });
+  it('English returns the letter unchanged with no call', async () => {
+    const ask = vi.fn();
+    expect((await translateLetter(letter, 'en', tokenMap, { ask })).text).toBe(letter);
+    expect(ask).not.toHaveBeenCalled();
+  });
+});

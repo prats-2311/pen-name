@@ -68,3 +68,30 @@ export async function translateFindings(findings: Finding[], lang: LanguageCode,
     inferenceSource: res.inferenceSource,
   };
 }
+
+/**
+ * A translated copy of the letter for the patient to read. The letter that is copied, downloaded or sent stays in
+ * English (billing offices read English). Same protections as the findings: personal details become stand-ins
+ * before translating, and a translation that changes a billing code or amount is rejected.
+ */
+export async function translateLetter(letter: string, lang: LanguageCode, tokenMap: TokenMap, deps: TranslateDeps): Promise<{ lang: LanguageCode; text: string; inferenceSource?: 'on_device' | 'in_cloud' }> {
+  if (lang === 'en') return { lang, text: letter };
+  const source = cover(letter, tokenMap);
+  const prompt =
+    `Translate this letter into ${ENGLISH_NAME[lang]} so the patient can understand it. Keep the paragraphs and line breaks. ` +
+    `Keep every billing code, dollar amount and placeholder like [PERSON_NAME_1] exactly as written. ` +
+    `Return JSON {"text":"…"}.\n\n` +
+    JSON.stringify({ text: source });
+  const res = await deps.ask(prompt, lang);
+  let text: string;
+  try {
+    text = (JSON.parse(res.text.replace(/^```\w*\n?|```$/g, '').trim()) as { text: string }).text;
+  } catch {
+    throw new Error('The translation came back in an unexpected form.');
+  }
+  if (typeof text !== 'string' || !text.trim()) throw new Error('The translation came back empty.');
+  const want = facts(source);
+  const got = facts(text);
+  if (want.some((f) => !got.includes(f))) throw new Error('The translation changed codes or amounts, so it was not shown.');
+  return { lang, text: restore(text, tokenMap), inferenceSource: res.inferenceSource };
+}

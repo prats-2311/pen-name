@@ -10,7 +10,7 @@ import type { ScanDeps } from './pipeline';
 import { withFallback, withTimeout } from './retry';
 import { loadModelConfig, type ModelConfig } from './config';
 import { explainCharge as explainWith } from './explain';
-import { translateFindings as translateWith, type LanguageCode } from './translate';
+import { translateFindings as translateWith, translateLetter as translateLetterWith, type LanguageCode } from './translate';
 import type { TokenMap } from './tokens';
 
 const env = import.meta.env;
@@ -196,27 +196,42 @@ export async function explainCharge(line: string) {
 const translateSchema = Schema.object({
   properties: { items: Schema.array({ items: Schema.object({ properties: { issue: Schema.string(), reason: Schema.string() } }) }) },
 });
-const translators = new Map<LanguageCode, ReturnType<typeof getGenerativeModel>>();
+const letterSchema = Schema.object({ properties: { text: Schema.string() } });
+const translators = new Map<string, ReturnType<typeof getGenerativeModel>>();
+async function translatorFor(code: LanguageCode, kind: 'findings' | 'letter') {
+  const key = `${code}:${kind}`;
+  let m = translators.get(key);
+  if (!m) {
+    const cfg = await modelConfig;
+    m = getGenerativeModel(ai, {
+      mode: InferenceMode.PREFER_ON_DEVICE,
+      onDeviceParams: { createOptions: { expectedInputs: EN, expectedOutputs: [{ type: 'text', languages: [code] }] } },
+      inCloudParams: {
+        model: cfg.explain,
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: 'application/json',
+          responseSchema: kind === 'letter' ? letterSchema : translateSchema,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+        },
+      },
+    });
+    translators.set(key, m);
+  }
+  return m;
+}
+const askWith = (kind: 'findings' | 'letter') => async (prompt: string, code: LanguageCode) => {
+  const res = await (await translatorFor(code, kind)).generateContent(prompt);
+  return { text: res.response.text(), inferenceSource: res.response.inferenceSource };
+};
+
 export async function translateFindings(findings: Finding[], lang: LanguageCode, tokenMap: TokenMap) {
-  const cfg = await modelConfig;
-  return translateWith(findings, lang, tokenMap, {
-    ask: async (prompt, code) => {
-      let m = translators.get(code);
-      if (!m) {
-        m = getGenerativeModel(ai, {
-          mode: InferenceMode.PREFER_ON_DEVICE,
-          onDeviceParams: { createOptions: { expectedInputs: EN, expectedOutputs: [{ type: 'text', languages: [code] }] } },
-          inCloudParams: {
-            model: cfg.explain,
-            generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: translateSchema, thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } },
-          },
-        });
-        translators.set(code, m);
-      }
-      const res = await m.generateContent(prompt);
-      return { text: res.response.text(), inferenceSource: res.response.inferenceSource };
-    },
-  });
+  return translateWith(findings, lang, tokenMap, { ask: askWith('findings') });
+}
+
+/** A translated copy of the letter for the patient to read; the letter they send stays English. */
+export async function translateLetter(letter: string, lang: LanguageCode, tokenMap: TokenMap) {
+  return translateLetterWith(letter, lang, tokenMap, { ask: askWith('letter') });
 }
 
 export const firebaseDeps: ScanDeps = { nanoAvailable, nanoFindPii, cloudAudit };
