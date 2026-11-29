@@ -11,6 +11,11 @@ import heldApple from '../../eval/heldout-rules-apple.json';
 import devRules from '../../eval/results-rules.json';
 import devNano from '../../eval/results-rules-nano.json';
 import devApple from '../../eval/results-rules-apple.json';
+import h2Rules from '../../eval/heldout2-rules.json';
+import h2Apple from '../../eval/heldout2-rules-apple.json';
+import h2RulesFixed from '../../eval/heldout2-rules.after-fixes.json';
+import h2NanoFixed from '../../eval/heldout2-rules-nano.after-fixes.json';
+import h2AppleFixed from '../../eval/heldout2-rules-apple.after-fixes.json';
 
 // The committed results, exactly as the eval scripts wrote them.
 interface Summary {
@@ -45,11 +50,10 @@ function table(el: HTMLElement, rows: Summary[]) {
 }
 table(document.getElementById('heldout-table')!, [heldRules.summary, heldNano.summary, heldApple.summary]);
 table(document.getElementById('dev-table')!, [devRules.summary, devNano.summary, devApple.summary]);
-const day = (iso: string) => iso.slice(0, 16).replace('T', ' ') + ' UTC';
+table(document.getElementById('heldout2-first')!, [h2Rules.summary, h2Apple.summary]);
+table(document.getElementById('heldout2-fixed')!, [h2RulesFixed.summary, h2NanoFixed.summary, h2AppleFixed.summary]);
 document.getElementById('dev-note')!.textContent =
-  `The rules were written while looking at the development bills, which is why the held-out set is the fair test. ` +
-  `The Gemini Nano development run (${day(devNano.summary.generatedAt)}) is older than the latest rules-only run (${day(devRules.summary.generatedAt)}), ` +
-  `which added a rule for street addresses. That likely explains why rules alone score higher there; a fresh Nano run will replace this note.`;
+  'The rules were written while looking at the development bills, which is why the held-out sets are the fair test.';
 
 const out = document.getElementById('out')!;
 const dl = document.getElementById('dl') as HTMLAnchorElement;

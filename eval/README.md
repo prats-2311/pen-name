@@ -66,3 +66,27 @@ Manual review notes:
   of the wrong-age row above (the scorer's raw count, 2/8 vs 4/8, is in the JSON).
 - Arm B's two misses (61-year-old's mammogram, 52-year-old's FIT test) came back with no findings at all.
 - Small set, one model, synthetic bills: this shows the direction, not a rate to quote for real bills.
+
+## Held-out set 2 (2026-11-29)
+
+12 more bills in 4 document types the rules were never written for (`src/eval/heldout2.ts`): a pharmacy receipt (Rx and
+card numbers, NDC drug lines), a dental bill with a second person (the subscriber), a scanned EOB with scanner errors
+("Member lD", "0l/29/l979", spaced digits), and a lab report (reversed names, accession and specimen IDs). 90 personal
+details. Written before any engine was run on it.
+
+| Engine | First run, before any change | After fixing what it exposed |
+|---|---|---|
+| Rules only | 51 / 90 (56.7%), 0 of 12 bills | 87 / 90 (96.7%), 9 of 12 bills |
+| Rules + Gemini Nano (Chrome) | not run before the fixes | 90 / 90, 12 of 12 bills |
+| Rules + Apple Foundation Model (iPhone simulator) | 75 / 90 (83.3%), 2 of 12 bills, charge lines intact 75% | 90 / 90, 12 of 12 bills, charge lines intact 100% |
+
+Device checks after the fixes: 3 of 3 duplicates, 1 of 2 wrong totals (the miss is a planted error on a scanned EOB's
+"You may owe" line, which is deliberately not treated as a bill total), 0 false alarms.
+
+What the first run exposed, fixed on both platforms with tests that use new values: a labelled value with "#" and no
+colon; unknown labels (Rx#, Cardholder ID, Accession #, Specimen ID); scanned dates and labels with "l" for "1"; the
+on-device model covering a dental code (codes at the start of a priced line are now never covered); dental and NDC
+codes not read as charges; fee lines left out of totals. The "after" column is therefore no longer a blind test.
+The same fixes lifted rules-only coverage on held-out set 1 from 60 to 85 of 120 (that set was not looked at while
+fixing); with either on-device model it stays 120 of 120. First-run files keep their names; after-fix results are in
+`eval/*.after-fixes.json`. The development-set Gemini Nano result was re-run on the current engine: 170 / 170.

@@ -37,6 +37,13 @@
       </p>
       <h2>Held-out bills: 15 bills in 3 layouts never used while building the rules</h2>
       <div class="card" id="heldout-table"></div>
+      <h2>Held-out bills, set 2: 12 bills in 4 new document types</h2>
+      <p class="note">A pharmacy receipt, a dental bill with a second person on it, a scanned insurance statement (EOB) with scanner errors, and a lab report. Written on 29 November 2026, before any engine was run on it.</p>
+      <h3>First run, before any change</h3>
+      <div class="card" id="heldout2-first"></div>
+      <h3>After fixing what the first run exposed</h3>
+      <p class="note">The first run found general gaps: a label with "#" and no colon, label words like "Rx#" and "Accession #", scanned dates with "l" for "1", and the on-device model covering a dental code. They were fixed on both platforms, each with its own test using new values. So this table is no longer a blind test. Gemini Nano was only run on this set after the fixes.</p>
+      <div class="card" id="heldout2-fixed"></div>
       <h2>Development bills: 25 bills in 5 layouts</h2>
       <div class="card" id="dev-table"></div>
       <p class="note" id="dev-note"></p>
