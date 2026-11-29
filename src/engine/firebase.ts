@@ -10,6 +10,8 @@ import type { ScanDeps } from './pipeline';
 import { withFallback, withTimeout } from './retry';
 import { loadModelConfig, type ModelConfig } from './config';
 import { explainCharge as explainWith } from './explain';
+import { translateFindings as translateWith, type LanguageCode } from './translate';
+import type { TokenMap } from './tokens';
 
 const env = import.meta.env;
 
@@ -184,6 +186,34 @@ export async function explainCharge(line: string) {
   return explainWith(line, {
     ask: async (prompt) => {
       const res = await explainer!.generateContent(prompt);
+      return { text: res.response.text(), inferenceSource: res.response.inferenceSource };
+    },
+  });
+}
+
+// Translating findings for the patient: PREFER_ON_DEVICE again. Gemini Nano translates on the device when it can
+// (it declares the target language), the cloud when it can't. translate.ts covers personal details before either.
+const translateSchema = Schema.object({
+  properties: { items: Schema.array({ items: Schema.object({ properties: { issue: Schema.string(), reason: Schema.string() } }) }) },
+});
+const translators = new Map<LanguageCode, ReturnType<typeof getGenerativeModel>>();
+export async function translateFindings(findings: Finding[], lang: LanguageCode, tokenMap: TokenMap) {
+  const cfg = await modelConfig;
+  return translateWith(findings, lang, tokenMap, {
+    ask: async (prompt, code) => {
+      let m = translators.get(code);
+      if (!m) {
+        m = getGenerativeModel(ai, {
+          mode: InferenceMode.PREFER_ON_DEVICE,
+          onDeviceParams: { createOptions: { expectedInputs: EN, expectedOutputs: [{ type: 'text', languages: [code] }] } },
+          inCloudParams: {
+            model: cfg.explain,
+            generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: translateSchema, thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } },
+          },
+        });
+        translators.set(code, m);
+      }
+      const res = await m.generateContent(prompt);
       return { text: res.response.text(), inferenceSource: res.response.inferenceSource };
     },
   });

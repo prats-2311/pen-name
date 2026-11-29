@@ -49,6 +49,8 @@ import {
 export interface AppDeps extends ScanDeps {
   nanoReadImage: (base64: string, mimeType: 'image/png' | 'image/jpeg') => Promise<string>;
   explainCharge?: (line: string) => Promise<{ text: string; inferenceSource?: 'on_device' | 'in_cloud' | undefined }>;
+  /** Translates findings for the patient (on the device first). Wired here for the findings screen (Checkpoint J). */
+  translateFindings?: typeof import('./engine/firebase').translateFindings;
   modelConfig?: Promise<ModelConfig>;
   /** Optional: load the on-device model and App Check token ahead of time. */
   warmUp?: () => Promise<void>;
@@ -83,6 +85,7 @@ async function loadFirebaseDeps(): Promise<AppDeps> {
     ...mod.firebaseDeps,
     nanoReadImage: mod.nanoReadImage,
     explainCharge: mod.explainCharge,
+    translateFindings: mod.translateFindings,
     modelConfig: mod.modelConfig,
     warmUp: mod.warmUp,
   };
