@@ -20,6 +20,7 @@ import {
 } from './engine/historyLock';
 import { numericAge, type ContextChoices, type Sex } from './engine/context';
 import type { ModelConfig } from './engine/config';
+import type { LanguageCode, TranslatedFindings } from './engine/translate';
 import { SAMPLE_BILLS, drawBillImage, type SampleBill } from './samples/bills';
 import { Landing } from './screens/Landing';
 import { ProfileScreen } from './screens/ProfileScreen';
@@ -191,6 +192,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [explanations, setExplanations] = useState<
     Record<string, { text: string; inferenceSource?: 'on_device' | 'in_cloud' }>
   >({});
+  const [selectedLang, setSelectedLang] = useState<LanguageCode>('en');
+  const [translations, setTranslations] = useState<Partial<Record<LanguageCode, TranslatedFindings>>>({});
 
   const [inputKind, setInputKind] = useState<'photo' | 'sample' | 'paste' | null>(null);
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
@@ -454,6 +457,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSavedRecordId(null);
     setBillMeta({ title: 'Your bill' });
     setExplanations({});
+    setSelectedLang('en');
+    setTranslations({});
     setLocalStepTimes({ readStatus: 'pending', coverStatus: 'pending', checkStatus: 'pending' });
   };
 
@@ -638,6 +643,8 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     setSendError(null);
     setResult(null);
     setSavedRecordId(null);
+    setSelectedLang('en');
+    setTranslations({});
     setThoughts('');
     navigate('findings');
 
@@ -785,6 +792,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   }
 
   if (screen === 'findings') {
+    const canTranslate = !injectedDeps || Boolean(injectedDeps.translateFindings);
     return (
       <Screen4Findings
         telemetry={telemetry}
@@ -800,6 +808,23 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onSeeLetter={() => navigate('letter')}
         onOpenReceipt={() => openReceiptFrom('findings')}
         onOpenProfile={() => openProfileFrom('findings')}
+        selectedLang={selectedLang}
+        translations={translations}
+        onChangeLang={setSelectedLang}
+        onTranslateFindings={
+          canTranslate
+            ? async (lang) => {
+                const d = await resolveDeps();
+                if (!d.translateFindings || !result || !prepared) {
+                  throw new Error('Translation unavailable.');
+                }
+                const res = await d.translateFindings(result.findings, lang, prepared.tokenMap);
+                setTranslations((prev) => ({ ...prev, [lang]: res }));
+                setSelectedLang(lang);
+                return res;
+              }
+            : undefined
+        }
         onExplainCharge={async (line) => {
           const d = await resolveDeps();
           if (!d.explainCharge) throw new Error('No explainCharge dependency available.');
