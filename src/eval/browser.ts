@@ -3,6 +3,7 @@ import { nanoAvailable, nanoFindPii } from '../engine/firebase';
 import { runScan } from '../engine/pipeline';
 import { makeBills } from './bills';
 import { makeHeldoutBills } from './heldout';
+import { makeHeldout2Bills } from './heldout2';
 import { scoreBill, summarize, type BillScore } from './score';
 import heldRules from '../../eval/heldout-rules.json';
 import heldNano from '../../eval/heldout-rules-nano.json';
@@ -54,13 +55,16 @@ const out = document.getElementById('out')!;
 const dl = document.getElementById('dl') as HTMLAnchorElement;
 const deps = { nanoAvailable, nanoFindPii, cloudAudit: async () => { throw new Error('eval never calls the cloud'); } };
 
-async function run(heldout: boolean) {
-  out.textContent = '';
+type EvalSet = 'dev' | 'heldout' | 'heldout2';
+const FILES: Record<EvalSet, string> = { dev: 'results-rules-nano.json', heldout: 'heldout-rules-nano.json', heldout2: 'heldout2-rules-nano.json' };
+
+async function run(set: EvalSet, keepLog = false): Promise<boolean> {
+  if (!keepLog) out.textContent = '';
   if (!(await nanoAvailable())) {
     out.textContent = 'Gemini Nano is not turned on in this browser, so the live run is unavailable here. The tables above are the committed results.';
-    return;
+    return false;
   }
-  const bills = heldout ? makeHeldoutBills() : makeBills();
+  const bills = set === 'heldout2' ? makeHeldout2Bills() : set === 'heldout' ? makeHeldoutBills() : makeBills();
   const scores: BillScore[] = [];
   for (const b of bills) {
     const s = scoreBill(b, await runScan.prepare(b.text, deps));
@@ -68,13 +72,27 @@ async function run(heldout: boolean) {
     out.textContent += `${s.id} [${s.layout}] ${s.piiCovered}/${s.piiTotal} covered, ${s.localMs} ms${s.missed.length ? ' MISSED ' + JSON.stringify(s.missed) : ''}${s.localError ? ' ERROR ' + s.localError : ''}\n`;
   }
   const summary = summarize('rules+nano', bills, scores);
-  out.textContent += '\n' + JSON.stringify(summary, null, 2);
-  console.log('[eval]', summary);
-  dl.href = URL.createObjectURL(new Blob([JSON.stringify({ summary, scores }, null, 2) + '\n'], { type: 'application/json' }));
-  dl.download = heldout ? 'heldout-rules-nano.json' : 'results-rules-nano.json';
+  out.textContent += `\n${set}: ${summary.piiRecallPct}% covered, ${summary.billsFullyProtected}/${summary.bills} bills\n\n`;
+  console.log('[eval]', set, summary);
+  const body = JSON.stringify({ summary, scores }, null, 2) + '\n';
+  // On the dev server the result is written straight into eval/; elsewhere it is offered as a download.
+  if (location.hostname === 'localhost') {
+    const saved = await fetch(`/__save-eval?file=${FILES[set]}`, { method: 'POST', body }).then((r) => r.ok).catch(() => false);
+    if (saved) { out.textContent += `Saved eval/${FILES[set]}\n`; return true; }
+  }
+  dl.href = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
+  dl.download = FILES[set];
   dl.textContent = `Download ${dl.download}`;
   dl.style.display = 'inline';
+  return true;
 }
 
-document.getElementById('run')!.addEventListener('click', () => run(false));
-document.getElementById('heldout')!.addEventListener('click', () => run(true));
+document.getElementById('run')!.addEventListener('click', () => run('dev'));
+document.getElementById('heldout')!.addEventListener('click', () => run('heldout'));
+document.getElementById('heldout2')?.addEventListener('click', () => run('heldout2'));
+document.getElementById('all')?.addEventListener('click', async () => {
+  out.textContent = '';
+  for (const set of ['heldout', 'heldout2', 'dev'] as EvalSet[]) if (!(await run(set, true))) return;
+  out.textContent += 'ALL DONE';
+});
+if (location.hostname === 'localhost') (document.getElementById('all') as HTMLElement).style.display = 'inline-block';
