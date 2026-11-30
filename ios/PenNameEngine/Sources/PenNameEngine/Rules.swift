@@ -3,7 +3,7 @@ import Foundation
 // Deterministic local detector. Runs on every bill, with or without the on-device model,
 // so a model miss alone can never leak a detail. Same patterns as src/engine/rules.ts.
 private let labels: [(PiiType, String)] = [
-  (.personName, #"Patient(?: Name)?|Name|Guarantor|Responsible Party|Subscriber|Customer|Member(?![ \t]*(?:[Il1]D|#|No\b|Number))"#),
+  (.personName, #"Patient(?: Name)?|Name|Guarantor|Responsible Party|Subscriber|Customer|Member(?![ \t]*(?:[Il1]D|#|No\b|Number))|Account Holder|Policy ?holder|Tenant|Landlord|Lessee|Lessor|Candidate|Applicant|Employee|Borrower|Co-Borrower|Beneficiary|Taxpayer|Client|Recipient|Attn"#),
   (.dateOfBirth, #"DOB|D\.O\.B\.?|Date [o0]f Birth|Birth ?[Dd]ate"#),
   (.ssn, #"SSN|Social Security(?: No\.?| Number)?"#),
   (.insuranceId, #"Insurance [Il1]D|Member (?:[Il1]D|No\.?|Number)|Member ?#|Policy (?:[Il1]D|No\.?|#)|Subscriber [Il1]D|Group (?:[Il1]D|No\.?|#)|Cardholder [Il1]D|Card(?:holder)? (?:No\.?|#)"#),
@@ -26,6 +26,10 @@ private let chargeLine = Pattern(#"^\s*(?:(?:CPT|HCPCS|NDC|RX|REV|HC|CDT)\s*[A-Z
 // birth date is only the date itself.
 private let beforeCharge = Pattern(#"\s(?:CPT|HCPCS|NDC|RX|REV)\s|\s?\$\s?\d"#)
 private let dateToken = Pattern(#"[\dlIoO]{1,2}/[\dlIoO]{1,2}/[\dlIoO]{4}"#)
+// "Dear Priya Natarajan," or "Dear Mr. Bell,": the person a letter is written to. A greeting to an office or a
+// role ("Dear Billing Department", "Dear Sir or Madam") is not a person.
+private let dearName = Pattern(#"^[ \t]*Dear (?:(?:Mr|Mrs|Ms|Mx|Dr)\.? )?((?!(?:Sir|Madam|Billing|Claims|Hiring|Valued|Customer|Patient|Member|Team|Colleague|Friend)\b)[A-Z][A-Za-z'.-]+(?: (?!(?:Department|Office|Team|Committee|Manager|or)\b)[A-Z][A-Za-z'.-]+){0,3}),"#, [.anchorsMatchLines])
+
 private let headedName = Pattern(#"^[ \t]*(?:BILL TO|PATIENT|GUARANTOR|RESPONSIBLE PARTY)[ \t]*:?[ \t]*\n[ \t]*([A-Z][A-Za-z'.-]+(?: [A-Z][A-Za-z'.-]+){1,3})[ \t]*$"#, [.anchorsMatchLines])
 
 private func trimValue(_ type: PiiType, _ raw: String) -> String {
@@ -59,6 +63,7 @@ public func findByRules(_ text: String) -> [Detection] {
     }
   }
   for m in headedName.matches(text) { if let v = m[1] { found.append(Detection(type: .personName, value: v, source: .rules)) } }
+  for m in dearName.matches(text) { if let v = m[1] { found.append(Detection(type: .personName, value: v, source: .rules)) } }
   for (type, p) in freePatterns {
     for m in p.matches(text) { if let v = m[0] { found.append(Detection(type: type, value: v, source: .rules)) } }
   }

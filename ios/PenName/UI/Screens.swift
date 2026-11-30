@@ -216,7 +216,7 @@ struct LandingView: View {
       ComparisonCard()
       Button("Check a bill") { model.step = .add }.buttonStyle(PrimaryButton())
       Button("Get a safe copy for ChatGPT or Gemini") { model.share.reset(); model.step = .shareAdd }.buttonStyle(SecondaryButton())
-      Text("Audit it here, or take the safe copy to any AI you already use.").font(.small).foregroundStyle(Color.ink2)
+      Text("Audit it here, or take the safe copy to any AI you already use. The safe copy works on any document, not only medical bills: a lease, a bank letter, a job offer, an insurance policy.").font(.small).foregroundStyle(Color.ink2)
       Button("Your privacy profile") { model.profileReturn = .landing; model.step = .profile }.font(.atkinson(16)).underline()
       if !model.pastChecks.list.isEmpty {
         Button("Your past checks (\(model.pastChecks.list.count))") { model.step = .pastChecks }.font(.atkinson(16)).underline()

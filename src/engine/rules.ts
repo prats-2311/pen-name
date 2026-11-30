@@ -3,7 +3,7 @@
 import type { Detection, PiiType } from './types';
 
 const LABELS: [PiiType, string][] = [
-  ['PERSON_NAME', 'Patient(?: Name)?|Name|Guarantor|Responsible Party|Subscriber|Customer|Member(?![ \\t]*(?:[Il1]D|#|No\\b|Number))'],
+  ['PERSON_NAME', 'Patient(?: Name)?|Name|Guarantor|Responsible Party|Subscriber|Customer|Member(?![ \\t]*(?:[Il1]D|#|No\\b|Number))|Account Holder|Policy ?holder|Tenant|Landlord|Lessee|Lessor|Candidate|Applicant|Employee|Borrower|Co-Borrower|Beneficiary|Taxpayer|Client|Recipient|Attn'],
   ['DATE_OF_BIRTH', 'DOB|D\\.O\\.B\\.?|Date [o0]f Birth|Birth ?[Dd]ate'],
   ['SSN', 'SSN|Social Security(?: No\\.?| Number)?'],
   ['INSURANCE_ID', 'Insurance [Il1]D|Member (?:[Il1]D|No\\.?|Number)|Member ?#|Policy (?:[Il1]D|No\\.?|#)|Subscriber [Il1]D|Group (?:[Il1]D|No\\.?|#)|Cardholder [Il1]D|Card(?:holder)? (?:No\\.?|#)'],
@@ -51,6 +51,10 @@ function trimValue(type: PiiType, raw: string): string {
   if (type === 'DATE_OF_BIRTH') return v.match(DATE_TOKEN)?.[0] ?? v;
   return v;
 }
+// "Dear Priya Natarajan," or "Dear Mr. Bell,": the person a letter is written to. A greeting to an office or a
+// role ("Dear Billing Department", "Dear Sir or Madam") is not a person.
+const DEAR_NAME = /^[ \t]*Dear (?:(?:Mr|Mrs|Ms|Mx|Dr)\.? )?((?!(?:Sir|Madam|Billing|Claims|Hiring|Valued|Customer|Patient|Member|Team|Colleague|Friend)\b)[A-Z][A-Za-z'.-]+(?: (?!(?:Department|Office|Team|Committee|Manager|or)\b)[A-Z][A-Za-z'.-]+){0,3}),/gm;
+
 const HEADED_NAME = /^[ \t]*(?:BILL TO|PATIENT|GUARANTOR|RESPONSIBLE PARTY)[ \t]*:?[ \t]*\n[ \t]*([A-Z][A-Za-z'.-]+(?: [A-Z][A-Za-z'.-]+){1,3})[ \t]*$/gm;
 
 export function findByRules(text: string): Detection[] {
@@ -71,6 +75,7 @@ export function findByRules(text: string): Detection[] {
   }
   // A name alone on the line under a "BILL TO" / "PATIENT" heading, with no label of its own.
   for (const m of text.matchAll(HEADED_NAME)) found.push({ type: 'PERSON_NAME', value: m[1], source: 'rules' });
+  for (const m of text.matchAll(DEAR_NAME)) found.push({ type: 'PERSON_NAME', value: m[1], source: 'rules' });
   for (const [type, re] of PATTERNS) {
     for (const m of text.matchAll(re)) found.push({ type, value: m[0], source: 'rules' });
   }

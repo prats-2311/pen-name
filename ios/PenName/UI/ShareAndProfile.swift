@@ -206,7 +206,7 @@ struct ProfileView: View {
 let sampleEOB = """
 AETNA HEALTH PLAN — EXPLANATION OF BENEFITS
 Member ID: AET-441092   Claim Date: 11/04/2026
-Dear Maria Alvarez, your claim from Memorial Regional Health System has been processed.
+We processed the claim for Maria Alvarez from Memorial Regional Health System.
 CPT 99285  Emergency Dept Visit, Level 5          $2,450.00
 CPT 99285  Emergency Dept Physician Review, L5    $1,850.00
 CPT 80053  Comprehensive Metabolic Panel            $420.00

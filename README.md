@@ -1,6 +1,6 @@
 # Pen Name
 
-**Get AI help with your medical bill, without the AI learning who you are.**
+**Use AI on your private documents without the AI learning who you are. Starting with the hardest case: medical bills.**
 
 <p align="center">
   <img src="docs/images/screens/ios-send.png" alt="Step 3 on iPhone: exactly what will be sent to Google, with the name, birth date, SSN, insurance ID and account number shown as stand-ins" width="32%">
@@ -10,6 +10,8 @@
 <img src="docs/images/screens/web-landing.png" alt="The web landing page: Check your medical bill for errors, without giving away who you are, with a card comparing your bill to what Google sees" width="100%">
 
 Add a photo or a PDF of your bill. Your phone or laptop covers your personal details **on the device**. Gemini reviews the charges under a pen name (`[PERSON_NAME_1]`, `[INSURANCE_ID_1]`, …). Your device then signs the dispute letter with your real details. You see exactly what is sent before anything leaves. You can share your age instead of your birth date, so the review catches screenings that should have been free.
+
+**Not only medical bills.** The safe copy covers the people in any document before it goes to an AI chat (a lease, a bank letter, a job offer, an insurance policy) and fills them back in on your device afterwards. The bill check is where we start, because the money and the privacy stakes are both high.
 
 Built for #BuildHybridAI 2026 with **Google Firebase AI Logic**, on two platforms:
 - **Chrome (web):** Gemini Nano on the device (measured on Gemini Nano 4, Chrome's Gemma 4 built-in model, and on Nano v3), Gemini in the cloud.
@@ -156,7 +158,7 @@ flowchart LR
 | Screens | `src/screens/`, `src/ui/` | `ios/PenName/UI/` |
 | Evals | `eval/`, `src/eval/` | `-eval` and `-photoeval` launch modes |
 
-Tests: 223 web (Vitest) and 88 Swift, with mutation checks on the privacy rules.
+Tests: 229 web (Vitest) and 90 Swift, with mutation checks on the privacy rules.
 
 ## Run it
 

@@ -34,4 +34,10 @@ describe('landing page features', () => {
     render(<Landing onCheckBill={noop} onTrySample={noop} />);
     expect(screen.queryByText(/checks the math/i)).toBeNull();
   });
+
+  it('says the safe copy is for any document, not only medical bills', () => {
+    render(<Landing onCheckBill={() => {}} onTrySample={() => {}} onTakeToAnyAi={() => {}} />);
+    expect(screen.getByText(/works on any document/i)).toBeTruthy();
+    expect(screen.getByText(/a lease, a bank letter, a job offer/i)).toBeTruthy();
+  });
 });

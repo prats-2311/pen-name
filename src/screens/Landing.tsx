@@ -91,6 +91,11 @@ export function Landing({
                     Get a safe copy for ChatGPT or Gemini
                   </ButtonLink>
                 )}
+                {onTakeToAnyAi && (
+                  <p className="m-0 -mt-1 text-[15px] leading-relaxed text-ink-2">
+                    Works on any document, not only medical bills: a lease, a bank letter, a job offer, an insurance policy.
+                  </p>
+                )}
                 {onOpenProfile && (
                   <ButtonLink
                     href="/profile"
