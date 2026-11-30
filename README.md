@@ -31,6 +31,9 @@ No sign-up. Open https://penname-app.web.app in desktop Chrome.
 4. **See your letter.** Step 5 is the letter Google wrote, filled in on your device. Switch to **As Google wrote it** to see what Google actually had.
 5. **Share a little:** start again with the **Screening mammogram** sample. On step 3, switch on **Age: 54**. Only the age is sent, never the birth date, and the findings now include a screening that is usually free at that age (found by the device's own check, and often by Gemini too).
 
+6. **A PDF:** **Check a bill** › **Take or choose a photo or PDF**, and pick a PDF bill. Test files are in [`eval/pdf/`](eval/pdf): `er-bill.pdf` has text, `er-bill-scan.pdf` is a scan read by Gemini Nano.
+7. **Any document:** **Get a safe copy for ChatGPT or Gemini** covers the people in a lease, a bank letter or a job offer too, and fills them back in when you paste the AI's reply.
+
 Chrome without an on-device model still works: Pen Name says so and covers details with its rules alone.
 
 ## How it works

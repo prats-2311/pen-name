@@ -89,7 +89,7 @@ Speed this shot up in editing so it takes about 6 s of the final cut.
 - **If a review fails or shows "used its built-in rules only",** re-take; never keep a failure in the final cut. If Chrome falls back to rules only, the on-device model wasn't warm: reload, wait 10 s, retry.
 - **Gemini's wording varies slightly from run to run** (for example $1,940 vs $1,942 flagged). Keep whatever the take shows; don't mention the total in narration.
 - **Don't say "HIPAA",** don't promise savings, and don't call it legal advice.
-- **Spoken numbers must match this script:** $4,812; $1,850; $250; age 54; "1 in 12 to 12 in 12".
+- **The only numbers spoken:** "four thousand eight hundred dollars" (the bill is $4,812) and "one in twelve to twelve in twelve". Other figures ($1,850, $250, age 54) appear on screen only.
 
 ## Optional if under time
 - 3 s of the Spanish **Read it in** copy of the letter on step 5.
