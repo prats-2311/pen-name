@@ -157,6 +157,7 @@
         line-height: 1.3;
         color: var(--ink-2);
       }
+      .mode { display:inline-block; margin-top:6px; font: 700 28px ui-monospace, Menlo, monospace; background:#161B22; color:#fff; padding:2px 10px; border-radius:6px; }
     </style>
   </head>
   <body>
@@ -173,6 +174,7 @@
             <div class="item">
               <strong>Read and cover</strong>
               Personal details replaced by stand-ins
+              <span class="mode">ONLY_ON_DEVICE</span>
             </div>
             <div class="item">
               <strong>Leak guard</strong>
@@ -181,6 +183,11 @@
             <div class="item">
               <strong>Device checks</strong>
               Duplicates, totals, free screenings
+            </div>
+            <div class="item">
+              <strong>Explain, translate</strong>
+              Device first, cloud fallback
+              <span class="mode">PREFER_ON_DEVICE</span>
             </div>
           </section>
 
@@ -216,6 +223,7 @@
             <div class="item">
               <strong>Charge review</strong>
               Reviews bill lines without identity
+              <span class="mode">ONLY_IN_CLOUD</span>
             </div>
             <div class="item">
               <strong>Draft letter</strong>
@@ -233,7 +241,7 @@
         </div>
 
         <p class="device-line">
-          Chrome: Gemini Nano (on-device, PREFER_ON_DEVICE for explain and translate) · iPhone: Apple Vision + Apple's on-device model
+          Chrome: Gemini Nano · iPhone: Apple Vision + Apple's on-device model, through Firebase AI Logic
         </p>
       </main>
     </div>
