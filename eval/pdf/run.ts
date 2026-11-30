@@ -52,14 +52,14 @@ for (const [i, bill] of bills.entries()) {
   const transcript = pages.join('\n\n');
   const p = await runScan.prepare(transcript, deps);
   const ms = Math.round(performance.now() - t0);
-  pdfScores.push({ ...scorePhoto(bill, layout, transcript, p.safeText, ms, hasUsableText(transcript) ? undefined : 'no text layer'), duplicateFound: !bill.planted.duplicate || p.deviceFindings.some((f) => /twice|duplicate/i.test(f.issue)) });
+  pdfScores.push({ ...scorePhoto(bill, layout, transcript, p.safeText, ms, hasUsableText(transcript) ? undefined : 'no text layer'), planted: bill.planted.duplicate, duplicateFound: p.deviceFindings.some((f) => /twice|duplicate/i.test(f.issue)) });
 
   const q = await runScan.prepare(bill.text, deps);
   textScores.push(scorePhoto(bill, 'text', bill.text, q.safeText, 0));
 }
-const pdfSummary = { ...summarizePhotos('pdf.js text layer + rules only (no on-device model)', pdfScores), plantedDuplicatesFound: `${pdfScores.filter((s) => s.duplicateFound).length}/${pdfScores.length}` };
+const pdfSummary = { ...summarizePhotos('pdf.js text layer + rules only (no on-device model)', pdfScores), plantedDuplicatesFound: `${pdfScores.filter((s) => s.planted && s.duplicateFound).length}/${pdfScores.filter((s) => s.planted).length}`, falseDuplicates: pdfScores.filter((s) => !s.planted && s.duplicateFound).length };
 const textSummary = summarizePhotos('same bills as plain text + rules only', textScores);
 writeFileSync('eval/pdf-rules.json', JSON.stringify({ summary: pdfSummary, sameBillsAsText: textSummary, scores: pdfScores }, null, 2) + '\n');
 const pick = (s: ReturnType<typeof summarizePhotos>) => ({ covered: `${s.covered}/${s.piiValues}`, fully: s.photosFullyProtected, detailsRead: s.detailsReadPct, chargesRead: s.chargesReadPct, damaged: s.chargesDamagedByCovering, errors: s.errors, byStyle: s.byStyle });
-console.log('PDF ', JSON.stringify({ ...pick(pdfSummary), dup: pdfSummary.plantedDuplicatesFound, medianMs: pdfSummary.medianReadMs }));
+console.log('PDF ', JSON.stringify({ ...pick(pdfSummary), dup: pdfSummary.plantedDuplicatesFound, falseDup: pdfSummary.falseDuplicates, medianMs: pdfSummary.medianReadMs }));
 console.log('TEXT', JSON.stringify(pick(textSummary)));

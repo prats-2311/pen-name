@@ -27,6 +27,7 @@ import photoNano3Fixed from '../../eval/photo-nano.after-fixes.json';
 import photoNano4 from '../../eval/photo-nano-gemma4.json';
 import photoNano4Fixed from '../../eval/photo-nano-gemma4.after-fixes.json';
 import photoNano4Final from '../../eval/photo-nano-gemma4.final.json';
+import pdfRules from '../../eval/pdf-rules.json';
 import photoApple from '../../eval/photo-apple.json';
 import photoAppleFixed from '../../eval/photo-apple.after-fixes.json';
 import ab1 from '../../eval/context-ab.json';
@@ -89,6 +90,16 @@ const photoRows: [string, string, PhotoSummary][] = [
 document.getElementById('photo-table')!.innerHTML = `<table><thead><tr>${['Reader + engine', 'Personal details covered', 'Photos fully protected', 'Details read exactly', 'Charge lines read exactly', 'Charge lines damaged by covering', 'Median time per photo']
   .map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${photoRows
   .map(([name, run, p]) => `<tr><th scope="row">${name}<br><span class="note">${run}</span></th><td class="num"><span class="strong">${p.covered} of ${p.piiValues}</span></td><td class="num">${p.photosFullyProtected} of ${p.photos}</td><td class="num">${p.detailsReadPct}%</td><td class="num">${p.chargesReadPct}%</td><td class="num">${p.chargesDamagedByCovering}</td><td class="num">${ms(p.medianReadMs)}</td></tr>`)
+  .join('')}</tbody></table>`;
+
+// PDF path: the same held-out bills printed to PDF, read with pdf.js, covered by the rules alone.
+const pdfRows: [string, PhotoSummary & { plantedDuplicatesFound?: string; falseDuplicates?: number }][] = [
+  ['From PDF (pdf.js text layer + rules only)', pdfRules.summary as unknown as PhotoSummary & { plantedDuplicatesFound?: string }],
+  ['Same bills as plain text (rules only)', pdfRules.sameBillsAsText as unknown as PhotoSummary],
+];
+document.getElementById('pdf-table')!.innerHTML = `<table><thead><tr>${['Input', 'Personal details covered', 'Bills fully protected', 'Details read exactly', 'Charge lines read exactly', 'Charge lines damaged by covering', 'Planted duplicates found on the device (false alarms)']
+  .map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${pdfRows
+  .map(([name, p]) => `<tr><th scope="row">${name}</th><td class="num"><span class="strong">${p.covered} of ${p.piiValues}</span></td><td class="num">${p.photosFullyProtected} of ${p.photos}</td><td class="num">${p.detailsReadPct}%</td><td class="num">${p.chargesReadPct}%</td><td class="num">${p.chargesDamagedByCovering}</td><td class="num">${p.plantedDuplicatesFound ? `${p.plantedDuplicatesFound.replace('/', ' of ')} (${(p as { falseDuplicates?: number }).falseDuplicates ?? 0})` : '—'}</td></tr>`)
   .join('')}</tbody></table>`;
 
 // "Share a little" A/B tests: the same bills through the real cloud review, with and without age, state and sex.
