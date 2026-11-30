@@ -25,9 +25,11 @@
 		DB1378A6409B2C2F2AF26AF1 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = A6C31F2A7BD152D44AF8273B /* FirebaseAppCheck */; };
 		DD22D55EFA7D5B5A0086375E /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = E8FA18088C7C972DB374BEFE /* FirebaseRemoteConfig */; };
 		F21B6B648FADEAD26AB603EB /* PenNameEngine in Frameworks */ = {isa = PBXBuildFile; productRef = DCAF0C921565AA16AF6E21E1 /* PenNameEngine */; };
+		FBD354007921944055FA1526 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0569CECBF6FE4B176CB7D6C7 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0569CECBF6FE4B176CB7D6C7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0B45FF67ED28175DD77F1567 /* AppleDeps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleDeps.swift; sourceTree = "<group>"; };
 		23F4F0E31BDB2F7490933BE3 /* PenName.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PenName.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		245562651E35DF6FB3181E5D /* Screens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screens.swift; sourceTree = "<group>"; };
@@ -103,6 +105,7 @@
 		AE5D80877BF9AC3AFD4BE4B6 /* PenName */ = {
 			isa = PBXGroup;
 			children = (
+				0569CECBF6FE4B176CB7D6C7 /* Assets.xcassets */,
 				DC7FB3175EF07DE90AAAAEC6 /* Info.plist */,
 				573E1641C46A2BF6784D9891 /* PenNameApp.swift */,
 				6D8DFEB5A3E0255E8A62D2C6 /* SpikeView.swift */,
@@ -209,6 +212,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBD354007921944055FA1526 /* Assets.xcassets in Resources */,
 				67BE6DE402B66A067E97E550 /* AtkinsonHyperlegibleNext.ttf in Resources */,
 				8599AE52650A3AFF43B54CBE /* GoogleService-Info.plist in Resources */,
 				C23370FB0D518ECC18A890B4 /* OFL.txt in Resources */,
