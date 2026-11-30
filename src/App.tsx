@@ -49,6 +49,8 @@ import {
 
 export interface AppDeps extends ScanDeps {
   nanoReadImage: (base64: string, mimeType: 'image/png' | 'image/jpeg') => Promise<string>;
+  /** Opens a PDF bill on the device: its text, or (for a scan) its first page as an image. */
+  readPdf?: (file: File) => Promise<{ text?: string; image?: File }>;
   explainCharge?: (line: string) => Promise<{ text: string; inferenceSource?: 'on_device' | 'in_cloud' | undefined }>;
   /** Translates findings for the patient (on the device first). Wired here for the findings screen (Checkpoint J). */
   translateFindings?: typeof import('./engine/firebase').translateFindings;
@@ -755,6 +757,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onPickPhoto={startWithPhoto}
         onPickSample={startWithSample}
         onSubmitPaste={(text) => startWithText(text, 'paste')}
+        readPdf={async (file) => ((await resolveDeps()).readPdf ?? (await import('./engine/pdf')).readPdf)(file)}
         onTakeToAnyAi={() => navigate('share-add')}
         onOpenProfile={() => openProfileFrom('add')}
       />

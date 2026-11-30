@@ -117,6 +117,17 @@ screening recommended for the other sex **only when the person has shared their 
 platforms, with tests. Confirms the first test's finding on fresh bills: sharing turns 4/12 → 12/12 free screenings and
 0/4 → 4/4 sex-mismatched codes in the letter, with controls unchanged.
 
+## PDF path (2026-11-30)
+
+Most bills from patient portals and insurers arrive as PDFs. `eval/pdf/run.ts` prints the same 27 held-out bills as the photo path to real PDFs with Chrome, alternating two layouts: plain lines, and a statement table with each amount in its own right-hand column. Pen Name opens each PDF with pdf.js (the same `linesFromPdfItems` the web app uses), rebuilds the lines, and covers them with the **rules only** (no on-device model, the floor). The same bills as plain text go through the same rules for comparison. Scored with the photo scorer (`src/eval/photoScore.ts`). Result: `eval/pdf-rules.json`.
+
+| | Details covered | Bills fully protected | Details read | Charges read | Charges damaged | Planted duplicates found |
+|---|---|---|---|---|---|---|
+| From PDF (lines 106/112, table 93/98) | **199/210** | 21/27 | 100% | 100% | 0 | 27/27 |
+| Same bills as plain text | 199/210 | 21/27 | 100% | 100% | 0 | n/a |
+
+Reading a PDF loses nothing compared with plain text. The 11 missed details are the rules' known gaps on these bills, which the on-device model closes on text (held-out set 1: 120/120; set 2: 90/90); the model has not yet been run on the PDFs themselves. Scanned PDFs have no text layer and go the photo way; on iPhone, `eval/pdf/er-bill-scan.pdf` was read by Apple Vision and fully covered (2026-11-30). That run also found Vision reading "CPT" as Cyrillic look-alike letters ("СРТ"), which hid the code from the duplicate check; look-alike letters are now folded to Latin after text recognition (`latinLookalikes`, with tests), and the 27-photo iPhone run still covers 210/210.
+
 ## Photo path (2026-11-29)
 
 Every eval above feeds the bill in as text. This one starts from a photo. The 27 held-out bills (both sets) are

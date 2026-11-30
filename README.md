@@ -9,7 +9,7 @@
 
 <img src="docs/images/screens/web-landing.png" alt="The web landing page: Check your medical bill for errors, without giving away who you are, with a card comparing your bill to what Google sees" width="100%">
 
-Your phone or laptop covers your personal details **on the device**. Gemini reviews the charges under a pen name (`[PERSON_NAME_1]`, `[INSURANCE_ID_1]`, …). Your device then signs the dispute letter with your real details. You see exactly what is sent before anything leaves. You can share your age instead of your birth date, so the review catches screenings that should have been free.
+Add a photo or a PDF of your bill. Your phone or laptop covers your personal details **on the device**. Gemini reviews the charges under a pen name (`[PERSON_NAME_1]`, `[INSURANCE_ID_1]`, …). Your device then signs the dispute letter with your real details. You see exactly what is sent before anything leaves. You can share your age instead of your birth date, so the review catches screenings that should have been free.
 
 Built for #BuildHybridAI 2026 with **Google Firebase AI Logic**, on two platforms:
 - **Chrome (web):** Gemini Nano on the device (measured on Gemini Nano 4, Chrome's Gemma 4 built-in model, and on Nano v3), Gemini in the cloud.
@@ -38,7 +38,7 @@ Chrome without an on-device model still works: Pen Name says so and covers detai
 ### 1. Covered on your device
 <img src="docs/images/screens/ios-cover.png" alt="Step 2: reading your bill, finding personal details and checking the charges, all on the phone, with each covered detail listed" width="280" align="right">
 
-The bill photo is read on the device (Gemini Nano in Chrome, Apple Vision on iPhone). Rules and the on-device model find the personal details: names, birth date, SSN, insurance, account, claim and record numbers, address, phone and email. Each one is replaced with a stand-in. The device also checks the bill itself: codes billed twice, totals that don't add up, and screenings that are usually free at your age.
+The bill is read on the device: a photo by Gemini Nano in Chrome or Apple Vision on iPhone, a PDF from its own text layer (pdf.js in Chrome, PDFKit on iPhone; a scanned PDF is read like a photo). Rules and the on-device model find the personal details: names, birth date, SSN, insurance, account, claim and record numbers, address, phone and email. Each one is replaced with a stand-in. The device also checks the bill itself: codes billed twice, totals that don't add up, and screenings that are usually free at your age.
 
 <br clear="right">
 
@@ -79,7 +79,7 @@ The findings, and a copy of the letter to read, in Spanish, French, German or Ja
 ### 6. Take it to any AI, and a profile that learns
 <img src="docs/images/screens/ios-share-covered.png" alt="Safe copy: two documents covered with one shared set of stand-ins" width="280" align="right">
 
-**Safe copy:** cover one or more documents for any AI chat, then paste the reply back to have your details filled in on the device. The same person gets the same stand-in in every document.
+**Safe copy:** works on any document, not only bills: an insurance letter, lab results, a claim form. Cover one or more documents for any AI chat, then paste the reply back to have your details filled in on the device. The same person gets the same stand-in in every document.
 
 **Privacy profile:** "always cover" and "never cover" phrases, optional categories (provider names, dates of service), and your sharing choices, remembered on the device only. IDs, SSNs, birth dates and contact details can never be uncovered.
 
@@ -92,6 +92,7 @@ The findings, and a copy of the letter to read, in Spanish, French, German or Ja
 | Step | Web (Chrome) | iPhone |
 |---|---|---|
 | Read the photo | `ONLY_ON_DEVICE` Gemini Nano (image input) | Apple Vision |
+| Read a PDF | pdf.js text layer on the device; a scan's first page goes to Gemini Nano | PDFKit text layer; a scan's first page goes to Apple Vision |
 | Find personal details | `ONLY_ON_DEVICE` Gemini Nano, structured output | `LanguageModelSession` with Apple's on-device model |
 | Review the charges, write the letter | `ONLY_IN_CLOUD` Gemini, `generateContentStream` with thought summaries | `ai.geminiLanguageModel` through Firebase AI Logic's Apple Foundation Models integration |
 | Explain a charge, translate | `PREFER_ON_DEVICE`: Nano first, cloud fallback | Apple's model first, Gemini fallback |
@@ -113,6 +114,7 @@ Synthetic bills with every personal detail known in advance; scripts run the rea
 | **Held-out bills** (15, layouts never used while writing the rules) | Rules alone 60 of 120 details (first run). With the on-device model: **120 of 120** on Chrome (Gemini Nano 4: 119 on its first run, 120 after fixes; Nano v3: 120 on its first run) and on iPhone |
 | **Second held-out set** (pharmacy, dental, scanned EOB, lab report) | First run: iPhone 75 of 90. After fixing what it exposed: **90 of 90** on Chrome (Nano v3 and Nano 4) and iPhone. No longer a blind test, so both are published |
 | **Starting from a photo** (27 bills as photos in 4 looks) | First runs 207–209 of 210. After line-wrap fixes: **210 of 210** on Chrome (Gemini Nano 4, and Nano v3) and on iPhone. No charge line damaged on any after-fix run |
+| **Starting from a PDF** (the same 27 bills printed to PDF by Chrome, two layouts, rules only) | **199 of 210**, exactly the same as the same bills as plain text: every detail and charge read, no charge damaged, 27 of 27 planted duplicates found. Not yet measured with the on-device model on PDFs |
 | **Share a little** (two A/B tests through the real Gemini review) | Free screenings in the letter: **1 → 12 of 12** and **4 → 12 of 12**. Codes that don't match the patient's sex: **0 → 4 of 4** in both. Duplicate and clean-bill controls unchanged |
 | **Device checks** (held-out set 1) | 4 of 4 duplicates, 3 of 3 wrong totals, 0 false alarms |
 
@@ -154,7 +156,7 @@ flowchart LR
 | Screens | `src/screens/`, `src/ui/` | `ios/PenName/UI/` |
 | Evals | `eval/`, `src/eval/` | `-eval` and `-photoeval` launch modes |
 
-Tests: 213 web (Vitest) and 84 Swift, with mutation checks on the privacy rules.
+Tests: 223 web (Vitest) and 88 Swift, with mutation checks on the privacy rules.
 
 ## Run it
 
@@ -180,6 +182,7 @@ cd ios/PenNameEngine && swift test
 - **What we claim:** "personal details covered on your device". We don't claim HIPAA compliance or formal de-identification.
 - **All test bills and photos are synthetic.** The numbers show what the engine does on our test sets, not a rate for real bills. Real bills, real camera photos and Android are next.
 - **The sharing cost:** with age shared, Gemini twice called a screening outside its age range possibly free (first A/B test). The device's own age check made no such claim.
+- **PDFs:** up to 5 pages of text are read; for a scanned PDF, only the first page.
 - **Translations** are for reading. Apple's model occasionally leaves a phrase in English.
 - **Storage:** on the web, the privacy profile sits in the browser's local storage, which isn't encrypted. Past checks can be passcode-locked.
 

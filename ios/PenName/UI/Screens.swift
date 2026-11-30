@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import UniformTypeIdentifiers
 import PenNameEngine
 
 struct RootView: View {
@@ -46,6 +47,8 @@ struct RootView: View {
     let args = ProcessInfo.processInfo.arguments
     if let i = args.firstIndex(of: "-eval"), args.indices.contains(i + 1) { await runEval(args[i + 1]); return }
     if let i = args.firstIndex(of: "-photoeval"), args.indices.contains(i + 1) { await runPhotoEval(args[i + 1]); return }
+    // `-pdf <path>` opens a PDF bill the way the PDF button does (checks the PDF path in the simulator).
+    if let i = args.firstIndex(of: "-pdf"), args.indices.contains(i + 1) { await model.start(pdf: URL(fileURLWithPath: args[i + 1])); print("[pdf] title=\(model.billTitle) safe=\((model.prepared?.safeText ?? model.error ?? "-").debugDescription)"); return }
     if args.contains("-profile") { model.step = .profile; return }
     // `-shareflow add|covered|copy|reply` walks the safe-copy path with the sample bill and insurance letter.
     if let i = args.firstIndex(of: "-shareflow"), args.indices.contains(i + 1) {
@@ -266,6 +269,7 @@ struct ComparisonCard: View {
 struct AddBillView: View {
   let model: ScanModel
   @State private var pick: PhotosPickerItem?
+  @State private var choosingPdf = false
   var body: some View {
     VStack(alignment: .leading, spacing: 18) {
       Text("Add your bill").font(.screenTitle)
@@ -278,6 +282,13 @@ struct AddBillView: View {
         Task {
           if let data = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: data) { await model.start(image: img, title: "Your bill") }
         }
+      }
+      Button { choosingPdf = true } label: {
+        Label("Choose a PDF of your bill", systemImage: "doc.richtext").font(.atkinson(18, .bold)).foregroundStyle(Color.ink)
+          .frame(maxWidth: .infinity, minHeight: 58).background(RoundedRectangle(cornerRadius: 14).stroke(Color.ink, lineWidth: 2))
+      }
+      .fileImporter(isPresented: $choosingPdf, allowedContentTypes: [.pdf]) { picked in
+        if case .success(let url) = picked { Task { await model.start(pdf: url) } }
       }
       Text("Or try a sample bill").font(.section).padding(.top, 8)
       ForEach(sampleBills) { bill in
@@ -295,7 +306,7 @@ struct AddBillView: View {
         }
         .buttonStyle(.plain)
       }
-      Text("These are fictional people. PDFs aren't supported yet; take a screenshot or a photo instead.").font(.small).foregroundStyle(Color.ink3)
+      Text("These are fictional people. Photos and PDFs are read on your phone.").font(.small).foregroundStyle(Color.ink3)
     }
   }
 }

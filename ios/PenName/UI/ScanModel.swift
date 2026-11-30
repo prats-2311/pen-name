@@ -1,5 +1,6 @@
 // The flow's state. Every number on screen comes from the engine's real return values.
 import SwiftUI
+import PDFKit
 import FoundationModels
 import PenNameEngine
 
@@ -76,6 +77,26 @@ struct StepTiming: Identifiable {
   func reset() { step = .landing; prepared = nil; history = []; result = nil; error = nil; blocked = false; explanations = [:] }
 
   func start(image: UIImage, title: String, total: String? = nil) async {
+    await start(title: title, total: total, failure: "We couldn't read that photo. Try a clearer, straight-on photo of the bill.") { try await readBill(image) }
+  }
+
+  /// A PDF bill: its text layer is read on the phone with PDFKit; a scan with no text is read like a photo.
+  func start(pdf url: URL) async {
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    let doc = PDFDocument(url: url)
+    if let doc, let text = pdfBillText(doc) {
+      await start(title: "Your bill (PDF)", total: nil, failure: "") { text }
+    } else if let page = doc?.page(at: 0) {
+      let bounds = page.bounds(for: .mediaBox)
+      let scale = 2000 / max(bounds.width, bounds.height, 1)
+      await start(image: page.thumbnail(of: CGSize(width: bounds.width * scale, height: bounds.height * scale), for: .mediaBox), title: "Your bill (PDF)")
+    } else {
+      await start(title: "Your bill (PDF)", total: nil, failure: "We couldn't open this PDF. Try a screenshot or photo of the bill instead.") { throw CocoaError(.fileReadCorruptFile) }
+    }
+  }
+
+  private func start(title: String, total: String?, failure: String, read: () async throws -> String) async {
     billTitle = title; billTotal = total; savedCheckId = nil
     shareAge = false; shareState = false; sex = nil
     result = nil; error = nil; blocked = false; explanations = [:]; history = []
@@ -86,7 +107,7 @@ struct StepTiming: Identifiable {
     do {
       mark("read", .running)
       let t = Date()
-      let text = try await readBill(image)
+      let text = try await read()
       readSeconds = Date().timeIntervalSince(t)
       mark("read", .done, readSeconds)
       mark("find", .running)
@@ -99,7 +120,7 @@ struct StepTiming: Identifiable {
       shareAge = saved.shareAge; shareState = saved.shareState; sex = saved.shareSex
     } catch {
       mark("read", .failed)
-      self.error = "We couldn't read that photo. Try a clearer, straight-on photo of the bill."
+      self.error = failure
     }
   }
 

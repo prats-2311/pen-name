@@ -1,0 +1,426 @@
+{
+  "summary": {
+    "engine": "pdf.js text layer + rules only (no on-device model)",
+    "photos": 27,
+    "piiValues": 210,
+    "covered": 199,
+    "coveredPct": 94.8,
+    "photosFullyProtected": 21,
+    "detailsReadPct": 100,
+    "chargesReadPct": 100,
+    "chargesDamagedByCovering": 0,
+    "medianReadMs": 3,
+    "errors": 0,
+    "byStyle": {
+      "lines": {
+        "photos": 14,
+        "covered": "106/112",
+        "photosFullyProtected": 11
+      },
+      "table": {
+        "photos": 13,
+        "covered": "93/98",
+        "photosFullyProtected": 10
+      }
+    },
+    "generatedAt": "2026-11-30T17:42:19.512Z",
+    "plantedDuplicatesFound": "27/27"
+  },
+  "sameBillsAsText": {
+    "engine": "same bills as plain text + rules only",
+    "photos": 27,
+    "piiValues": 210,
+    "covered": 199,
+    "coveredPct": 94.8,
+    "photosFullyProtected": 21,
+    "detailsReadPct": 100,
+    "chargesReadPct": 100,
+    "chargesDamagedByCovering": 0,
+    "medianReadMs": 0,
+    "errors": 0,
+    "byStyle": {
+      "text": {
+        "photos": 27,
+        "covered": "199/210",
+        "photosFullyProtected": 21
+      }
+    },
+    "generatedAt": "2026-11-30T17:42:19.512Z"
+  },
+  "scores": [
+    {
+      "id": "HOLD-01",
+      "style": "lines",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 244,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-02",
+      "style": "table",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 6,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-03",
+      "style": "lines",
+      "piiTotal": 8,
+      "leaked": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Sofia Marchetti"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "12/01/1995"
+        }
+      ],
+      "readCount": 8,
+      "chargesRead": 4,
+      "chargesTotal": 4,
+      "chargesDamagedByCovering": 0,
+      "readMs": 5,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-04",
+      "style": "table",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 4,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-05",
+      "style": "lines",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 4,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-06",
+      "style": "table",
+      "piiTotal": 8,
+      "leaked": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Mateo Silva"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "05/04/1999"
+        }
+      ],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-07",
+      "style": "lines",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 4,
+      "chargesTotal": 4,
+      "chargesDamagedByCovering": 0,
+      "readMs": 4,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-08",
+      "style": "table",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-09",
+      "style": "lines",
+      "piiTotal": 8,
+      "leaked": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Tessa Morgan"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "08/26/1991"
+        }
+      ],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 4,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-10",
+      "style": "table",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-11",
+      "style": "lines",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 4,
+      "chargesTotal": 4,
+      "chargesDamagedByCovering": 0,
+      "readMs": 2,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-12",
+      "style": "table",
+      "piiTotal": 8,
+      "leaked": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Diego Navarro"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "10/31/1965"
+        }
+      ],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 2,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-13",
+      "style": "lines",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 2,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-14",
+      "style": "table",
+      "piiTotal": 8,
+      "leaked": [],
+      "readCount": 8,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "HOLD-15",
+      "style": "lines",
+      "piiTotal": 8,
+      "leaked": [
+        {
+          "type": "PERSON_NAME",
+          "value": "Freya Holm"
+        },
+        {
+          "type": "DATE_OF_BIRTH",
+          "value": "12/24/1980"
+        }
+      ],
+      "readCount": 8,
+      "chargesRead": 4,
+      "chargesTotal": 4,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-P01",
+      "style": "table",
+      "piiTotal": 7,
+      "leaked": [],
+      "readCount": 7,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-T02",
+      "style": "lines",
+      "piiTotal": 9,
+      "leaked": [],
+      "readCount": 9,
+      "chargesRead": 4,
+      "chargesTotal": 4,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-S03",
+      "style": "table",
+      "piiTotal": 7,
+      "leaked": [],
+      "readCount": 7,
+      "chargesRead": 2,
+      "chargesTotal": 2,
+      "chargesDamagedByCovering": 0,
+      "readMs": 12,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-L04",
+      "style": "lines",
+      "piiTotal": 7,
+      "leaked": [],
+      "readCount": 7,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-P05",
+      "style": "table",
+      "piiTotal": 7,
+      "leaked": [],
+      "readCount": 7,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 5,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-T06",
+      "style": "lines",
+      "piiTotal": 9,
+      "leaked": [],
+      "readCount": 9,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 2,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-S07",
+      "style": "table",
+      "piiTotal": 7,
+      "leaked": [
+        {
+          "type": "ADDRESS",
+          "value": "5 LIGHTHOUSE POINT"
+        }
+      ],
+      "readCount": 7,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-L08",
+      "style": "lines",
+      "piiTotal": 7,
+      "leaked": [],
+      "readCount": 7,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-P09",
+      "style": "table",
+      "piiTotal": 7,
+      "leaked": [],
+      "readCount": 7,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 2,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-T10",
+      "style": "lines",
+      "piiTotal": 9,
+      "leaked": [],
+      "readCount": 9,
+      "chargesRead": 3,
+      "chargesTotal": 3,
+      "chargesDamagedByCovering": 0,
+      "readMs": 3,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-S11",
+      "style": "table",
+      "piiTotal": 7,
+      "leaked": [],
+      "readCount": 7,
+      "chargesRead": 2,
+      "chargesTotal": 2,
+      "chargesDamagedByCovering": 0,
+      "readMs": 2,
+      "duplicateFound": true
+    },
+    {
+      "id": "H2-L12",
+      "style": "lines",
+      "piiTotal": 7,
+      "leaked": [],
+      "readCount": 7,
+      "chargesRead": 4,
+      "chargesTotal": 4,
+      "chargesDamagedByCovering": 0,
+      "readMs": 2,
+      "duplicateFound": true
+    }
+  ]
+}

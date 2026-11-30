@@ -14,6 +14,7 @@ export function Screen1AddBill({
   onPickPhoto,
   onPickSample,
   onSubmitPaste,
+  readPdf,
   onTakeToAnyAi,
   onOpenProfile,
 }: {
@@ -24,11 +25,26 @@ export function Screen1AddBill({
   onPickPhoto: (file: File) => void;
   onPickSample: (bill: SampleBill) => void;
   onSubmitPaste: (text: string) => void;
+  readPdf?: (file: File) => Promise<{ text?: string; image?: File }>;
   onTakeToAnyAi?: () => void;
   onOpenProfile?: () => void;
 }) {
   const [pastedText, setPastedText] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  const handlePdf = async (file: File) => {
+    if (!readPdf) return;
+    let opened: { text?: string; image?: File };
+    try {
+      opened = await readPdf(file);
+    } catch {
+      setError("We couldn't open this PDF. Try a screenshot or photo of the bill instead.");
+      return;
+    }
+    if (opened.text) return onSubmitPaste(opened.text);
+    if (opened.image && nanoReady !== false) return onPickPhoto(opened.image);
+    setError("This PDF is a scan with no text, and reading scans needs on-device Gemini Nano, which isn't on in this browser. Paste the bill text below instead.");
+  };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -36,7 +52,7 @@ export function Screen1AddBill({
     setError(null);
 
     if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-      setError("PDFs are not supported by on-device AI yet. Please take a screenshot or phone photo of your bill instead.");
+      void handlePdf(file);
       return;
     }
     if (file.type !== 'image/jpeg' && file.type !== 'image/png') {
@@ -81,13 +97,12 @@ export function Screen1AddBill({
           className="inline-flex min-h-[58px] w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-vault px-5 text-[19px] font-bold text-white hover:bg-vault-dark"
         >
           <CameraIcon aria-hidden="true" size={22} weight="bold" />
-          <span>Take or choose a photo</span>
+          <span>Take or choose a photo or PDF</span>
           <input
             id="audit-photo-input"
             name="audit-photo-input"
             type="file"
-            accept="image/jpeg,image/png"
-            capture="environment"
+            accept="image/jpeg,image/png,application/pdf"
             onChange={handleFileChange}
             className="sr-only"
           />
@@ -96,13 +111,13 @@ export function Screen1AddBill({
         {nanoReady === false ? (
           <Notice tone="caution">
             <span>
-              This browser can&apos;t run Gemini Nano, so photo reading isn&apos;t available here. You can still paste bill text or try a sample bill below.
+              This browser can&apos;t run Gemini Nano, so photo reading isn&apos;t available here. You can still open a PDF of your bill, paste bill text or try a sample bill below.
             </span>
           </Notice>
         ) : (
           <Notice tone="info">
             <span>
-              JPEG or PNG photos only. On-device AI can&apos;t read PDFs yet — take a screenshot or phone photo of your bill instead.
+              A photo (JPEG or PNG) or a PDF of your bill. It&apos;s read on this device.
             </span>
           </Notice>
         )}
