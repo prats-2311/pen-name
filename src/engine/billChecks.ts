@@ -72,7 +72,14 @@ export function checkBill(text: string): Finding[] {
 
 const key = (line: string) => line.replace(/\s+/g, ' ').trim().toLowerCase();
 
+// Gemini's amount is its estimate of the overcharge; the card and the total show what the line actually bills,
+// so a line with exactly one price uses that price.
+function billedAmount(f: Finding): Finding {
+  const prices = [...f.line.matchAll(/\$\s?([\d,]+\.\d{2})/g)];
+  return prices.length === 1 ? { ...f, amount: num(prices[0][1]) } : f;
+}
+
 export function mergeFindings(device: Finding[], cloud: Finding[]): Finding[] {
   const taken = new Set(device.map((f) => key(f.line)));
-  return [...device, ...cloud.filter((f) => !taken.has(key(f.line)))];
+  return [...device, ...cloud.filter((f) => !taken.has(key(f.line))).map(billedAmount)];
 }

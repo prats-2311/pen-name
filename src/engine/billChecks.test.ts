@@ -44,3 +44,15 @@ describe('mergeFindings', () => {
     expect(mergeFindings(device, cloud).map((f) => f.issue)).toEqual(['Same code billed twice', 'High price']);
   });
 });
+
+describe('the amount on a cloud finding', () => {
+  it("is the line's billed amount when the line has one price, not Gemini's estimate", () => {
+    const cloud = [{ line: 'RX 00045 Acetaminophen 500mg $92.00', issue: 'Unusually high price', reason: 'r', amount: 90, confidence: 'medium' as const, source: 'cloud' as const }];
+    expect(mergeFindings([], cloud)[0].amount).toBe(92);
+  });
+  it("keeps Gemini's amount when the line has no price or more than one", () => {
+    const f = (line: string) => ({ line, issue: 'i', reason: 'r', amount: 40, confidence: 'low' as const, source: 'cloud' as const });
+    expect(mergeFindings([], [f('Facility fee')])[0].amount).toBe(40);
+    expect(mergeFindings([], [f('CPT 1 $10.00 and CPT 2 $20.00')])[0].amount).toBe(40);
+  });
+});

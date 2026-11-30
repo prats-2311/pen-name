@@ -54,7 +54,17 @@ public func checkBill(_ text: String) -> [Finding] {
   return findings
 }
 
+// Gemini's amount is its estimate of the overcharge; the card and the total show what the line actually bills,
+// so a line with exactly one price uses that price.
+private let pricePattern = Pattern(#"\$\s?([\d,]+\.\d{2})"#)
+
+private func billedAmount(_ f: Finding) -> Finding {
+  let prices = pricePattern.matches(f.line)
+  guard prices.count == 1, let p = prices[0][1] else { return f }
+  var out = f; out.amount = number(p); return out
+}
+
 public func mergeFindings(_ device: [Finding], _ cloud: [Finding]) -> [Finding] {
   let taken = Set(device.map { squash($0.line).lowercased() })
-  return device + cloud.filter { !taken.contains(squash($0.line).lowercased()) }
+  return device + cloud.filter { !taken.contains(squash($0.line).lowercased()) }.map(billedAmount)
 }
