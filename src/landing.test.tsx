@@ -2,6 +2,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { Landing } from './screens/Landing';
+import { SAMPLE_BILLS } from './samples/bills';
 
 // The landing page must sell what makes the answers better, not only the privacy.
 describe('landing page features', () => {
@@ -39,5 +40,15 @@ describe('landing page features', () => {
     render(<Landing onCheckBill={() => {}} onTrySample={() => {}} onTakeToAnyAi={() => {}} />);
     expect(screen.getByText(/works on any document/i)).toBeTruthy();
     expect(screen.getByText(/a lease, a bank letter, a job offer/i)).toBeTruthy();
+  });
+
+  it("the comparison card adds up to Maria's real bill total in both columns", () => {
+    const { container } = render(<Landing onCheckBill={() => {}} onTrySample={() => {}} />);
+    const er = SAMPLE_BILLS.find((b) => b.id === 'er-visit')!;
+    expect(screen.getAllByText('$92.00')).toHaveLength(2);
+    expect(screen.getAllByText(er.printedTotal)).toHaveLength(2);
+    const amounts = [...container.querySelectorAll('.tabular strong')].map((e) => Number(e.textContent!.replace(/[$,]/g, '')));
+    const charges = amounts.filter((a) => a !== Number(er.printedTotal.replace(/[$,]/g, '')));
+    expect(charges.reduce((x, y) => x + y, 0) / 2).toBeCloseTo(Number(er.printedTotal.replace(/[$,]/g, '')), 2);
   });
 });

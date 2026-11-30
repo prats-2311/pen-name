@@ -180,6 +180,14 @@ export function Landing({
                   <span>CPT 80053 Blood Panel</span>
                   <strong>$420.00</strong>
                 </div>
+                <div className="tabular flex justify-between gap-2">
+                  <span>RX 00045 Acetaminophen</span>
+                  <strong>$92.00</strong>
+                </div>
+                <div className="tabular flex justify-between gap-2 border-t border-line pt-1.5">
+                  <span className="font-bold">Total</span>
+                  <strong>$4,812.00</strong>
+                </div>
               </div>
             </div>
 
@@ -230,6 +238,14 @@ export function Landing({
                 <div className="tabular flex justify-between gap-2">
                   <span>CPT 80053 Blood Panel</span>
                   <strong>$420.00</strong>
+                </div>
+                <div className="tabular flex justify-between gap-2">
+                  <span>RX 00045 Acetaminophen</span>
+                  <strong>$92.00</strong>
+                </div>
+                <div className="tabular flex justify-between gap-2 border-t border-line pt-1.5">
+                  <span className="font-bold">Total</span>
+                  <strong>$4,812.00</strong>
                 </div>
               </div>
             </div>
