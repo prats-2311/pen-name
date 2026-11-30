@@ -240,13 +240,20 @@ struct LandingView: View {
 }
 
 struct ComparisonCard: View {
+  // The same Maria, details and charges as the web landing card (src/screens/Landing.tsx), adding up to $4,812.
+  static let charges: [(String, String)] = [("CPT 99285 ER Visit", "$2,450.00"), ("CPT 99285 ER Review", "$1,850.00"),
+                                            ("CPT 80053 Blood Panel", "$420.00"), ("RX 00045 Acetaminophen", "$92.00")]
   var body: some View {
     HStack(alignment: .top, spacing: 10) {
-      side(title: "Your bill (stays here)", icon: "doc.text", rows: [("Patient", "Maria Alvarez", false), ("SSN", "914-00-2817", false)], tint: .cautionTint, fg: .cautionInk)
-      side(title: "What Google sees", icon: "lock.fill", rows: [("Patient", "Name 1", true), ("SSN", "SSN 1", true)], tint: .coveredTint, fg: .coveredInk)
+      side(title: "Your bill (stays here)", icon: "doc.text",
+           rows: [("Patient", "Maria Alvarez"), ("DOB", "06/14/1982"), ("SSN", "914-00-2817"), ("Insurance", "AET-441092")],
+           tint: .cautionTint, fg: .cautionInk, shared: false)
+      side(title: "What Google sees", icon: "lock.fill",
+           rows: [("Patient", "Name 1"), ("DOB", "Date of birth 1"), ("SSN", "SSN 1"), ("Insurance", "Insurance ID 1")],
+           tint: .coveredTint, fg: .coveredInk, shared: true)
     }
   }
-  func side(title: String, icon: String, rows: [(String, String, Bool)], tint: Color, fg: Color) -> some View {
+  func side(title: String, icon: String, rows: [(String, String)], tint: Color, fg: Color, shared: Bool) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       Label(title, systemImage: icon).font(.atkinson(14, .bold))
       Divider()
@@ -256,8 +263,23 @@ struct ComparisonCard: View {
           Text(r.1).font(.atkinson(14, .bold)).foregroundStyle(fg).padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(tint))
         }
       }
+      if shared {
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Age 44 · Texas").font(.atkinson(13, .bold)).foregroundStyle(Color.coveredInk)
+          Text("Instead of birth date and address, only if you share them").font(.atkinson(12)).foregroundStyle(Color.ink2)
+        }
+        .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.covered, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+      }
       Divider()
-      Text("CPT 99285 $2,450").font(.atkinson(13))
+      ForEach(Self.charges, id: \.0) { c in
+        VStack(alignment: .leading, spacing: 0) {
+          Text(c.0).font(.atkinson(12)).foregroundStyle(Color.ink2)
+          Text(c.1).font(.atkinson(13, .bold))
+        }
+      }
+      Divider()
+      HStack { Text("Total").font(.atkinson(13, .bold)); Spacer(); Text("$4,812.00").font(.atkinson(13, .bold)) }
     }
     .padding(12).frame(maxWidth: .infinity, alignment: .leading)
     .background(RoundedRectangle(cornerRadius: 16).fill(Color.surface)).overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.line))
