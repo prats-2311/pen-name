@@ -19,7 +19,7 @@ Built for #BuildHybridAI 2026 with **Google Firebase AI Logic**, on two platform
 
 - Live web app: https://penname-app.web.app
 - Every test result, including the misses: https://penname-app.web.app/eval.html
-- Video (under 3 minutes): *link after upload*
+- Video (under 3 minutes): https://youtu.be/0ADTzSwHykk
 
 ## Try it in two minutes
 
