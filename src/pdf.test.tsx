@@ -43,6 +43,8 @@ describe('bills that arrive as PDFs (web)', () => {
     expect(await screen.findByRole('heading', { name: /Stays on this device/i })).toBeInTheDocument();
     expect(readPdf).toHaveBeenCalledOnce();
     expect(screen.getByText('Maria Alvarez')).toBeInTheDocument();
+    expect(screen.getAllByText(/PDF text, read on this device/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Pasted text/i)).toBeNull();
   });
 
   it('a scanned PDF goes the photo way: its first page is read by the on-device model', async () => {

@@ -14,6 +14,7 @@ export function Screen1AddBill({
   onPickPhoto,
   onPickSample,
   onSubmitPaste,
+  onPdfText,
   readPdf,
   onTakeToAnyAi,
   onOpenProfile,
@@ -25,6 +26,8 @@ export function Screen1AddBill({
   onPickPhoto: (file: File) => void;
   onPickSample: (bill: SampleBill) => void;
   onSubmitPaste: (text: string) => void;
+  /** Text read from a PDF's text layer; defaults to the paste path. */
+  onPdfText?: (text: string) => void;
   readPdf?: (file: File) => Promise<{ text?: string; image?: File }>;
   onTakeToAnyAi?: () => void;
   onOpenProfile?: () => void;
@@ -41,7 +44,7 @@ export function Screen1AddBill({
       setError("We couldn't open this PDF. Try a screenshot or photo of the bill instead.");
       return;
     }
-    if (opened.text) return onSubmitPaste(opened.text);
+    if (opened.text) return (onPdfText ?? onSubmitPaste)(opened.text);
     if (opened.image && nanoReady !== false) return onPickPhoto(opened.image);
     setError("This PDF is a scan with no text, and reading scans needs on-device Gemini Nano, which isn't on in this browser. Paste the bill text below instead.");
   };

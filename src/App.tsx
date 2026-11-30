@@ -203,7 +203,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
   const [letterTranslations, setLetterTranslations] = useState<Partial<Record<LanguageCode, TranslatedLetter>>>({});
   const letterTranslateInFlightRef = useRef<Record<string, Promise<TranslatedLetter> | undefined>>({});
 
-  const [inputKind, setInputKind] = useState<'photo' | 'sample' | 'paste' | null>(null);
+  const [inputKind, setInputKind] = useState<'photo' | 'sample' | 'paste' | 'pdf' | null>(null);
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
   const [photoReadMs, setPhotoReadMs] = useState<number | undefined>(undefined);
   const [photoReading, setPhotoReading] = useState(false);
@@ -579,10 +579,10 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
     });
   };
 
-  const startWithText = async (rawText: string, kind: 'sample' | 'paste') => {
+  const startWithText = async (rawText: string, kind: 'sample' | 'paste' | 'pdf') => {
     resetRunState();
     setInputKind(kind);
-    setBillMeta({ title: kind === 'paste' ? 'Pasted bill' : 'Your bill' });
+    setBillMeta({ title: kind === 'paste' ? 'Pasted bill' : kind === 'pdf' ? 'Your bill (PDF)' : 'Your bill' });
     setPreparing(true);
     navigate('device');
     const t0 = performance.now();
@@ -757,6 +757,7 @@ export default function App({ deps: injectedDeps }: { deps?: AppDeps }) {
         onPickPhoto={startWithPhoto}
         onPickSample={startWithSample}
         onSubmitPaste={(text) => startWithText(text, 'paste')}
+        onPdfText={(text) => startWithText(text, 'pdf')}
         readPdf={async (file) => ((await resolveDeps()).readPdf ?? (await import('./engine/pdf')).readPdf)(file)}
         onTakeToAnyAi={() => navigate('share-add')}
         onOpenProfile={() => openProfileFrom('add')}

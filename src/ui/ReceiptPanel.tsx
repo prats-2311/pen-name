@@ -5,7 +5,7 @@ import { Chip } from './Chip';
 import { Card } from './Card';
 
 export interface RunTelemetry {
-  inputKind: 'photo' | 'sample' | 'paste' | null;
+  inputKind: 'photo' | 'sample' | 'paste' | 'pdf' | null;
   photoReadMs?: number;
   photoReading?: boolean;
   prepared?: Prepared | null;
@@ -143,6 +143,8 @@ export function ReceiptPanel({
     photoValue = 'Sample bill, on this device';
   } else if (inputKind === 'paste') {
     photoValue = 'Pasted text, on this device';
+  } else if (inputKind === 'pdf') {
+    photoValue = 'PDF text, read on this device (pdf.js)';
   }
 
   let coverValue = 'Waiting';
@@ -175,7 +177,7 @@ export function ReceiptPanel({
   const profileCount = prepared ? prepared.detections.filter((d) => d.source === 'profile').length : 0;
 
   const rows = [
-    { label: 'Reading the photo', value: photoValue },
+    { label: inputKind === 'photo' ? 'Reading the photo' : 'Reading the bill', value: photoValue },
     { label: 'Covering details', value: coverValue },
     { label: 'Covered from your profile', value: prepared ? `${profileCount}` : '0' },
     { label: 'Bill checks', value: checksValue },
