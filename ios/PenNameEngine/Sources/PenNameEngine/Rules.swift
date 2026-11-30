@@ -21,7 +21,7 @@ private let value = #"[ \t]*(?:[:#]|\.{3,})[ \t]*(\S(?:[^\n\t]*?\S)?)(?=[ \t]+"#
 private let bareValue = #"[ \t]+([A-Za-z-]*\d[\w./-]*)(?=[\s,.;]|$)"#
 // A priced line ("CPT 99285 ... $2,450.00") is a charge; the rules never look there.
 // Only a line that starts with a billing code counts: a one-line transcript of a whole page also ends in a price.
-private let chargeLine = Pattern(#"^\s*(?:(?:CPT|HCPCS|NDC|RX|REV|HC|CDT)\s*[A-Z]?[\d-]{4,}|D\d{4})\b[^\n]*\$[\d,]+\.\d{2}\s*$"#, [.caseInsensitive])
+private let chargeLine = Pattern(#"^\s*(?:(?:CPT|HCPCS|NDC|RX|REV|HC|CDT):?\s*[A-Z]?[\d-]{4,}|D\d{4})\b[^\n]*\$[\d,]+\.\d{2}\s*$"#, [.caseInsensitive])
 // A one-line transcript has no line ends to stop a labelled value: stop before a billing code or a price, and a
 // birth date is only the date itself.
 private let beforeCharge = Pattern(#"\s(?:CPT|HCPCS|NDC|RX|REV)\s|\s?\$\s?\d"#)

@@ -11,7 +11,7 @@ export interface Charge {
 }
 
 // CPT/HCPCS/RX/revenue codes, NDC drug numbers (00093-7146-56) and dental CDT codes (D0120, with or without "CDT").
-const CHARGE = /^\s*((?:CPT|HCPCS|RX|HC|REV)\s*[A-Z]?\d{3,5}[A-Z]?|NDC\s*\d{4,5}-\d{3,4}-\d{1,2}|(?:CDT\s*)?D\d{4})\s+(.+?)\s+\$\s?([\d,]+\.\d{2})\s*$/i;
+const CHARGE = /^\s*((?:CPT|HCPCS|RX|HC|REV):?\s*[A-Z]?\d{3,5}[A-Z]?|NDC\s*\d{4,5}-\d{3,4}-\d{1,2}|(?:CDT\s*)?D\d{4})\s+(.+?)\s+\$\s?([\d,]+\.\d{2})\s*$/i;
 // A priced line with no code ("Dispensing Fee $12.00") still counts toward the total. Payments, adjustments and what
 // the patient owes are not charges.
 const FEE = /^\s*([A-Za-z][A-Za-z ,&/-]{2,40}?)\s+\$\s?([\d,]+\.\d{2})\s*$/;
@@ -25,7 +25,7 @@ export function parseCharges(text: string): Charge[] {
   return text.split('\n').flatMap((raw) => {
     const m = raw.match(CHARGE);
     if (!m) return [];
-    return [{ line: raw.trim().replace(/\s+/g, ' '), code: m[1].replace(/\s+/g, ' ').toUpperCase(), description: m[2], amount: num(m[3]) }];
+    return [{ line: raw.trim().replace(/\s+/g, ' '), code: m[1].replace(/^([A-Z]+)(?::\s*|\s+)/i, '$1 ').replace(/\s+/g, ' ').trim().toUpperCase(), description: m[2], amount: num(m[3]) }];
   });
 }
 

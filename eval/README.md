@@ -128,6 +128,8 @@ Most bills from patient portals and insurers arrive as PDFs. `eval/pdf/run.ts` p
 
 Reading a PDF loses nothing compared with plain text. The 11 missed details are the rules' known gaps on these bills, which the on-device model closes on text (held-out set 1: 120/120; set 2: 90/90); the model has not yet been run on the PDFs themselves. Scanned PDFs have no text layer and go the photo way; on iPhone, `eval/pdf/er-bill-scan.pdf` was read by Apple Vision and fully covered (2026-11-30). That run also found Vision reading "CPT" as Cyrillic look-alike letters ("СРТ"), which hid the code from the duplicate check; look-alike letters are now folded to Latin after text recognition (`latinLookalikes`, with tests), and the 27-photo iPhone run still covers 210/210.
 
+Scanned PDF in Chrome with Gemini Nano 4 (live, 2026-11-30): Nano read `er-bill-scan.pdf` in 2.5 s and all 8 details were covered; Gemini's review, the Spanish translation and the letter worked. But the device's own duplicate check found nothing, because Nano wrote the codes as "CPT: 99285" with a colon. Codes may now carry a colon after the prefix, on both platforms (tests in `chargeColon.test.ts` and `ChargeColonTests.swift`); the 27-bill PDF run is unchanged.
+
 ## Photo path (2026-11-29)
 
 Every eval above feeds the bill in as text. This one starts from a photo. The 27 held-out bills (both sets) are

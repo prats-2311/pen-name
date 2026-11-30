@@ -158,7 +158,7 @@ flowchart LR
 | Screens | `src/screens/`, `src/ui/` | `ios/PenName/UI/` |
 | Evals | `eval/`, `src/eval/` | `-eval` and `-photoeval` launch modes |
 
-Tests: 229 web (Vitest) and 90 Swift, with mutation checks on the privacy rules.
+Tests: 231 web (Vitest) and 92 Swift, with mutation checks on the privacy rules.
 
 ## Run it
 

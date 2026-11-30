@@ -7,7 +7,7 @@ public struct Charge: Sendable, Equatable {
 }
 
 // CPT/HCPCS/RX/revenue codes, NDC drug numbers (00093-7146-56) and dental CDT codes (D0120, with or without "CDT").
-private let chargePattern = Pattern(#"^\s*((?:CPT|HCPCS|RX|HC|REV)\s*[A-Z]?\d{3,5}[A-Z]?|NDC\s*\d{4,5}-\d{3,4}-\d{1,2}|(?:CDT\s*)?D\d{4})\s+(.+?)\s+\$\s?([\d,]+\.\d{2})\s*$"#, [.caseInsensitive])
+private let chargePattern = Pattern(#"^\s*((?:CPT|HCPCS|RX|HC|REV):?\s*[A-Z]?\d{3,5}[A-Z]?|NDC\s*\d{4,5}-\d{3,4}-\d{1,2}|(?:CDT\s*)?D\d{4})\s+(.+?)\s+\$\s?([\d,]+\.\d{2})\s*$"#, [.caseInsensitive])
 // A priced line with no code ("Dispensing Fee $12.00") still counts toward the total; payments and what is owed don't.
 private let feePattern = Pattern(#"^\s*([A-Za-z][A-Za-z ,&/-]{2,40}?)\s+\$\s?([\d,]+\.\d{2})\s*$"#)
 private let notACharge = Pattern(#"paid|payment|adjust|allowed|insurance|credit|balance|owe|total|amount due|discount|deductible|copay|coinsurance"#, [.caseInsensitive])
@@ -25,7 +25,7 @@ public func money(_ n: Double) -> String {
 public func parseCharges(_ text: String) -> [Charge] {
   text.components(separatedBy: "\n").compactMap { raw in
     guard let m = chargePattern.firstMatch(raw), let code = m[1], let desc = m[2], let amt = m[3] else { return nil }
-    return Charge(line: squash(raw), code: squash(code).uppercased(), description: desc, amount: number(amt))
+    return Charge(line: squash(raw), code: squash(code.replacingOccurrences(of: #"^([A-Za-z]+)(?::\s*|\s+)"#, with: "$1 ", options: .regularExpression)).uppercased(), description: desc, amount: number(amt))
   }
 }
 

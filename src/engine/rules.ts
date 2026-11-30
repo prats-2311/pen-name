@@ -39,7 +39,7 @@ const BARE_VALUE = `[ \\t]+([A-Za-z-]*\\d[\\w./-]*)(?=[\\s,.;]|$)`;
 
 // A priced line ("CPT 99285 ... $2,450.00") is a charge. Nothing on it is personal, so the rules never look there.
 // Only a line that starts with a billing code counts: a one-line transcript of a whole page also ends in a price.
-const CHARGE_LINE = /^\s*(?:(?:CPT|HCPCS|NDC|RX|REV|HC|CDT)\s*[A-Z]?[\d-]{4,}|D\d{4})\b[^\n]*\$[\d,]+\.\d{2}\s*$/i;
+const CHARGE_LINE = /^\s*(?:(?:CPT|HCPCS|NDC|RX|REV|HC|CDT):?\s*[A-Z]?[\d-]{4,}|D\d{4})\b[^\n]*\$[\d,]+\.\d{2}\s*$/i;
 
 // A page transcribed as one long line has no line ends to stop a labelled value, so a value also stops before a
 // billing code or a price, and a birth date is only the date itself (scanner l/I/O for 1/0 allowed).
