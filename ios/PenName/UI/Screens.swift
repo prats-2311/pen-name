@@ -9,7 +9,10 @@ struct RootView: View {
   var body: some View {
     VStack(spacing: 0) {
       if model.step != .landing { Header(model: model) }
+      // Each step starts at its top, not at the scroll position the previous step was left at.
+      ScrollViewReader { proxy in
       ScrollView {
+        Color.clear.frame(height: 0).id("top")
         Group {
           switch model.step {
           case .landing: LandingView(model: model)
@@ -29,6 +32,8 @@ struct RootView: View {
         .padding(.horizontal, 24).padding(.vertical, 20)
         .frame(maxWidth: 640)
         .frame(maxWidth: .infinity)
+      }
+      .onChange(of: model.step) { proxy.scrollTo("top", anchor: .top) }
       }
     }
     .background(Color.ground.ignoresSafeArea())
